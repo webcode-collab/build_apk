@@ -1,0 +1,372 @@
+{
+  "rates_to_idr": {
+    "USD": 16200,
+    "AUD": 10600,
+    "EUR": 17500,
+    "GBP": 20500,
+    "SGD": 12000,
+    "MYR": 3650
+  },
+  "items": [
+    {
+      "id": "nw-01",
+      "category": "Markets & Souvenirs",
+      "name": "Bintang / Bali Singlet (T-Shirt)",
+      "local_name": "Kaos Pantai / Singlet Bali",
+      "fair_min": 35000,
+      "fair_max": 55000,
+      "tourist_trap": 100000,
+      "tip": "Vendors often start at 120k–150k IDR. Buying 2 or 3 gives you much better leverage.",
+      "stages": [
+        {
+          "step": "Stage 1: Friendly Opening Offer",
+          "indo": "Wah mahal sekali Bu! Empat puluh ribu boleh?",
+          "phonetic": "Wah mah-hahl seh-kah-lee Boo! Em-paht poo-looh ree-boo boh-leh?",
+          "eng": "Whoa, that's really expensive Ma'am! Is 40,000 okay?"
+        },
+        {
+          "step": "Stage 2: Counter-Offer (Middle Ground)",
+          "indo": "Kalau saya beli dua, sembilan puluh ribu ya?",
+          "phonetic": "Kah-lau sah-yah beh-lee doo-ah, sem-bee-lahn poo-looh ree-boo yah?",
+          "eng": "If I buy two, how about 90,000 total?"
+        },
+        {
+          "step": "Stage 3: Final Offer / Polite Walk-Away",
+          "indo": "Uang saya pas lima puluh ribu. Kalau tidak bisa, terima kasih ya Bu.",
+          "phonetic": "Oo-ahng sah-yah pahs lee-mah poo-looh ree-boo. Kah-lau tee-dahk bee-sah, ter-ee-mah kah-see yah Boo.",
+          "eng": "I only have 50,000 exact. If not possible, thank you Ma'am."
+        }
+      ]
+    },
+    {
+      "id": "nw-02",
+      "category": "Markets & Souvenirs",
+      "name": "Handmade Rattan Round Bag",
+      "local_name": "Tas Rotan Bulat",
+      "fair_min": 150000,
+      "fair_max": 230000,
+      "tourist_trap": 350000,
+      "tip": "Check the inner batik lining and strap stitching quality before agreeing on a price.",
+      "stages": [
+        {
+          "step": "Stage 1: Friendly Opening Offer",
+          "indo": "Tasnya bagus, tapi harganya terlalu tinggi. Seratus lima puluh ribu ya?",
+          "phonetic": "Tahs-nyah bah-goos, tah-pee har-gah-nyah ter-lah-loo ting-gee. Ser-ah-toos lee-mah poo-looh ree-boo yah?",
+          "eng": "The bag is nice, but the price is too high. How about 150,000?"
+        },
+        {
+          "step": "Stage 2: Counter-Offer (Middle Ground)",
+          "indo": "Bisa kurang sedikit lagi? Seratus delapan puluh ribu saya ambil sekarang.",
+          "phonetic": "Bee-sah koo-rahng seh-dee-kit lah-gee? Ser-ah-toos deh-lah-pahn poo-looh ree-boo sah-yah ahm-bil seh-kah-rahng.",
+          "eng": "Can you lower it a bit more? 180,000 and I'll take it right now."
+        },
+        {
+          "step": "Stage 3: Final Offer / Polite Walk-Away",
+          "indo": "Maksimal dua ratus ribu saja. Terima kasih banyak!",
+          "phonetic": "Mahk-see-mahl doo-ah rah-toos ree-boo sah-jah. Ter-ee-mah kah-see bah-nyahk!",
+          "eng": "200,000 maximum for me. Thank you very much!"
+        }
+      ]
+    },
+    {
+      "id": "nw-03",
+      "category": "Markets & Souvenirs",
+      "name": "Beach Sarong / Kain Pantai",
+      "local_name": "Kain Pantai / Sarung",
+      "fair_min": 40000,
+      "fair_max": 65000,
+      "tourist_trap": 120000,
+      "tip": "Standard rayon sarongs cost around 45k–60k in Ubud or Kuta art markets.",
+      "stages": [
+        {
+          "step": "Stage 1: Friendly Opening Offer",
+          "indo": "Permisi, kain pantai ini empat puluh lima ribu boleh?",
+          "phonetic": "Per-mee-see, kah-een pahn-tie ee-nee em-paht poo-looh lee-mah ree-boo boh-leh?",
+          "eng": "Excuse me, can I get this beach sarong for 45,000?"
+        },
+        {
+          "step": "Stage 2: Counter-Offer (Middle Ground)",
+          "indo": "Lima puluh ribu ya Pak, biar cepat.",
+          "phonetic": "Lee-mah poo-looh ree-boo yah Pahk, bee-ar cheh-paht.",
+          "eng": "50,000 okay Sir, to make it quick."
+        },
+        {
+          "step": "Stage 3: Final Offer / Polite Walk-Away",
+          "indo": "Saya lihat-lihat dulu ya, terima kasih.",
+          "phonetic": "Sah-yah lee-haht lee-haht doo-loo yah, ter-ee-mah kah-see.",
+          "eng": "I'll just look around first, thank you."
+        }
+      ]
+    },
+    {
+      "id": "nw-04",
+      "category": "Markets & Souvenirs",
+      "name": "Wooden Handicraft / Carving",
+      "local_name": "Ukiran Kayu / Souvenir",
+      "fair_min": 60000,
+      "fair_max": 120000,
+      "tourist_trap": 250000,
+      "tip": "Small hand-carved masks or animal statues usually sell around 70k–100k IDR.",
+      "stages": [
+        {
+          "step": "Stage 1: Friendly Opening Offer",
+          "indo": "Bagus sekali ukirannya! Enam puluh ribu boleh ya?",
+          "phonetic": "Bah-goos seh-kah-lee oo-kee-rahn-nyah! Eh-nahm poo-looh ree-boo boh-leh yah?",
+          "eng": "The carving is really nice! Can we do 60,000?"
+        },
+        {
+          "step": "Stage 2: Counter-Offer",
+          "indo": "Tujuh puluh lima ribu saya ambil satu.",
+          "phonetic": "Too-jooh poo-looh lee-mah ree-boo sah-yah ahm-bil sah-too.",
+          "eng": "75,000 and I'll take one."
+        },
+        {
+          "step": "Stage 3: Final Offer / Polite Walk-Away",
+          "indo": "Delapan puluh ribu harga terakhir saya ya. Terima kasih.",
+          "phonetic": "Deh-lah-pahn poo-looh ree-boo har-gah ter-ah-kheer sah-yah yah. Ter-ee-mah kah-see.",
+          "eng": "80,000 is my final price. Thank you."
+        }
+      ]
+    },
+    {
+      "id": "nw-05",
+      "category": "Transport & Rentals",
+      "name": "Scooter Rental (1 Day - Scoopy/Vario 125)",
+      "local_name": "Sewa Motor Harian",
+      "fair_min": 75000,
+      "fair_max": 110000,
+      "tourist_trap": 180000,
+      "tip": "Always inspect brakes, tires, and take a video of existing scratches before paying. Ask for 2 clean helmets.",
+      "stages": [
+        {
+          "step": "Stage 1: Friendly Opening Offer",
+          "indo": "Halo Mas, sewa motor Scoopy satu hari delapan puluh ribu bisa?",
+          "phonetic": "Hah-loh Mahs, seh-wah moh-tor Skoo-pee sah-too hah-ree deh-lah-pahn poo-looh ree-boo bee-sah?",
+          "eng": "Hi bro, can I rent a Scoopy scooter for one day at 80,000?"
+        },
+        {
+          "step": "Stage 2: Multi-Day Discount Offer",
+          "indo": "Saya mau sewa tiga hari. Bisa tujuh puluh lima ribu per hari?",
+          "phonetic": "Sah-yah mau seh-wah tee-gah hah-ree. Bee-sah too-jooh poo-looh lee-mah ree-boo per hah-ree?",
+          "eng": "I want to rent for 3 days. Can you do 75,000 per day?"
+        },
+        {
+          "step": "Stage 3: Confirming Helmets & Price",
+          "indo": "Sembilan puluh ribu sudah termasuk dua helm bersih ya?",
+          "phonetic": "Sem-bee-lahn poo-looh ree-boo soo-dah ter-mah-sook doo-ah helm ber-seeh yah?",
+          "eng": "90,000 already includes two clean helmets, right?"
+        }
+      ]
+    },
+    {
+      "id": "nw-06",
+      "category": "Transport & Rentals",
+      "name": "Short Local Ojek / Taxi Ride (Under 3 km)",
+      "local_name": "Ojek Pangkalan / Taksi Lokal",
+      "fair_min": 20000,
+      "fair_max": 35000,
+      "tourist_trap": 80000,
+      "tip": "Compare against Grab/Gojek app rates first. Local stand drivers often quote 2x–3x higher to tourists.",
+      "stages": [
+        {
+          "step": "Stage 1: Friendly Opening Offer",
+          "indo": "Dekat saja kok Pak. Dua puluh lima ribu ya?",
+          "phonetic": "Deh-kaht sah-jah kok Pahk. Doo-ah poo-looh lee-mah ree-boo yah?",
+          "eng": "It's really close Sir. How about 25,000?"
+        },
+        {
+          "step": "Stage 2: Counter-Offer",
+          "indo": "Di aplikasi harganya cuma dua puluh ribu. Tiga puluh ribu deh Pak.",
+          "phonetic": "Dee ah-plee-kah-see har-gah-nyah choo-mah doo-ah poo-looh ree-boo. Tee-gah poo-looh ree-boo deh Pahk.",
+          "eng": "On the app it's only 20,000. Let's do 30,000 Sir."
+        },
+        {
+          "step": "Stage 3: Polite Decline",
+          "indo": "Terlalu mahal Pak, saya jalan kaki saja. Terima kasih.",
+          "phonetic": "Ter-lah-loo mah-hahl Pahk, sah-yah jah-lahn kah-kee sah-jah. Ter-ee-mah kah-see.",
+          "eng": "Too expensive Sir, I'll just walk. Thank you."
+        }
+      ]
+    },
+    {
+      "id": "nw-07",
+      "category": "Transport & Rentals",
+      "name": "Private Car & Driver (Full Day 8–10 Hours)",
+      "local_name": "Sewa Mobil + Supir Harian",
+      "fair_min": 550000,
+      "fair_max": 750000,
+      "tourist_trap": 1200000,
+      "tip": "Confirm whether petrol (bensin) and parking fees are included in the quoted price.",
+      "stages": [
+        {
+          "step": "Stage 1: Checking Inclusions",
+          "indo": "Halo Pak, harga itu sudah termasuk bensin dan parkir?",
+          "phonetic": "Hah-loh Pahk, har-gah ee-too soo-dah ter-mah-sook ben-sin dahn par-keer?",
+          "eng": "Hello Sir, does that price already include fuel and parking?"
+        },
+        {
+          "step": "Stage 2: Counter-Offer",
+          "indo": "Enam ratus lima puluh ribu untuk delapan jam bisa Pak?",
+          "phonetic": "Eh-nahm rah-toos lee-mah poo-looh ree-boo oon-took deh-lah-pahn jahm bee-sah Pahk?",
+          "eng": "Can we do 650,000 for 8 hours, Sir?"
+        },
+        {
+          "step": "Stage 3: Confirming Deal",
+          "indo": "Oke siap Pak, besok jemput jam sembilan pagi di hotel ya.",
+          "phonetic": "Oh-keh see-ahp Pahk, beh-sok jem-poot jahm sem-bee-lahn pah-gee dee hoh-tel yah.",
+          "eng": "Okay deal Sir, pick us up tomorrow at 9 AM at the hotel."
+        }
+      ]
+    },
+    {
+      "id": "nw-08",
+      "category": "Beach & Activities",
+      "name": "Fresh Young Coconut (Beachside)",
+      "local_name": "Es Kelapa Muda Utuh",
+      "fair_min": 15000,
+      "fair_max": 30000,
+      "tourist_trap": 55000,
+      "tip": "Street stalls charge 15k; beachfront loungers charge 25k–30k. Anything over 40k is overpriced.",
+      "stages": [
+        {
+          "step": "Stage 1: Checking Price First",
+          "indo": "Permisi, kelapa muda satu berapa harganya?",
+          "phonetic": "Per-mee-see, keh-lah-pah moo-dah sah-too ber-ah-pah har-gah-nyah?",
+          "eng": "Excuse me, how much is one young coconut?"
+        },
+        {
+          "step": "Stage 2: Friendly Negotiation",
+          "indo": "Kalau ambil dua, lima puluh ribu boleh?",
+          "phonetic": "Kah-lau ahm-bil doo-ah, lee-mah poo-looh ree-boo boh-leh?",
+          "eng": "If I take two, is 50,000 okay?"
+        },
+        {
+          "step": "Stage 3: Ordering with Ice",
+          "indo": "Oke siap, minta dua kelapa muda dingin ya!",
+          "phonetic": "Oh-keh see-ahp, min-tah doo-ah keh-lah-pah moo-dah dee-ngin yah!",
+          "eng": "Okay deal, two cold young coconuts please!"
+        }
+      ]
+    },
+    {
+      "id": "nw-09",
+      "category": "Beach & Activities",
+      "name": "Surfboard Rental (2 Hours - Foam/Beginner)",
+      "local_name": "Sewa Papan Surfing",
+      "fair_min": 50000,
+      "fair_max": 80000,
+      "tourist_trap": 150000,
+      "tip": "Negotiate directly with beach umbrella stalls in Kuta/Seminyak rather than hotel concierges.",
+      "stages": [
+        {
+          "step": "Stage 1: Friendly Opening Offer",
+          "indo": "Mas, sewa papan surfing dua jam enam puluh ribu boleh?",
+          "phonetic": "Mahs, seh-wah pah-pahn sur-fing doo-ah jahm eh-nahm poo-looh ree-boo boh-leh?",
+          "eng": "Bro, can I rent a surfboard for two hours at 60,000?"
+        },
+        {
+          "step": "Stage 2: Bundle with Beach Chair",
+          "indo": "Tujuh puluh ribu sudah termasuk kursi pantai ya?",
+          "phonetic": "Too-jooh poo-looh ree-boo soo-dah ter-mah-sook koor-see pahn-tie yah?",
+          "eng": "70,000 already includes the beach chair, right?"
+        },
+        {
+          "step": "Stage 3: Polite Walk-Away",
+          "indo": "Oke, saya tanya di sebelah dulu ya Mas.",
+          "phonetic": "Oh-keh, sah-yah tah-nyah dee seh-beh-lah doo-loo yah Mahs.",
+          "eng": "Okay, I'll check next door first bro."
+        }
+      ]
+    },
+    {
+      "id": "nw-10",
+      "category": "Beach & Activities",
+      "name": "Beach Sun Lounger & Umbrella (Half/Full Day)",
+      "local_name": "Sewa Kursi Pantai & Payung",
+      "fair_min": 50000,
+      "fair_max": 100000,
+      "tourist_trap": 200000,
+      "tip": "Often free if you order drinks/food from the beach shack owning the loungers.",
+      "stages": [
+        {
+          "step": "Stage 1: Asking Free-with-Drink Option",
+          "indo": "Kalau saya pesan minum di sini, kursi pantainya gratis?",
+          "phonetic": "Kah-lau sah-yah peh-sahn mee-noom dee see-nee, koor-see pahn-tie-nyah grah-tis?",
+          "eng": "If I order drinks here, are the beach loungers free?"
+        },
+        {
+          "step": "Stage 2: Counter-Offer for 2 Chairs",
+          "indo": "Dua kursi dan satu payung tujuh puluh ribu boleh?",
+          "phonetic": "Doo-ah koor-see dahn sah-too pah-yoong too-jooh poo-looh ree-boo boh-leh?",
+          "eng": "Two loungers and one umbrella for 70,000 okay?"
+        },
+        {
+          "step": "Stage 3: Ordering Drinks",
+          "indo": "Oke, sekalian pesan dua es kelapa muda ya.",
+          "phonetic": "Oh-keh, seh-kah-lee-ahn peh-sahn doo-ah ess keh-lah-pah moo-dah yah.",
+          "eng": "Okay, also order two iced young coconuts please."
+        }
+      ]
+    },
+    {
+      "id": "nw-11",
+      "category": "Street Food & Warung",
+      "name": "Local Warung Meal (Nasi Campur / Nasi Goreng)",
+      "local_name": "Makan di Warung Lokal",
+      "fair_min": 18000,
+      "fair_max": 35000,
+      "tourist_trap": 65000,
+      "tip": "Note: Food prices in warungs are fixed (don't bargain food!), just verify the total before ordering.",
+      "stages": [
+        {
+          "step": "Step 1: Confirm Price Politely (Do Not Bargain Food)",
+          "indo": "Permisi Bu, nasi campur ini satu porsi berapa?",
+          "phonetic": "Per-mee-see Boo, nah-see chahm-poor ee-nee sah-too por-see ber-ah-pah?",
+          "eng": "Excuse me Ma'am, how much is one portion of this mixed rice?"
+        },
+        {
+          "step": "Step 2: Order Without Excessive Spice",
+          "indo": "Saya pesan satu, tidak pedas ya Bu.",
+          "phonetic": "Sah-yah peh-sahn sah-too, tee-dahk peh-dahs yah Boo.",
+          "eng": "I'll order one, not spicy please Ma'am."
+        },
+        {
+          "step": "Step 3: Paying & Complimenting",
+          "indo": "Enak sekali Bu! Ini uangnya, ambil saja kembaliannya.",
+          "phonetic": "Eh-nahk seh-kah-lee Boo! Ee-nee oo-ahng-nyah, ahm-bil sah-jah kem-bah-lee-ahn-nyah.",
+          "eng": "Super delicious Ma'am! Here's the money, keep the change."
+        }
+      ]
+    },
+    {
+      "id": "nw-12",
+      "category": "Wellness & Services",
+      "name": "Traditional Balinese / Javanese Massage (1 Hour)",
+      "local_name": "Pijat Tradisional (1 Jam)",
+      "fair_min": 90000,
+      "fair_max": 150000,
+      "tourist_trap": 300000,
+      "tip": "Street-side local spas charge 90k–130k IDR per hour; luxury hotel spas charge 400k+.",
+      "stages": [
+        {
+          "step": "Stage 1: Checking Price & Duration",
+          "indo": "Permisi Mbak, pijat tradisional satu jam berapa?",
+          "phonetic": "Per-mee-see Mbahk, pee-jaht trah-dee-see-oh-nahl sah-too jahm ber-ah-pah?",
+          "eng": "Excuse me Miss, how much is a 1-hour traditional massage?"
+        },
+        {
+          "step": "Stage 2: Couple / Group Discount",
+          "indo": "Kalau berdua, bisa dua ratus ribu total?",
+          "phonetic": "Kah-lau ber-doo-ah, bee-sah doo-ah rah-toos ree-boo toh-tahl?",
+          "eng": "If two of us go together, can we do 200,000 total?"
+        },
+        {
+          "step": "Stage 3: Pressure Preference",
+          "indo": "Tolong pijatnya pelan saja ya, jangan terlalu keras.",
+          "phonetic": "Toh-long pee-jaht-nyah peh-lahn sah-jah yah, jah-ngahn ter-lah-loo ker-ahs.",
+          "eng": "Please keep the massage pressure gentle, not too hard."
+        }
+      ]
+    }
+  ]
+}
