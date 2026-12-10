@@ -1,979 +1,523 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="author" content="U.Heri Mukti, S.Tr.Kom" />
-  <title>Petualangan Keraton Sambas 3D</title>
+  <title>NegoWarung PRO — Fair Price & Bargaining Assistant</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; font-family: 'Segoe UI', system-ui, sans-serif; }
-    html, body { width: 100%; height: 100%; overflow: hidden; background: #0f172a; touch-action: none; }
-    #game-canvas { display: block; width: 100%; height: 100%; }
-
-    .hud-top {
-      position: fixed; top: 12px; left: 12px; right: 12px;
-      display: flex; justify-content: space-between; align-items: flex-start;
-      pointer-events: none; z-index: 10; gap: 8px;
-    }
-    .stat-group { display: flex; flex-wrap: wrap; gap: 6px; }
-    .pill {
-      background: rgba(15, 23, 42, 0.84); backdrop-filter: blur(8px);
-      border: 1.5px solid rgba(250, 204, 21, 0.48); color: #f8fafc;
-      padding: 6px 12px; border-radius: 14px; font-size: 12px; font-weight: 800;
-      display: flex; align-items: center; gap: 5px; box-shadow: 0 6px 16px rgba(0,0,0,0.35);
-    }
-    .pill.gold { border-color: #fbbf24; color: #fde047; }
-    .pill.zone { border-color: #34d399; color: #6ee7b7; }
-
-    .top-btns { display: flex; gap: 6px; pointer-events: auto; }
-    .icon-btn {
-      background: rgba(15, 23, 42, 0.88); border: 1.5px solid rgba(255,255,255,0.22);
-      color: #fff; padding: 7px 11px; border-radius: 13px; font-size: 12px; font-weight: 800;
-      cursor: pointer; backdrop-filter: blur(8px);
-    }
-    .icon-btn:active { transform: scale(0.94); }
-
-    .banner-toast {
-      position: fixed; top: 64px; left: 50%; transform: translate(-50%, -18px);
-      background: linear-gradient(135deg, rgba(180, 83, 9, 0.95), rgba(21, 128, 61, 0.95));
-      border: 1.5px solid #fde047; color: #fff; padding: 8px 18px; border-radius: 99px;
-      font-weight: 800; font-size: 13px; opacity: 0; pointer-events: none; z-index: 15;
-      transition: all 0.32s ease; box-shadow: 0 10px 25px rgba(0,0,0,0.45); white-space: nowrap;
-    }
-    .banner-toast.show { opacity: 1; transform: translate(-50%, 0); }
-
-    #joystick-zone {
-      position: fixed; bottom: 24px; left: 24px; width: 128px; height: 128px;
-      border-radius: 50%; background: rgba(255, 255, 255, 0.09);
-      border: 2px solid rgba(250, 204, 21, 0.42); z-index: 12;
-      display: flex; align-items: center; justify-content: center;
-    }
-    #joystick-knob {
-      width: 52px; height: 52px; border-radius: 50%;
-      background: radial-gradient(circle at 30% 30%, #fef08a, #eab308);
-      box-shadow: 0 6px 16px rgba(0,0,0,0.45); pointer-events: none;
+    :root {
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --green: #16a34a;
+      --green-bg: #dcfce7;
+      --amber: #d97706;
+      --amber-bg: #fef3c7;
+      --red: #dc2626;
+      --red-bg: #fee2e2;
+      --accent: #0284c7;
     }
 
-    .action-pad {
-      position: fixed; bottom: 26px; right: 24px; display: flex; gap: 12px; align-items: flex-end; z-index: 12;
-    }
-    .act-btn {
-      border-radius: 50%; border: 2px solid rgba(255,255,255,0.42); color: #fff;
-      font-weight: 900; display: flex; flex-direction: column; align-items: center; justify-content: center;
-      box-shadow: 0 8px 22px rgba(0,0,0,0.45); cursor: pointer;
-    }
-    .act-btn:active { transform: scale(0.91); }
-    #btn-dash { width: 62px; height: 62px; font-size: 11px; background: linear-gradient(135deg, #d97706, #b45309); }
-    #btn-jump { width: 84px; height: 84px; font-size: 13px; background: linear-gradient(135deg, #16a34a, #15803d); }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', 'Segoe UI', system-ui, sans-serif; }
+    body { background: var(--bg); color: var(--text); line-height: 1.5; padding-bottom: 80px; }
 
-    .modal-overlay {
-      position: fixed; inset: 0; background: rgba(7, 11, 25, 0.82); backdrop-filter: blur(10px);
-      display: flex; align-items: center; justify-content: center; z-index: 30; padding: 18px;
+    header {
+      background: linear-gradient(135deg, #0f766e 0%, #0d9488 100%);
+      color: #ffffff;
+      padding: 18px 16px 20px;
+      box-shadow: 0 4px 14px rgba(15, 118, 110, 0.25);
     }
-    .modal-overlay.hidden { display: none; }
-    .modal-card {
-      background: #1e293b; border: 2px solid #fbbf24; border-radius: 22px;
-      padding: 22px; width: min(430px, 94vw); color: #f8fafc; text-align: center;
-      box-shadow: 0 20px 50px rgba(0,0,0,0.65);
+    .header-wrap { max-width: 720px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .header-wrap h1 { font-size: 1.35rem; font-weight: 800; letter-spacing: -0.4px; }
+    .header-wrap p { font-size: 0.8rem; opacity: 0.9; }
+
+    .currency-select {
+      background: rgba(255, 255, 255, 0.18);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      padding: 7px 10px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      outline: none;
     }
-    .modal-card h2 { font-size: 21px; font-weight: 900; margin-bottom: 6px; color: #fde047; }
-    .modal-card p { font-size: 13px; color: #cbd5e1; line-height: 1.5; margin-bottom: 16px; }
-    .primary-btn {
-      width: 100%; padding: 13px; border: none; border-radius: 15px;
-      background: linear-gradient(135deg, #eab308, #16a34a); color: #fff;
-      font-size: 15px; font-weight: 900; cursor: pointer; box-shadow: 0 8px 20px rgba(234,179,8,0.3);
+    .currency-select option { color: #0f172a; background: #ffffff; }
+
+    .container { max-width: 720px; margin: 0 auto; padding: 16px; }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: #e2e8f0;
+      padding: 5px;
+      border-radius: 12px;
+      margin-bottom: 16px;
     }
-    .skin-grid {
-      display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; max-height: 250px; overflow-y: auto; margin-bottom: 14px;
+    .tab-btn {
+      border: none;
+      background: transparent;
+      padding: 9px 6px;
+      border-radius: 9px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
     }
-    .skin-item {
-      background: #0f172a; border: 1.5px solid #334155; border-radius: 13px; padding: 9px;
-      cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 12px;
+    .tab-btn.active { background: var(--card); color: var(--primary); box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
     }
-    .skin-item.active { border-color: #fbbf24; background: rgba(251,191,36,0.14); }
-    .skin-swatch { width: 30px; height: 30px; border-radius: 8px; border: 2px solid #fff; }
+
+    label.field-label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    select.item-picker, input.price-input {
+      width: 100%;
+      padding: 13px 14px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--text);
+      background: #f8fafc;
+      outline: none;
+      margin-bottom: 14px;
+    }
+    select.item-picker:focus, input.price-input:focus { border-color: var(--primary); background: #ffffff; }
+
+    .quick-chips { display: flex; gap: 6px; flex-wrap: wrap; margin-top: -6px; margin-bottom: 14px; }
+    .chip {
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .benchmark-bar {
+      display: flex;
+      justify-content: space-between;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      padding: 12px 14px;
+      border-radius: 12px;
+      margin-bottom: 14px;
+      gap: 10px;
+    }
+    .bench-col span { display: block; font-size: 0.74rem; color: var(--muted); font-weight: 600; }
+    .bench-col strong { font-size: 0.98rem; color: var(--text); }
+    .bench-col small { display: block; font-size: 0.75rem; color: var(--accent); font-weight: 700; }
+
+    .verdict-box {
+      padding: 14px 16px;
+      border-radius: 12px;
+      margin-bottom: 14px;
+      display: none;
+    }
+    .verdict-box.fair { background: var(--green-bg); border: 1px solid var(--green); color: #14532d; }
+    .verdict-box.high { background: var(--amber-bg); border: 1px solid var(--amber); color: #78350f; }
+    .verdict-box.trap { background: var(--red-bg); border: 1px solid var(--red); color: #7f1d1d; }
+    .verdict-title { font-size: 1.05rem; font-weight: 800; margin-bottom: 3px; }
+    .verdict-desc { font-size: 0.86rem; }
+
+    .tip-box {
+      background: #eff6ff;
+      border-left: 4px solid var(--accent);
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.83rem;
+      color: #1e3a8a;
+    }
+
+    .stage-card {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+      background: #f8fafc;
+    }
+    .stage-badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--primary);
+      background: #ccfbf1;
+      padding: 3px 8px;
+      border-radius: 6px;
+      margin-bottom: 6px;
+    }
+    .stage-indo { font-size: 1.12rem; font-weight: 800; color: var(--text); margin-bottom: 2px; }
+    .stage-phonetic { font-size: 0.84rem; color: var(--accent); font-style: italic; font-weight: 600; margin-bottom: 4px; }
+    .stage-eng { font-size: 0.88rem; color: var(--muted); margin-bottom: 10px; }
+
+    .audio-row { display: flex; gap: 8px; }
+    .btn-speak {
+      flex: 1;
+      background: var(--primary);
+      color: white;
+      border: none;
+      padding: 9px 10px;
+      border-radius: 9px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-speak.slow { background: #ffffff; color: var(--primary); border: 1.5px solid var(--primary); }
+
+    .conv-result {
+      background: #f0fdfa;
+      border: 1.5px solid #5eead4;
+      border-radius: 14px;
+      padding: 16px;
+      text-align: center;
+      margin-top: 8px;
+    }
+    .conv-big { font-size: 1.8rem; font-weight: 800; color: var(--primary-dark); }
+    .conv-sub { font-size: 0.85rem; color: var(--muted); margin-top: 4px; }
+
+    .log-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.88rem;
+    }
+    .btn-save-deal {
+      width: 100%;
+      margin-top: 12px;
+      background: #0f172a;
+      color: white;
+      border: none;
+      padding: 11px;
+      border-radius: 10px;
+      font-weight: 700;
+      cursor: pointer;
+    }
   </style>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 </head>
 <body>
-  <canvas id="game-canvas"></canvas>
 
-  <div class="hud-top">
-    <div class="stat-group">
-      <div class="pill zone" id="hud-zone">🛶 Dermaga Muara Ulakkan</div>
-      <div class="pill gold" id="hud-coins">🪙 0/20</div>
-      <div class="pill" id="hud-relic">👑 0/5</div>
+<header>
+  <div class="header-wrap">
+    <div>
+      <h1>NegoWarung <span style="background:#fef08a; color:#713f12; font-size:0.7rem; padding:2px 6px; border-radius:6px; vertical-align:middle;">PRO</span></h1>
+      <p>Fair Price Checker & Audio Bargaining Assistant</p>
     </div>
-    <div class="top-btns">
-      <button class="icon-btn" onclick="openSkinShop()">👕 Baju</button>
-      <button class="icon-btn" onclick="respawnSafe()">🔄 Dermaga</button>
-      <button class="icon-btn" id="btn-audio" onclick="toggleAudio()">🔊</button>
+    <select id="currencyPicker" class="currency-select" onchange="updateUI()">
+      <option value="USD">USD ($)</option>
+      <option value="AUD">AUD (A$)</option>
+      <option value="EUR">EUR (€)</option>
+      <option value="GBP">GBP (£)</option>
+      <option value="SGD">SGD (S$)</option>
+      <option value="MYR">MYR (RM)</option>
+    </select>
+  </div>
+</header>
+
+<div class="container">
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('checker', this)">Price & Nego</button>
+    <button class="tab-btn" onclick="switchTab('converter', this)">Quick Converter</button>
+    <button class="tab-btn" onclick="switchTab('savings', this)">Saved Deals (<span id="dealCount">0</span>)</button>
+  </div>
+
+  <!-- TAB 1: PRICE CHECKER & BARGAINING -->
+  <div id="tab-checker">
+    <div class="panel">
+      <label class="field-label">1. Select Item or Service</label>
+      <select id="itemSelect" class="item-picker" onchange="onItemChange()"></select>
+
+      <div class="benchmark-bar">
+        <div class="bench-col">
+          <span>LOCAL FAIR RANGE</span>
+          <strong id="fairRangeText">Rp 0 - Rp 0</strong>
+          <small id="fairForeignText">$0.00 - $0.00</small>
+        </div>
+        <div class="bench-col" style="text-align:right;">
+          <span>TOURIST OVERCHARGE</span>
+          <strong id="trapPriceText" style="color:var(--red);">> Rp 0</strong>
+          <small id="trapForeignText">> $0.00</small>
+        </div>
+      </div>
+
+      <label class="field-label">2. Enter Vendor's Quoted Price (IDR)</label>
+      <input type="number" id="quotedInput" class="price-input" placeholder="e.g. 150000" oninput="evaluatePrice()" />
+
+      <div class="quick-chips">
+        <button class="chip" onclick="setQuoted(25000)">25k</button>
+        <button class="chip" onclick="setQuoted(50000)">50k</button>
+        <button class="chip" onclick="setQuoted(100000)">100k</button>
+        <button class="chip" onclick="setQuoted(150000)">150k</button>
+        <button class="chip" onclick="setQuoted(250000)">250k</button>
+        <button class="chip" onclick="setQuoted(350000)">350k</button>
+      </div>
+
+      <div id="verdictBox" class="verdict-box">
+        <div class="verdict-title" id="verdictTitle">...</div>
+        <div class="verdict-desc" id="verdictDesc">...</div>
+        <button class="btn-save-deal" onclick="saveCurrentDeal()">Save This Deal to Log</button>
+      </div>
+
+      <div class="tip-box" id="tipBox">Loading local insider tips...</div>
+    </div>
+
+    <div class="panel">
+      <label class="field-label" style="margin-bottom:10px;">3. Tap to Speak Indonesian Bargaining Phrases</label>
+      <div id="stagesContainer"></div>
     </div>
   </div>
 
-  <div class="banner-toast" id="banner-toast">🛶 Dermaga Muara Ulakkan</div>
+  <!-- TAB 2: QUICK CURRENCY & BILL SPLITTER -->
+  <div id="tab-converter" style="display:none;">
+    <div class="panel">
+      <label class="field-label">Indonesian Rupiah (IDR) Amount</label>
+      <input type="number" id="convIdrInput" class="price-input" placeholder="e.g. 250000" oninput="runQuickConvert()" />
 
-  <div id="joystick-zone"><div id="joystick-knob"></div></div>
-  <div class="action-pad">
-    <button class="act-btn" id="btn-dash">⚡<br>LARI</button>
-    <button class="act-btn" id="btn-jump">⬆️<br>LOMPAT</button>
-  </div>
+      <div class="quick-chips">
+        <button class="chip" onclick="setConvIdr(10000)">10k</button>
+        <button class="chip" onclick="setConvIdr(50000)">50k</button>
+        <button class="chip" onclick="setConvIdr(100000)">100k</button>
+        <button class="chip" onclick="setConvIdr(500000)">500k</button>
+        <button class="chip" onclick="setConvIdr(1000000)">1M</button>
+      </div>
 
-  <div class="modal-overlay" id="start-modal">
-    <div class="modal-card">
-      <h2>🏛️ PETUALANGAN KERATON SAMBAS</h2>
-      <p>Jelajahi semenanjung pertemuan tiga sungai <b>Muara Ulakkan</b>, <b>Keraton Alwatzikoebillah</b>, <b>Masjid Jami'</b>, hingga menyeberang ke <b>Pasar Sambas</b>!<br><br>Kumpulkan <b>20 Koin Emas</b> & <b>5 Pusaka Melayu</b> lewat jembatan gantung, perahu klotok, dan puncak atap keraton.<br>🕹️ Analog kiri jalan • 👆 Geser layar putar kamera • ⬆️ Tekan 2x Double Jump</p>
-      <button class="primary-btn" onclick="startGame()">🚀 JELAJAHI SAMBAS</button>
+      <label class="field-label">Split Bill Between (People)</label>
+      <input type="number" id="splitInput" class="price-input" value="1" min="1" oninput="runQuickConvert()" />
+
+      <div class="conv-result">
+        <div style="font-size:0.78rem; font-weight:700; color:var(--muted);">ESTIMATED COST IN YOUR CURRENCY</div>
+        <div class="conv-big" id="convMainOut">$0.00</div>
+        <div class="conv-sub" id="convSplitOut">Per person: $0.00 (Rp 0)</div>
+      </div>
     </div>
   </div>
 
-  <div class="modal-overlay hidden" id="skin-modal">
-    <div class="modal-card">
-      <h2>👕 BUSANA MELAYU SAMBAS</h2>
-      <p>Gunakan Koin Emas yang terkumpul untuk mengganti busana karaktermu.</p>
-      <div class="skin-grid" id="skin-grid"></div>
-      <button class="primary-btn" style="background:#334155;" onclick="closeSkinShop()">TUTUP</button>
+  <!-- TAB 3: SAVED DEALS LOG -->
+  <div id="tab-savings" style="display:none;">
+    <div class="panel">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <label class="field-label" style="margin:0;">Your Saved Bargaining History</label>
+        <button class="chip" onclick="clearDeals()" style="color:var(--red);">Clear All</button>
+      </div>
+      <div id="dealsList"></div>
     </div>
   </div>
+</div>
 
-  <div class="modal-overlay hidden" id="win-modal">
-    <div class="modal-card">
-      <h2>👑 PUSAKA SAMBAS LENGKAP!</h2>
-      <p>Selamat! Kamu telah menaklukkan seluruh kawasan Muara Ulakkan, Pasar Sambas, Masjid Jami', dan puncak atap Keraton Alwatzikoebillah!</p>
-      <button class="primary-btn" onclick="resetQuest()">🔁 ULANGI PETUALANGAN</button>
-    </div>
-  </div>
+<script>
+  let db = {
+    rates_to_idr: { USD: 16200, AUD: 10600, EUR: 17500, GBP: 20500, SGD: 12000, MYR: 3650 },
+    items: []
+  };
+  let savedDeals = JSON.parse(localStorage.getItem('nw_saved_deals') || '[]');
 
-  <script>
-    console.log("%cPetualangan Keraton Sambas 3D — U.Heri Mukti, S.Tr.Kom", "color:#eab308;font-weight:bold;font-size:13px;");
+  const symbols = { USD: '$', AUD: 'A$', EUR: '€', GBP: '£', SGD: 'S$', MYR: 'RM' };
 
-    // ==================== 1. AUDIO SYNTHESIZER ====================
-    let audioCtx = null, soundEnabled = true;
-    function initAudio() {
-      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      if (audioCtx.state === 'suspended') audioCtx.resume();
+  async function initApp() {
+    try {
+      const res = await fetch('prices.json');
+      if (!res.ok) throw new Error('JSON load failed');
+      db = await res.json();
+    } catch (e) {
+      console.warn('Using embedded fallback data.');
     }
-    function playTone(freq, type, dur, vol = 0.14, slide = null) {
-      if (!soundEnabled) return;
-      initAudio();
-      const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
-      osc.type = type;
-      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-      if (slide) osc.frequency.exponentialRampToValueAtTime(slide, audioCtx.currentTime + dur);
-      gain.gain.setValueAtTime(vol, audioCtx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
-      osc.connect(gain); gain.connect(audioCtx.destination);
-      osc.start(); osc.stop(audioCtx.currentTime + dur);
-    }
-    function sfxJump(dbl) { playTone(dbl ? 370 : 250, 'triangle', 0.2, 0.15, dbl ? 680 : 470); }
-    function sfxDash() { playTone(480, 'sawtooth', 0.16, 0.11, 170); }
-    function sfxCoin() { playTone(880, 'sine', 0.14, 0.15, 1320); }
-    function sfxRelic() {
-      playTone(523.25, 'triangle', 0.16, 0.18);
-      setTimeout(() => playTone(659.25, 'triangle', 0.16, 0.18), 90);
-      setTimeout(() => playTone(1046.5, 'triangle', 0.32, 0.2), 180);
-    }
-    function toggleAudio() {
-      soundEnabled = !soundEnabled;
-      document.getElementById('btn-audio').innerText = soundEnabled ? '🔊' : '🔇';
-    }
-
-    // ==================== 2. SKIN & SAVE DATA ====================
-    const SKINS = [
-      { id: 'teluk', name: 'Teluk Belanga Kuning', cost: 0, shirt: '#eab308', pants: '#15803d', skin: '#f1c27d', hat: 'peci' },
-      { id: 'hijau', name: 'Panglima Sambas', cost: 4, shirt: '#16a34a', pants: '#0f172a', skin: '#f1c27d', hat: 'tanjak' },
-      { id: 'biru', name: 'Pelaut Muara Ulakkan', cost: 8, shirt: '#0284c7', pants: '#334155', skin: '#e0ac69', hat: 'caping' },
-      { id: 'sultan', name: 'Busana Sultan Emas', cost: 14, shirt: '#f59e0b', pants: '#fef08a', skin: '#f1c27d', hat: 'crown' }
-    ];
-    let saveData = JSON.parse(localStorage.getItem('sambas_obby_v2') || '{"coins":0,"unlocked":["teluk"],"equipped":"teluk"}');
-    function persistSave() { localStorage.setItem('sambas_obby_v2', JSON.stringify(saveData)); }
-
-    // ==================== 3. THREE.JS SCENE & PENCAHAYAAN GOLDEN HOUR ====================
-    const canvas = document.getElementById('game-canvas');
-    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-    renderer.setSize(window.innerWidth, window.innerHeight);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-
-    const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x60a5fa);
-    scene.fog = new THREE.FogExp2(0x93c5fd, 0.0046);
-
-    const camera = new THREE.PerspectiveCamera(56, window.innerWidth / window.innerHeight, 0.1, 480);
-
-    const hemiLight = new THREE.HemisphereLight(0xfef3c7, 0x14532d, 0.92);
-    scene.add(hemiLight);
-
-    const sunLight = new THREE.DirectionalLight(0xfffbeb, 1.2);
-    sunLight.position.set(45, 70, 42);
-    sunLight.castShadow = true;
-    sunLight.shadow.mapSize.set(1024, 1024);
-    sunLight.shadow.camera.near = 5;
-    sunLight.shadow.camera.far = 210;
-    const dShadow = 62;
-    sunLight.shadow.camera.left = -dShadow;
-    sunLight.shadow.camera.right = dShadow;
-    sunLight.shadow.camera.top = dShadow;
-    sunLight.shadow.camera.bottom = -dShadow;
-    scene.add(sunLight);
-
-    function makeTex(base, speck, stripes = false) {
-      const c = document.createElement('canvas');
-      c.width = 256; c.height = 256;
-      const ctx = c.getContext('2d');
-      ctx.fillStyle = base; ctx.fillRect(0, 0, 256, 256);
-      if (stripes) {
-        ctx.fillStyle = speck;
-        for (let y = 0; y < 256; y += 16) ctx.fillRect(0, y, 256, 3);
-      } else {
-        for (let i = 0; i < 420; i++) {
-          ctx.fillStyle = speck;
-          ctx.globalAlpha = 0.14 + Math.random() * 0.22;
-          ctx.fillRect(Math.random() * 256, Math.random() * 256, 3 + Math.random() * 5, 3 + Math.random() * 5);
-        }
-      }
-      const tex = new THREE.CanvasTexture(c);
-      tex.wrapS = THREE.RepeatWrapping; tex.wrapT = THREE.RepeatWrapping;
-      return tex;
-    }
-
-    function makeSignTex(title, sub, bg = '#14532d', border = '#facc15') {
-      const c = document.createElement('canvas');
-      c.width = 512; c.height = 128;
-      const ctx = c.getContext('2d');
-      ctx.fillStyle = bg; ctx.fillRect(0, 0, 512, 128);
-      ctx.strokeStyle = border; ctx.lineWidth = 8; ctx.strokeRect(4, 4, 504, 120);
-      ctx.fillStyle = '#fef08a'; ctx.font = 'bold 26px sans-serif'; ctx.textAlign = 'center';
-      ctx.fillText(title, 256, 56);
-      ctx.fillStyle = '#ffffff'; ctx.font = 'bold 18px sans-serif';
-      ctx.fillText(sub, 256, 94);
-      return new THREE.CanvasTexture(c);
-    }
-
-    const grassTex = makeTex('#22c55e', '#15803d'); grassTex.repeat.set(10, 10);
-    const woodBelianTex = makeTex('#5c3a21', '#3b2313', true);
-    const keratonYellowTex = makeTex('#eab308', '#ca8a04', true);
-    const keratonGreenTex = makeTex('#15803d', '#14532d', true);
-    const pathStoneTex = makeTex('#cbd5e1', '#94a3b8'); pathStoneTex.repeat.set(6, 6);
-
-    function makeFaceTex() {
-      const c = document.createElement('canvas'); c.width = 256; c.height = 256;
-      const ctx = c.getContext('2d');
-      ctx.fillStyle = '#0f172a';
-      ctx.beginPath(); ctx.ellipse(92, 108, 12, 16, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.beginPath(); ctx.ellipse(164, 108, 12, 16, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#fff';
-      ctx.beginPath(); ctx.arc(96, 102, 4, 0, Math.PI * 2); ctx.fill();
-      ctx.beginPath(); ctx.arc(168, 102, 4, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 7; ctx.lineCap = 'round';
-      ctx.beginPath(); ctx.arc(128, 134, 34, 0.2 * Math.PI, 0.8 * Math.PI); ctx.stroke();
-      return new THREE.CanvasTexture(c);
-    }
-
-    // ==================== 4. KARAKTER AVATAR ROBLOX ====================
-    const player = {
-      group: new THREE.Group(),
-      bodyPivot: new THREE.Group(),
-      pos: new THREE.Vector3(0, 1.5, 44),
-      vel: new THREE.Vector3(0, 0, 0),
-      yaw: Math.PI,
-      grounded: false,
-      jumpsLeft: 2,
-      dashTimer: 0,
-      dashCooldown: 0,
-      parts: {}
-    };
-
-    function buildAvatar() {
-      player.group.add(player.bodyPivot);
-      const skinMat = new THREE.MeshStandardMaterial({ color: 0xf1c27d, roughness: 0.45 });
-      const shirtMat = new THREE.MeshStandardMaterial({ color: 0xeab308, roughness: 0.55 });
-      const pantsMat = new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.65 });
-
-      const torso = new THREE.Mesh(new THREE.BoxGeometry(0.92, 1.05, 0.48), shirtMat);
-      torso.position.y = 1.38; torso.castShadow = true; player.bodyPivot.add(torso);
-
-      const sampin = new THREE.Mesh(new THREE.BoxGeometry(0.96, 0.42, 0.52), new THREE.MeshStandardMaterial({ color: 0x166534 }));
-      sampin.position.y = 0.96; player.bodyPivot.add(sampin);
-
-      const head = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 0.66, 20), skinMat);
-      head.position.y = 2.26; head.castShadow = true; player.bodyPivot.add(head);
-
-      const headTop = new THREE.Mesh(new THREE.SphereGeometry(0.36, 20, 12, 0, Math.PI * 2, 0, Math.PI * 0.5), skinMat);
-      headTop.position.y = 2.58; headTop.scale.set(1, 0.35, 1); player.bodyPivot.add(headTop);
-
-      const facePlane = new THREE.Mesh(new THREE.PlaneGeometry(0.56, 0.56), new THREE.MeshBasicMaterial({ map: makeFaceTex(), transparent: true }));
-      facePlane.position.set(0, 2.26, 0.365); player.bodyPivot.add(facePlane);
-
-      function makeLimb(w, h, d, mat, px, py) {
-        const pivot = new THREE.Group(); pivot.position.set(px, py, 0);
-        const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
-        mesh.position.y = -h / 2; mesh.castShadow = true; pivot.add(mesh);
-        player.bodyPivot.add(pivot);
-        return pivot;
-      }
-      const armL = makeLimb(0.38, 0.96, 0.38, shirtMat, -0.68, 1.86);
-      const armR = makeLimb(0.38, 0.96, 0.38, shirtMat, 0.68, 1.86);
-      const legL = makeLimb(0.42, 0.88, 0.42, pantsMat, -0.24, 0.86);
-      const legR = makeLimb(0.42, 0.88, 0.42, pantsMat, 0.24, 0.86);
-
-      const hatGroup = new THREE.Group(); hatGroup.position.set(0, 2.66, 0); player.bodyPivot.add(hatGroup);
-      player.parts = { torso, armL, armR, legL, legR, hatGroup, skinMat, shirtMat, pantsMat };
-      scene.add(player.group);
-      applySkin(saveData.equipped);
-    }
-
-    function applySkin(id) {
-      const s = SKINS.find(x => x.id === id) || SKINS[0];
-      player.parts.skinMat.color.set(s.skin);
-      player.parts.shirtMat.color.set(s.shirt);
-      player.parts.pantsMat.color.set(s.pants);
-      const hg = player.parts.hatGroup;
-      while (hg.children.length) hg.remove(hg.children[0]);
-      if (s.hat === 'peci') {
-        const peci = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.37, 0.28, 20), new THREE.MeshStandardMaterial({ color: 0x0f172a }));
-        peci.position.y = 0.06; hg.add(peci);
-      } else if (s.hat === 'tanjak') {
-        const tanjak = new THREE.Mesh(new THREE.ConeGeometry(0.42, 0.42, 6), new THREE.MeshStandardMaterial({ color: 0xeab308, metalness: 0.4 }));
-        tanjak.position.y = 0.14; hg.add(tanjak);
-      } else if (s.hat === 'caping') {
-        const caping = new THREE.Mesh(new THREE.ConeGeometry(0.65, 0.32, 16), new THREE.MeshStandardMaterial({ color: 0xd97706 }));
-        caping.position.y = 0.08; hg.add(caping);
-      } else if (s.hat === 'crown') {
-        const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.32, 0.28, 8), new THREE.MeshStandardMaterial({ color: 0xfbbf24, metalness: 0.8, roughness: 0.2 }));
-        crown.position.y = 0.12; hg.add(crown);
-      }
-    }
-
-    // ==================== 5. PEMBANGUN PETA GEOGRAFIS TANJUNG MUARA ULAKKAN ====================
-    const colliders = [];       // { minX, maxX, minY, maxY, minZ, maxZ, refBox? }
-    const movingPlatforms = []; // { mesh, box, baseX, baseY, baseZ, ampX, ampY, ampZ, speed, phase, dx, dy, dz }
-    const collectibles = [];
-    const boats = [];
-    const swayTrees = [];
-    const npcs = [];
-    const birds = [];
-    let flagMesh = null;
-
-    function addBoxPlatform(x, y, z, w, h, d, mat, castShadow = true) {
-      const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
-      m.position.set(x, y, z);
-      m.receiveShadow = true;
-      m.castShadow = castShadow;
-      scene.add(m);
-      const box = { minX: x - w / 2, maxX: x + w / 2, minY: y - h / 2, maxY: y + h / 2, minZ: z - d / 2, maxZ: z + d / 2 };
-      colliders.push(box);
-      return m;
-    }
-
-    function addMovingPlatform(x, y, z, w, h, d, mat, ampX, ampY, ampZ, speed, phase = 0) {
-      const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
-      m.position.set(x, y, z);
-      m.receiveShadow = true;
-      m.castShadow = true;
-      scene.add(m);
-      const box = { minX: x - w / 2, maxX: x + w / 2, minY: y - h / 2, maxY: y + h / 2, minZ: z - d / 2, maxZ: z + d / 2 };
-      colliders.push(box);
-      movingPlatforms.push({ mesh: m, box, w, h, d, baseX: x, baseY: y, baseZ: z, ampX, ampY, ampZ, speed, phase, dx: 0, dy: 0, dz: 0 });
-      return m;
-    }
-
-    function addCollectible(x, y, z, type, name = '') {
-      let mesh;
-      if (type === 'coin') {
-        mesh = new THREE.Mesh(
-          new THREE.CylinderGeometry(0.45, 0.45, 0.14, 18),
-          new THREE.MeshStandardMaterial({ color: 0xfbbf24, emissive: 0xd97706, emissiveIntensity: 0.45, metalness: 0.7, roughness: 0.2 })
-        );
-        mesh.rotation.x = Math.PI / 2;
-      } else {
-        mesh = new THREE.Mesh(
-          new THREE.OctahedronGeometry(0.68, 0),
-          new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.75, metalness: 0.5, roughness: 0.15 })
-        );
-      }
-      mesh.position.set(x, y, z);
-      scene.add(mesh);
-      collectibles.push({ mesh, type, name, baseY: y, collected: false });
-    }
-
-    function buildSambasEnvironment() {
-      const woodMat = new THREE.MeshStandardMaterial({ map: woodBelianTex, roughness: 0.75 });
-      const yellowMat = new THREE.MeshStandardMaterial({ map: keratonYellowTex, roughness: 0.5 });
-      const greenMat = new THREE.MeshStandardMaterial({ map: keratonGreenTex, roughness: 0.55 });
-      const grassMat = new THREE.MeshStandardMaterial({ map: grassTex, roughness: 0.8 });
-      const stoneMat = new THREE.MeshStandardMaterial({ map: pathStoneTex, roughness: 0.7 });
-      const roofMat = new THREE.MeshStandardMaterial({ color: 0x3f2312, roughness: 0.65 });
-
-      // A. PERAIRAN PERTEMUAN TIGA SUNGAI (MUARA ULAKKAN: S. Sambas Kecil, S. Teberau, S. Subah)
-      const riverMesh = new THREE.Mesh(
-        new THREE.PlaneGeometry(420, 420, 32, 32),
-        new THREE.MeshStandardMaterial({ color: 0x0e7490, roughness: 0.16, metalness: 0.38 })
-      );
-      riverMesh.rotation.x = -Math.PI / 2;
-      riverMesh.position.y = -0.35;
-      scene.add(riverMesh);
-
-      // Daratan Seberang Sungai Utama (Hutan Nipah & Kampung Seberang)
-      const farBank = new THREE.Mesh(new THREE.BoxGeometry(280, 2.2, 34), grassMat);
-      farBank.position.set(0, 0.4, 96);
-      scene.add(farBank);
-      for (let fx = -110; fx <= 110; fx += 15) {
-        buildTree(fx + (Math.random() - 0.5) * 6, 1.5, 86 + Math.random() * 12, 1.35);
-      }
-
-      // B. BENTUK SEMENANJUNG TANJUNG MERUNCING DI MUARA ULAKKAN
-      // Bagian Tengah Tanjung (x: -22..22, z: -42..34)
-      addBoxPlatform(0, 0, -4, 44, 1.2, 76, grassMat, false);
-      // Ujung Tanjung Depan yang Menyempit ke Pertemuan Sungai (x: -14..14, z: 34..40)
-      addBoxPlatform(0, 0, 37, 28, 1.2, 6, grassMat, false);
-      // Sayap Kanan Kompleks Keraton (x: 22..36, z: -38..22)
-      addBoxPlatform(29, 0, -8, 14, 1.2, 60, grassMat, false);
-      // Sayap Kiri Kompleks Masjid Jami' (x: -42..-22, z: -26..14)
-      addBoxPlatform(-32, 0, -6, 20, 1.2, 40, grassMat, false);
-
-      // C. PULAU TERPISAH DI SEBERANG ANAK SUNGAI: KAWASAN PASAR SAMBAS (x: -66..-48, z: 2..36)
-      addBoxPlatform(-57, 0, 19, 18, 1.2, 34, grassMat, false);
-
-      // Jembatan Gantung Kayu Belian Menghubungkan Kompleks Keraton ke Pasar Sambas (x: -48..-42, z: 10)
-      for (let bx = -47.5; bx <= -42.5; bx += 1.25) {
-        const archY = 0.72 + Math.sin(((bx + 48) / 6) * Math.PI) * 0.45;
-        addBoxPlatform(bx, archY, 10, 1.15, 0.22, 4.2, woodMat);
-      }
-      // Tiang & Tali Pegangan Jembatan Kayu
-      [-48, -42].forEach(px => {
-        [-1.9, 1.9].forEach(pz => {
-          const post = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.16, 2.2, 8), woodMat);
-          post.position.set(px, 1.5, 10 + pz); scene.add(post);
-        });
-      });
-
-      // Perahu Klotok Penyeberangan Aktif (Bisa dinaiki pemain menyeberangi anak sungai ke Pasar Sambas!)
-      const ferryDeck = addMovingPlatform(-45, 0.42, 23, 4.2, 0.35, 6.5, woodMat, 0, 0, 6.5, 0.75, 0);
-      const ferryCanopy = new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.18, 4.4), yellowMat);
-      ferryCanopy.position.set(0, 2.1, 0);
-      ferryDeck.add(ferryCanopy);
-
-      // Jalan Batu Alun-Alun & Jalur Lintas Zona
-      addBoxPlatform(0, 0.62, 16, 7.5, 0.08, 46, stoneMat, false);
-      addBoxPlatform(-21, 0.62, 10, 42, 0.08, 4.8, stoneMat, false);
-
-      // D. ZONA 1: DERMAGA GERTAK KAYU ULIN MUARA ULAKKAN (z: 40..51)
-      addBoxPlatform(0, 0.65, 45.5, 6.4, 0.25, 11, woodMat);
-      // Gertak pinggir sungai di sisi kanan tanjung
-      addBoxPlatform(14, 0.65, 37, 16, 0.22, 3.2, woodMat);
-      for (let pz = 41; pz <= 50; pz += 4) {
-        [-2.9, 2.9].forEach(px => {
-          const post = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.2, 2.4, 10), woodMat);
-          post.position.set(px, 0.3, pz); scene.add(post);
-        });
-      }
-      // 2 Perahu Klotok Besar Melintas di Muara Ulakkan
-      [-1, 1].forEach((dir, idx) => {
-        const boat = new THREE.Group();
-        const hull = new THREE.Mesh(new THREE.BoxGeometry(7.6, 0.8, 2.2), woodMat);
-        const roof = new THREE.Mesh(new THREE.BoxGeometry(4.0, 0.9, 2.0), yellowMat);
-        roof.position.y = 0.8;
-        boat.add(hull, roof);
-        boat.position.set(dir * 30, -0.05, 57 + idx * 12);
-        scene.add(boat);
-        boats.push({ mesh: boat, dir, speed: 4.8 + idx * 1.5 });
-      });
-
-      // E. ZONA 2: GERBANG UTAMA KESULTANAN SAMBAS + PAPAN PRASASTI (z = 30)
-      [-4.8, 4.8].forEach(gx => {
-        addBoxPlatform(gx, 3.2, 30, 1.7, 5.2, 1.7, yellowMat);
-        const trim = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.6, 1.9), greenMat);
-        trim.position.set(gx, 5.7, 30); scene.add(trim);
-      });
-      addBoxPlatform(0, 6.1, 30, 12.6, 0.95, 2.5, greenMat);
-      const gateRoof = new THREE.Mesh(new THREE.ConeGeometry(7.8, 2.3, 4), roofMat);
-      gateRoof.position.set(0, 7.65, 30); gateRoof.rotation.y = Math.PI / 4; scene.add(gateRoof);
-
-      // Papan Nama Gerbang Keraton
-      const gateSign = new THREE.Mesh(
-        new THREE.BoxGeometry(6.8, 1.1, 0.15),
-        new THREE.MeshStandardMaterial({ map: makeSignTex('KERATON ALWATZIKOEBILLAH', 'KESULTANAN SAMBAS • MUARA ULAKKAN') })
-      );
-      gateSign.position.set(0, 6.1, 31.32); scene.add(gateSign);
-
-      // Sepasang Meriam Kuno Beroda & Tiang Bendera Kuning Kesultanan
-      [-5.4, 5.4].forEach(cx => {
-        const base = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.7, 2.4), woodMat);
-        base.position.set(cx, 0.95, 23); scene.add(base);
-        const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.34, 2.6, 14), new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.8, roughness: 0.3 }));
-        barrel.rotation.x = Math.PI / 2.2; barrel.position.set(cx, 1.45, 23.3); scene.add(barrel);
-      });
-
-      const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.14, 11.5, 10), new THREE.MeshStandardMaterial({ color: 0xf8fafc }));
-      pole.position.set(9.0, 6.3, 18); scene.add(pole);
-      flagMesh = new THREE.Mesh(new THREE.BoxGeometry(2.8, 1.5, 0.08), yellowMat);
-      flagMesh.position.set(10.4, 11.0, 18); scene.add(flagMesh);
-
-      // F. ZONA 3: ISTANA PANGGUNG KERATON ALWATZIKOEBILLAH (z: -26..-6)
-      addBoxPlatform(0, 3.0, -15, 28, 0.45, 19, woodMat);
-      for (let px = -13; px <= 13; px += 4.3) {
-        for (let pz = -23; pz <= -6; pz += 4.2) {
-          const stilt = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.26, 2.6, 10), woodMat);
-          stilt.position.set(px, 1.7, pz); scene.add(stilt);
-        }
-      }
-      // Tangga Utama Lebar
-      for (let s = 0; s < 6; s++) {
-        addBoxPlatform(0, 0.8 + s * 0.38, -2.6 - s * 0.55, 6.6, 0.38, 0.7, woodMat);
-      }
-      // Langkan Pagar Kayu Beranda
-      addBoxPlatform(-8.6, 3.65, -5.6, 10.6, 0.85, 0.25, greenMat);
-      addBoxPlatform(8.6, 3.65, -5.6, 10.6, 0.85, 0.25, greenMat);
-
-      // Dinding & Pilar Beranda Kuning-Hijau Keraton
-      addBoxPlatform(0, 5.6, -16.5, 24, 4.8, 13, yellowMat);
-      for (let rx = -13; rx <= 13; rx += 3.25) {
-        const col = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 4.8, 12), greenMat);
-        col.position.set(rx, 5.6, -5.6); scene.add(col);
-      }
-
-      // Platform Parkour Batu Loncatan di Samping Keraton Menuju Atap Bersusun
-      addBoxPlatform(16.2, 4.8, -11, 2.6, 0.4, 2.6, yellowMat);
-      addBoxPlatform(16.2, 6.7, -15, 2.6, 0.4, 2.6, greenMat);
-
-      // Atap Limas Bersusun 3 Tingkat + Tunju' Langit
-      addBoxPlatform(0, 8.3, -15, 30, 0.6, 21, greenMat);
-      addBoxPlatform(0, 9.8, -15.5, 21, 1.6, 14, roofMat);
-      addBoxPlatform(0, 11.4, -15.5, 12, 1.5, 8.5, yellowMat);
-      const spire = new THREE.Mesh(new THREE.ConeGeometry(6.6, 3.2, 4), roofMat);
-      spire.position.set(0, 13.7, -15.5); spire.rotation.y = Math.PI / 4; scene.add(spire);
-
-      // G. ZONA 4: MASJID JAMI' SULTAN MUHAMMAD SYAFI'OEDDIN II (Sisi Kiri: x = -31, z = -6)
-      addBoxPlatform(-31, 1.8, -6, 16, 2.4, 16, woodMat);
-      for (let ms = 0; ms < 3; ms++) {
-        addBoxPlatform(-22.2 - ms * 0.5, 0.8 + ms * 0.35, -6, 0.7, 0.35, 4.5, woodMat);
-      }
-      addBoxPlatform(-31, 4.5, -6, 18, 0.5, 18, greenMat);
-      addBoxPlatform(-31, 6.0, -6, 12, 1.4, 12, roofMat);
-      addBoxPlatform(-31, 7.4, -6, 6.5, 1.2, 6.5, yellowMat);
-
-      // H. ZONA 5: KAWASAN PASAR SAMBAS DI SEBERANG JEMBATAN KAYU (x: -63..-51, z: 6..32)
-      const marketSign = new THREE.Mesh(
-        new THREE.BoxGeometry(5.6, 0.95, 0.14),
-        new THREE.MeshStandardMaterial({ map: makeSignTex('PASAR SAMBAS', 'PUSAT NIAGA & KULINER MELAYU', '#92400e', '#fde047') })
-      );
-      marketSign.position.set(-51, 3.6, 10); marketSign.rotation.y = Math.PI / 2; scene.add(marketSign);
-
-      [8, 18, 28].forEach((kz, idx) => {
-        addBoxPlatform(-59, 2.1, kz, 5.2, 3.0, 6.4, idx % 2 === 0 ? woodMat : yellowMat);
-        addBoxPlatform(-59, 3.8, kz, 6.0, 0.4, 7.2, greenMat);
-        // Meja lapak & barang dagangan berwarna-warni
-        addBoxPlatform(-55.2, 1.1, kz, 1.3, 0.9, 4.8, woodMat);
-        const goods = new THREE.Mesh(
-          new THREE.BoxGeometry(0.8, 0.35, 3.8),
-          new THREE.MeshStandardMaterial({ color: [0xf97316, 0x06b6d4, 0xec4899][idx] })
-        );
-        goods.position.set(-55.2, 1.72, kz); scene.add(goods);
-      });
-
-      // I. POHON RINDANG, KAWANAN BURUNG LANGIT & NPC PENDUDUK SAMBAS
-      const treeCoords = [
-        [-14, 29], [14, 29], [-16, 4], [16, 4], [28, -10], [28, 12],
-        [-38, -18], [-18, -26], [18, -26], [-62, 33], [-62, 3]
-      ];
-      treeCoords.forEach(([tx, tz]) => buildTree(tx, 0.6, tz, 1.0 + Math.random() * 0.35));
-
-      for (let b = 0; b < 6; b++) {
-        const bird = new THREE.Mesh(new THREE.ConeGeometry(0.25, 0.9, 4), new THREE.MeshBasicMaterial({ color: 0xf8fafc }));
-        bird.rotation.z = Math.PI / 2;
-        bird.position.set(-40 + b * 14, 18 + (b % 3) * 3, -10 + b * 8);
-        scene.add(bird);
-        birds.push({ mesh: bird, speed: 5 + (b % 3) });
-      }
-
-      buildNPC(-2.8, 0.8, 41.5, 0x0284c7); // Nelayan Dermaga
-      buildNPC(4.2, 0.65, 27.5, 0x16a34a); // Penjaga Gerbang
-      buildNPC(-21.5, 0.65, -2.0, 0xeab308); // Pengurus Masjid Jami'
-      buildNPC(-54.2, 0.65, 18.0, 0xd97706); // Pedagang Pasar Sambas
-
-      // J. PENEMPATAN 20 KOIN EMAS & 5 PUSAKA MELAYU
-      const coinSpots = [
-        [0, 1.5, 41], [0, 1.5, 33], [14, 1.5, 37], [-5.2, 1.5, 19], [5.2, 1.5, 19],
-        [0, 3.9, -9], [-10, 3.9, -11], [10, 3.9, -11], [16.2, 5.6, -11], [16.2, 7.5, -15],
-        [-13, 9.2, -15], [13, 9.2, -15], [-20, 1.5, 10], [-34, 1.5, 10], [-31, 3.7, -6],
-        [-45, 1.6, 10], [-53, 1.5, 10], [-59, 4.7, 8], [-59, 4.7, 18], [-59, 4.7, 28]
-      ];
-      coinSpots.forEach(([cx, cy, cz]) => addCollectible(cx, cy, cz, 'coin'));
-
-      addCollectible(0, 1.6, 25, 'relic', 'Meriam Kuno Muara Ulakkan');
-      addCollectible(0, 4.1, -15, 'relic', 'Singgasana Keraton Alwatzikoebillah');
-      addCollectible(0, 13.0, -15.5, 'relic', 'Mahkota Puncak Atap Keraton');
-      addCollectible(-31, 8.8, -6, 'relic', 'Kubah Kayu Masjid Jami\'');
-      addCollectible(-55.2, 2.4, 28, 'relic', 'Tenun & Rempah Pasar Sambas');
-    }
-
-    function buildTree(x, y, z, scale = 1) {
-      const grp = new THREE.Group();
-      grp.position.set(x, y, z);
-      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.35 * scale, 0.5 * scale, 3.4 * scale, 10), new THREE.MeshStandardMaterial({ color: 0x451a03 }));
-      trunk.position.y = 1.7 * scale; trunk.castShadow = true;
-      const crown1 = new THREE.Mesh(new THREE.DodecahedronGeometry(2.3 * scale, 1), new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.75 }));
-      crown1.position.y = 4.2 * scale; crown1.castShadow = true;
-      const crown2 = new THREE.Mesh(new THREE.DodecahedronGeometry(1.6 * scale, 1), new THREE.MeshStandardMaterial({ color: 0x22c55e, roughness: 0.7 }));
-      crown2.position.set(0.7 * scale, 5.3 * scale, 0.4 * scale);
-      grp.add(trunk, crown1, crown2);
-      scene.add(grp);
-      swayTrees.push(grp);
-    }
-
-    function buildNPC(x, y, z, colorHex) {
-      const npc = new THREE.Group();
-      npc.position.set(x, y, z);
-      const body = new THREE.Mesh(new THREE.BoxGeometry(0.85, 1.0, 0.45), new THREE.MeshStandardMaterial({ color: colorHex }));
-      body.position.y = 1.3;
-      const head = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.62, 16), new THREE.MeshStandardMaterial({ color: 0xf1c27d }));
-      head.position.y = 2.15;
-      const arm = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.85, 0.32), new THREE.MeshStandardMaterial({ color: colorHex }));
-      arm.position.set(0.62, 1.75, 0);
-      npc.add(body, head, arm);
-      scene.add(npc);
-      npcs.push({ group: npc, arm });
-    }
-
-    // ==================== 6. KONTROL SENTUH (ANALOG + KAMERA + LOMPAT) ====================
-    let joyVec = { x: 0, y: 0 }, joyTouchId = null;
-    let camYaw = 0, camPitch = 0.34, camTouchId = null, lastCamX = 0, lastCamY = 0;
-
-    const joyZone = document.getElementById('joystick-zone');
-    const joyKnob = document.getElementById('joystick-knob');
-
-    joyZone.addEventListener('touchstart', e => {
-      e.preventDefault();
-      const t = e.changedTouches[0];
-      joyTouchId = t.identifier;
-      updateJoystick(t.clientX, t.clientY);
-    }, { passive: false });
-
-    joyZone.addEventListener('touchmove', e => {
-      e.preventDefault();
-      for (const t of e.changedTouches) {
-        if (t.identifier === joyTouchId) updateJoystick(t.clientX, t.clientY);
-      }
-    }, { passive: false });
-
-    function resetJoystick() {
-      joyTouchId = null; joyVec = { x: 0, y: 0 };
-      joyKnob.style.transform = 'translate(0px, 0px)';
-    }
-    joyZone.addEventListener('touchend', resetJoystick);
-    joyZone.addEventListener('touchcancel', resetJoystick);
-
-    function updateJoystick(cx, cy) {
-      const rect = joyZone.getBoundingClientRect();
-      const dx = cx - (rect.left + rect.width / 2);
-      const dy = cy - (rect.top + rect.height / 2);
-      const maxR = 44;
-      const dist = Math.min(maxR, Math.hypot(dx, dy));
-      const ang = Math.atan2(dy, dx);
-      joyKnob.style.transform = `translate(${Math.cos(ang) * dist}px, ${Math.sin(ang) * dist}px)`;
-      joyVec.x = (Math.cos(ang) * dist) / maxR;
-      joyVec.y = (Math.sin(ang) * dist) / maxR;
-    }
-
-    canvas.addEventListener('touchstart', e => {
-      for (const t of e.changedTouches) {
-        if (camTouchId === null && t.identifier !== joyTouchId) {
-          camTouchId = t.identifier; lastCamX = t.clientX; lastCamY = t.clientY;
-        }
-      }
-    });
-    canvas.addEventListener('touchmove', e => {
-      for (const t of e.changedTouches) {
-        if (t.identifier === camTouchId) {
-          camYaw -= (t.clientX - lastCamX) * 0.0075;
-          camPitch = Math.max(0.12, Math.min(1.15, camPitch + (t.clientY - lastCamY) * 0.0055));
-          lastCamX = t.clientX; lastCamY = t.clientY;
-        }
-      }
-    });
-    canvas.addEventListener('touchend', e => {
-      for (const t of e.changedTouches) if (t.identifier === camTouchId) camTouchId = null;
-    });
-
-    const keys = {};
-    window.addEventListener('keydown', e => {
-      keys[e.code] = true;
-      if (e.code === 'Space') triggerJump();
-      if (e.code === 'ShiftLeft') triggerDash();
-    });
-    window.addEventListener('keyup', e => { keys[e.code] = false; });
-
-    function triggerJump() {
-      if (player.jumpsLeft > 0) {
-        const isDbl = !player.grounded;
-        player.vel.y = isDbl ? 12.2 : 13.4;
-        player.grounded = false;
-        player.jumpsLeft--;
-        player.bodyPivot.scale.set(0.82, 1.24, 0.82);
-        sfxJump(isDbl);
-      }
-    }
-    function triggerDash() {
-      if (player.dashCooldown <= 0) {
-        player.dashTimer = 0.22;
-        player.dashCooldown = 1.1;
-        sfxDash();
-      }
-    }
-    document.getElementById('btn-jump').addEventListener('touchstart', e => { e.preventDefault(); triggerJump(); });
-    document.getElementById('btn-jump').addEventListener('click', triggerJump);
-    document.getElementById('btn-dash').addEventListener('touchstart', e => { e.preventDefault(); triggerDash(); });
-    document.getElementById('btn-dash').addEventListener('click', triggerDash);
-
-    // ==================== 7. FISIKA, PERAHU PENYEBERANGAN & LOOP UTAMA ====================
-    let gameStarted = false, runCoins = 0, runRelics = 0, lastZoneName = '';
-    const toastEl = document.getElementById('banner-toast');
-    let toastTimeout = null;
-
-    function showBanner(msg) {
-      toastEl.innerText = msg;
-      toastEl.classList.add('show');
-      clearTimeout(toastTimeout);
-      toastTimeout = setTimeout(() => toastEl.classList.remove('show'), 2600);
-    }
-
-    function updateZoneIndicator() {
-      const p = player.pos;
-      let zName = '🌿 Pelataran Keraton Sambas';
-      if (p.z > 39) zName = '🛶 Dermaga Muara Ulakkan';
-      else if (p.x < -47) zName = '🏪 Pasar Sambas';
-      else if (p.x < -21 && p.z <= 4) zName = '🕌 Masjid Jami\' Sambas';
-      else if (p.z < -4) zName = '🏛️ Keraton Alwatzikoebillah';
-
-      if (zName !== lastZoneName) {
-        lastZoneName = zName;
-        document.getElementById('hud-zone').innerText = zName;
-        showBanner(zName);
-      }
-    }
-
-    function respawnSafe() {
-      player.pos.set(0, 1.6, 44);
-      player.vel.set(0, 0, 0);
-      showBanner('🛶 Kembali ke Dermaga Muara Ulakkan');
-    }
-
-    const clock = new THREE.Clock();
-    function animate() {
-      requestAnimationFrame(animate);
-      const dt = Math.min(clock.getDelta(), 0.05);
-      const t = clock.getElapsedTime();
-
-      // Update Perahu Klotok Penyeberangan (Moving Platform)
-      for (const mp of movingPlatforms) {
-        const nx = mp.baseX + Math.sin(t * mp.speed + mp.phase) * mp.ampX;
-        const ny = mp.baseY + Math.sin(t * mp.speed + mp.phase) * mp.ampY;
-        const nz = mp.baseZ + Math.cos(t * mp.speed + mp.phase) * mp.ampZ;
-        mp.dx = nx - mp.mesh.position.x;
-        mp.dy = ny - mp.mesh.position.y;
-        mp.dz = nz - mp.mesh.position.z;
-        mp.mesh.position.set(nx, ny, nz);
-        mp.box.minX = nx - mp.w / 2; mp.box.maxX = nx + mp.w / 2;
-        mp.box.minY = ny - mp.h / 2; mp.box.maxY = ny + mp.h / 2;
-        mp.box.minZ = nz - mp.d / 2; mp.box.maxZ = nz + mp.d / 2;
-      }
-
-      boats.forEach(b => {
-        b.mesh.position.x += b.dir * b.speed * dt;
-        b.mesh.position.y = -0.05 + Math.sin(t * 3 + b.dir) * 0.06;
-        if (b.mesh.position.x > 85) b.mesh.position.x = -85;
-        if (b.mesh.position.x < -85) b.mesh.position.x = 85;
-      });
-      birds.forEach(bd => {
-        bd.mesh.position.x += bd.speed * dt;
-        if (bd.mesh.position.x > 80) bd.mesh.position.x = -80;
-      });
-      if (flagMesh) flagMesh.rotation.y = Math.sin(t * 5) * 0.22;
-      swayTrees.forEach((tr, i) => { tr.rotation.z = Math.sin(t * 1.6 + i) * 0.025; });
-      npcs.forEach((n, i) => { n.arm.rotation.z = 0.4 + Math.sin(t * 4 + i) * 0.35; });
-
-      collectibles.forEach(c => {
-        if (c.collected) return;
-        c.mesh.rotation.y += 2.6 * dt;
-        c.mesh.position.y = c.baseY + Math.sin(t * 3.5 + c.baseY) * 0.16;
-        if (player.pos.distanceTo(c.mesh.position) < 1.65) {
-          c.collected = true;
-          c.mesh.visible = false;
-          if (c.type === 'coin') {
-            runCoins++;
-            saveData.coins++;
-            persistSave();
-            sfxCoin();
-            document.getElementById('hud-coins').innerText = `🪙 ${runCoins}/20`;
-          } else {
-            runRelics++;
-            sfxRelic();
-            document.getElementById('hud-relic').innerText = `👑 ${runRelics}/5`;
-            showBanner(`👑 Pusaka Ditemukan: ${c.name}!`);
-            if (runRelics >= 5) {
-              setTimeout(() => document.getElementById('win-modal').classList.remove('hidden'), 600);
-            }
-          }
-        }
-      });
-
-      if (gameStarted) {
-        let inX = joyVec.x, inY = joyVec.y;
-        if (keys['KeyA'] || keys['ArrowLeft']) inX -= 1;
-        if (keys['KeyD'] || keys['ArrowRight']) inX += 1;
-        if (keys['KeyW'] || keys['ArrowUp']) inY -= 1;
-        if (keys['KeyS'] || keys['ArrowDown']) inY += 1;
-
-        const mag = Math.min(1, Math.hypot(inX, inY));
-        player.dashCooldown = Math.max(0, player.dashCooldown - dt);
-        player.dashTimer = Math.max(0, player.dashTimer - dt);
-        const speed = player.dashTimer > 0 ? 19.5 : 9.8;
-
-        if (mag > 0.08 || player.dashTimer > 0) {
-          const moveAng = mag > 0.08 ? Math.atan2(inX, inY) + camYaw : player.yaw;
-          const mult = player.dashTimer > 0 ? 1 : mag;
-          player.vel.x = Math.sin(moveAng) * speed * mult;
-          player.vel.z = Math.cos(moveAng) * speed * mult;
-          player.yaw = moveAng;
-
-          const swing = Math.sin(t * 14) * 0.65 * mult;
-          player.parts.armL.rotation.x = swing;
-          player.parts.armR.rotation.x = -swing;
-          player.parts.legL.rotation.x = -swing;
-          player.parts.legR.rotation.x = swing;
-          player.bodyPivot.rotation.x = 0.1 * mult;
-        } else {
-          player.vel.x *= 0.78;
-          player.vel.z *= 0.78;
-          player.parts.armL.rotation.x *= 0.8;
-          player.parts.armR.rotation.x *= 0.8;
-          player.parts.legL.rotation.x *= 0.8;
-          player.parts.legR.rotation.x *= 0.8;
-          player.bodyPivot.rotation.x *= 0.8;
-        }
-
-        player.vel.y -= 30 * dt;
-        const prevY = player.pos.y;
-        player.pos.x += player.vel.x * dt;
-        player.pos.z += player.vel.z * dt;
-        player.pos.y += player.vel.y * dt;
-
-        let onGround = false;
-        const r = 0.42;
-        for (const box of colliders) {
-          const overlapX = player.pos.x + r > box.minX && player.pos.x - r < box.maxX;
-          const overlapZ = player.pos.z + r > box.minZ && player.pos.z - r < box.maxZ;
-          if (overlapX && overlapZ) {
-            if (prevY >= box.maxY - 0.18 && player.pos.y <= box.maxY + 0.05 && player.vel.y <= 0) {
-              player.pos.y = box.maxY;
-              if (!player.grounded) player.bodyPivot.scale.set(1.18, 0.82, 1.18);
-              player.vel.y = 0;
-              onGround = true;
-              player.jumpsLeft = 2;
-
-              // Ikut bergerak jika berdiri di atas perahu penyeberangan
-              for (const mp of movingPlatforms) {
-                if (mp.box === box) {
-                  player.pos.x += mp.dx;
-                  player.pos.z += mp.dz;
-                }
-              }
-            } else if (player.pos.y + 2.2 > box.minY && player.pos.y < box.maxY - 0.25) {
-              const dL = Math.abs(player.pos.x - box.minX), dR = Math.abs(player.pos.x - box.maxX);
-              const dB = Math.abs(player.pos.z - box.minZ), dF = Math.abs(player.pos.z - box.maxZ);
-              const m = Math.min(dL, dR, dB, dF);
-              if (m === dL) player.pos.x = box.minX - r;
-              else if (m === dR) player.pos.x = box.maxX + r;
-              else if (m === dB) player.pos.z = box.minZ - r;
-              else player.pos.z = box.maxZ + r;
-            }
-          }
-        }
-        player.grounded = onGround;
-
-        if (player.pos.y < -0.2) {
-          playTone(220, 'sawtooth', 0.3, 0.14, 80);
-          respawnSafe();
-        }
-
-        updateZoneIndicator();
-      }
-
-      player.bodyPivot.scale.lerp(new THREE.Vector3(1, 1, 1), 0.18);
-      player.group.position.copy(player.pos);
-      player.group.rotation.y = player.yaw;
-
-      const camDist = 11.5;
-      const targetCamPos = new THREE.Vector3(
-        player.pos.x + Math.sin(camYaw) * Math.cos(camPitch) * camDist,
-        player.pos.y + 2.4 + Math.sin(camPitch) * camDist,
-        player.pos.z + Math.cos(camYaw) * Math.cos(camPitch) * camDist
-      );
-      camera.position.lerp(targetCamPos, 0.16);
-      camera.lookAt(player.pos.x, player.pos.y + 1.8, player.pos.z);
-
-      renderer.render(scene, camera);
-    }
-
-    function startGame() {
-      initAudio();
-      document.getElementById('start-modal').classList.add('hidden');
-      gameStarted = true;
-      updateZoneIndicator();
-    }
-
-    function openSkinShop() {
-      const grid = document.getElementById('skin-grid');
-      grid.innerHTML = SKINS.map(s => {
-        const unlocked = saveData.unlocked.includes(s.id);
-        const active = saveData.equipped === s.id;
-        return `
-          <div class="skin-item ${active ? 'active' : ''}" onclick="selectSkin('${s.id}')">
-            <div class="skin-swatch" style="background:${s.shirt}; border-color:${s.pants};"></div>
-            <strong>${s.name}</strong>
-            <span style="color:#fbbf24;">${active ? '✓ Dipakai' : (unlocked ? 'Pakai' : `🪙 ${s.cost} Koin`)}</span>
+    populateDropdown();
+    renderDeals();
+  }
+
+  function formatIDR(num) {
+    return 'Rp ' + Math.round(num).toLocaleString('id-ID');
+  }
+
+  function toForeign(idr) {
+    const cur = document.getElementById('currencyPicker').value;
+    const rate = db.rates_to_idr[cur] || 16200;
+    return `${symbols[cur]}${(idr / rate).toFixed(2)}`;
+  }
+
+  function populateDropdown() {
+    const sel = document.getElementById('itemSelect');
+    sel.innerHTML = db.items.map((item, idx) => `
+      <option value="${idx}">[${item.category}] ${item.name}</option>
+    `).join('');
+    onItemChange();
+  }
+
+  function getSelectedItem() {
+    const idx = parseInt(document.getElementById('itemSelect').value || '0', 10);
+    return db.items[idx] || null;
+  }
+
+  function onItemChange() {
+    updateUI();
+  }
+
+  function updateUI() {
+    const item = getSelectedItem();
+    if (!item) return;
+
+    document.getElementById('fairRangeText').textContent = `${formatIDR(item.fair_min)} – ${formatIDR(item.fair_max)}`;
+    document.getElementById('fairForeignText').textContent = `${toForeign(item.fair_min)} – ${toForeign(item.fair_max)}`;
+    document.getElementById('trapPriceText').textContent = `> ${formatIDR(item.tourist_trap)}`;
+    document.getElementById('trapForeignText').textContent = `> ${toForeign(item.tourist_trap)}`;
+    document.getElementById('tipBox').textContent = `Insider Tip: ${item.tip}`;
+
+    const stagesBox = document.getElementById('stagesContainer');
+    stagesBox.innerHTML = item.stages.map(st => {
+      const safeIndo = st.indo.replace(/'/g, "\\'");
+      return `
+        <div class="stage-card">
+          <span class="stage-badge">${st.step}</span>
+          <div class="stage-indo">"${st.indo}"</div>
+          <div class="stage-phonetic">/${st.phonetic}/</div>
+          <div class="stage-eng">${st.eng}</div>
+          <div class="audio-row">
+            <button class="btn-speak" onclick="speakIndo('${safeIndo}', 1.0)">Speak Normal (1.0x)</button>
+            <button class="btn-speak slow" onclick="speakIndo('${safeIndo}', 0.68)">Slow (0.68x)</button>
           </div>
-        `;
-      }).join('');
-      document.getElementById('skin-modal').classList.remove('hidden');
+        </div>
+      `;
+    }).join('');
+
+    evaluatePrice();
+    runQuickConvert();
+  }
+
+  function setQuoted(val) {
+    document.getElementById('quotedInput').value = val;
+    evaluatePrice();
+  }
+
+  function evaluatePrice() {
+    const item = getSelectedItem();
+    const quoted = parseFloat(document.getElementById('quotedInput').value);
+    const box = document.getElementById('verdictBox');
+    const title = document.getElementById('verdictTitle');
+    const desc = document.getElementById('verdictDesc');
+
+    if (!item || isNaN(quoted) || quoted <= 0) {
+      box.style.display = 'none';
+      return;
     }
 
-    function closeSkinShop() { document.getElementById('skin-modal').classList.add('hidden'); }
+    box.style.display = 'block';
+    box.className = 'verdict-box';
 
-    function selectSkin(id) {
-      const s = SKINS.find(x => x.id === id);
-      if (!s) return;
-      if (!saveData.unlocked.includes(id)) {
-        if (saveData.coins < s.cost) { showBanner(`🪙 Butuh ${s.cost} Koin (Kamu punya ${saveData.coins})`); return; }
-        saveData.coins -= s.cost;
-        saveData.unlocked.push(id);
-      }
-      saveData.equipped = id;
-      persistSave();
-      applySkin(id);
-      openSkinShop();
+    if (quoted <= item.fair_max) {
+      box.classList.add('fair');
+      title.textContent = `FAIR LOCAL PRICE (${toForeign(quoted)})`;
+      desc.textContent = `This quote is within the honest local range (${formatIDR(item.fair_min)} – ${formatIDR(item.fair_max)}). Safe to accept!`;
+    } else if (quoted < item.tourist_trap) {
+      const diff = quoted - item.fair_max;
+      box.classList.add('high');
+      title.textContent = `SLIGHTLY HIGH — NEGOTIATE (${toForeign(quoted)})`;
+      desc.textContent = `About ${formatIDR(diff)} (${toForeign(diff)}) above fair value. Use Stage 1 or 2 below to counter-offer politely.`;
+    } else {
+      const diff = quoted - item.fair_max;
+      box.classList.add('trap');
+      title.textContent = `TOURIST OVERCHARGE ALERT (${toForeign(quoted)})`;
+      desc.textContent = `Overpriced by ${formatIDR(diff)} (${toForeign(diff)})! Counter with ${formatIDR(item.fair_min)} – ${formatIDR(item.fair_max)} or politely walk away.`;
     }
+  }
 
-    function resetQuest() {
-      runCoins = 0; runRelics = 0;
-      document.getElementById('hud-coins').innerText = '🪙 0/20';
-      document.getElementById('hud-relic').innerText = '👑 0/5';
-      collectibles.forEach(c => { c.collected = false; c.mesh.visible = true; });
-      document.getElementById('win-modal').classList.add('hidden');
-      respawnSafe();
-    }
+  function speakIndo(text, rate = 1.0) {
+    if (!('speechSynthesis' in window)) return;
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    const voices = window.speechSynthesis.getVoices();
+    const idVoice = voices.find(v => v.lang.toLowerCase().includes('id'));
+    if (idVoice) u.voice = idVoice;
+    u.lang = 'id-ID';
+    u.rate = rate;
+    window.speechSynthesis.speak(u);
+  }
 
-    window.addEventListener('resize', () => {
-      camera.aspect = window.innerWidth / window.innerHeight;
-      camera.updateProjectionMatrix();
-      renderer.setSize(window.innerWidth, window.innerHeight);
+  function setConvIdr(val) {
+    document.getElementById('convIdrInput').value = val;
+    runQuickConvert();
+  }
+
+  function runQuickConvert() {
+    const idr = parseFloat(document.getElementById('convIdrInput').value) || 0;
+    const people = Math.max(1, parseInt(document.getElementById('splitInput').value || '1', 10));
+    document.getElementById('convMainOut').textContent = toForeign(idr);
+    document.getElementById('convSplitOut').textContent = `Per person (${people}): ${toForeign(idr / people)} (${formatIDR(idr / people)})`;
+  }
+
+  function saveCurrentDeal() {
+    const item = getSelectedItem();
+    const quoted = parseFloat(document.getElementById('quotedInput').value);
+    if (!item || isNaN(quoted)) return;
+    savedDeals.unshift({
+      name: item.name,
+      paid: quoted,
+      fairMax: item.fair_max,
+      date: new Date().toLocaleDateString()
     });
+    localStorage.setItem('nw_saved_deals', JSON.stringify(savedDeals));
+    renderDeals();
+    alert('Saved to your deal history!');
+  }
 
-    buildAvatar();
-    buildSambasEnvironment();
-    animate();
-  </script>
+  function renderDeals() {
+    document.getElementById('dealCount').textContent = savedDeals.length;
+    const container = document.getElementById('dealsList');
+    if (!savedDeals.length) {
+      container.innerHTML = `<p style="color:var(--muted); text-align:center; padding:20px;">No deals saved yet.</p>`;
+      return;
+    }
+    container.innerHTML = savedDeals.map(d => `
+      <div class="log-item">
+        <div>
+          <strong>${d.name}</strong>
+          <div style="font-size:0.76rem; color:var(--muted);">${d.date} • Fair max: ${formatIDR(d.fairMax)}</div>
+        </div>
+        <div style="text-align:right;">
+          <strong>${formatIDR(d.paid)}</strong>
+          <div style="font-size:0.76rem; color:var(--accent);">${toForeign(d.paid)}</div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function clearDeals() {
+    savedDeals = [];
+    localStorage.removeItem('nw_saved_deals');
+    renderDeals();
+  }
+
+  function switchTab(name, btn) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    ['checker', 'converter', 'savings'].forEach(t => {
+      document.getElementById(`tab-${t}`).style.display = t === name ? 'block' : 'none';
+    });
+  }
+
+  initApp();
+</script>
 </body>
 </html>
