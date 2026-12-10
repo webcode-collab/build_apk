@@ -1,4 +1,4 @@
-name: Build Android APK Otomatis
+name: Build NegoWarung PRO (Android APK & iOS App)
 
 on:
   push:
@@ -6,6 +6,9 @@ on:
   workflow_dispatch:
 
 jobs:
+  # ============================================================================
+  # JOB 1: BUILD ANDROID APK (UBUNTU)
+  # ============================================================================
   build-android-apk:
     runs-on: ubuntu-latest
     steps:
@@ -32,7 +35,7 @@ jobs:
         run: |
           npm init -y
           npm install @capacitor/core @capacitor/cli @capacitor/android
-          npx cap init "Keraton Sambas 3D" "com.zonanganggur.keratonsambas" --web-dir=www
+          npx cap init "NegoWarung PRO" "com.zonanganggur.negowarung" --web-dir=www
           npx cap add android
           npx cap sync android
 
@@ -55,8 +58,53 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleDebug
 
-      - name: Upload Hasil APK Siap Unduh
+      - name: Upload Hasil Android APK Siap Unduh
         uses: actions/upload-artifact@v4
         with:
-          name: Keraton-Sambas-3D-APK
+          name: NegoWarung-PRO-Android-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
+
+  # ============================================================================
+  # JOB 2: BUILD iOS APP BUNDLE (MACOS + XCODE)
+  # ============================================================================
+  build-ios-app:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout Repo
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Bungkus HTML ke Proyek iOS Capacitor
+        run: |
+          npm init -y
+          npm install @capacitor/core @capacitor/cli @capacitor/ios
+          npx cap init "NegoWarung PRO" "com.zonanganggur.negowarung" --web-dir=www
+          npx cap add ios
+          npx cap sync ios
+
+      - name: Kompilasi iOS App (Unsigned / Simulator & Sideload Ready)
+        run: |
+          xcodebuild \
+            -project ios/App/App.xcodeproj \
+            -scheme App \
+            -configuration Release \
+            -sdk iphonesimulator \
+            -derivedDataPath ios/build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY=""
+
+      - name: Kemas Hasil iOS Menjadi ZIP
+        run: |
+          cd ios/build/Build/Products/Release-iphonesimulator
+          zip -r NegoWarung-PRO-iOS.zip App.app
+
+      - name: Upload Hasil iOS App Siap Unduh
+        uses: actions/upload-artifact@v4
+        with:
+          name: NegoWarung-PRO-iOS-App
+          path: ios/build/Build/Products/Release-iphonesimulator/NegoWarung-PRO-iOS.zip
