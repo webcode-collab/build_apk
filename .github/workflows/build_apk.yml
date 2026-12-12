@@ -1,4 +1,4 @@
-name: Build KasirPro POS (Android APK)
+name: Build KasirPro POS Enterprise (Android APK)
 
 on:
   push:
@@ -6,9 +6,6 @@ on:
   workflow_dispatch:
 
 jobs:
-  # ============================================================================
-  # JOB: BUILD ANDROID APK (UBUNTU)
-  # ============================================================================
   build-android-apk:
     runs-on: ubuntu-latest
     steps:
@@ -31,13 +28,30 @@ jobs:
         with:
           packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
 
-      - name: Bungkus HTML ke Proyek Android Capacitor
+      - name: Bungkus HTML & Plugin Native Android Capacitor
         run: |
           npm init -y
-          npm install @capacitor/core @capacitor/cli @capacitor/android
+          npm install @capacitor/core @capacitor/cli @capacitor/android @capacitor/filesystem @capacitor/share
           npx cap init "KasirPro POS" "com.zonanganggur.kasirpro" --web-dir=www
           npx cap add android
           npx cap sync android
+
+      - name: Tambahkan Izin Storage pada AndroidManifest.xml
+        run: |
+          python3 - << 'EOF'
+          manifest_path = "android/app/src/main/AndroidManifest.xml"
+          with open(manifest_path, "r") as f:
+              content = f.read()
+
+          perms = """
+              <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE"/>
+              <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="32"/>
+          """
+          if "WRITE_EXTERNAL_STORAGE" not in content:
+              content = content.replace("<application", perms + "\n    <application", 1)
+          with open(manifest_path, "w") as f:
+              f.write(content)
+          EOF
 
       - name: Generate Custom App Icon (Android)
         run: |
