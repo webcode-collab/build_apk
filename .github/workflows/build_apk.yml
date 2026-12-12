@@ -1,4 +1,4 @@
-name: Build SocialHub PRO (Android APK & iOS App)
+name: Build KasirPro POS (Android APK & iOS App)
 
 on:
   push:
@@ -6,9 +6,6 @@ on:
   workflow_dispatch:
 
 jobs:
-  # ============================================================================
-  # JOB 1: BUILD ANDROID APK (UBUNTU)
-  # ============================================================================
   build-android-apk:
     runs-on: ubuntu-latest
     steps:
@@ -35,342 +32,9 @@ jobs:
         run: |
           npm init -y
           npm install @capacitor/core @capacitor/cli @capacitor/android
-          npx cap init "SocialHub PRO" "com.zonanganggur.socialhub" --web-dir=www
+          npx cap init "KasirPro POS" "com.zonanganggur.kasirpro" --web-dir=www
           npx cap add android
           npx cap sync android
-
-      - name: Suntikkan Izin, Ikon Vektor & Multi-WebView (WA, FB, IG, TikTok, Threads)
-        run: |
-          MANIFEST="android/app/src/main/AndroidManifest.xml"
-          sed -i 's/<uses-permission android:name="android.permission.INTERNET" \/>/<uses-permission android:name="android.permission.INTERNET" \/>\n    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" \/>\n    <uses-permission android:name="android.permission.CAMERA" \/>\n    <uses-permission android:name="android.permission.RECORD_AUDIO" \/>\n    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" \/>\n    <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" \/>/' $MANIFEST
-
-          DRAWABLE_DIR="android/app/src/main/res/drawable"
-          mkdir -p "$DRAWABLE_DIR"
-
-          # 1. Ikon WhatsApp
-          cat << 'EOF' > "$DRAWABLE_DIR/ic_wa.xml"
-          <vector xmlns:android="http://schemas.android.com/apk/res/android"
-              android:width="24dp" android:height="24dp"
-              android:viewportWidth="24" android:viewportHeight="24">
-              <path android:fillColor="#FFFFFF"
-                  android:pathData="M12.04,2C6.58,2 2.13,6.45 2.13,11.91C2.13,13.66 2.59,15.36 3.45,16.86L2.05,22L7.3,20.62C8.75,21.41 10.38,21.83 12.04,21.83C17.5,21.83 21.95,17.38 21.95,11.92C21.95,9.27 20.92,6.78 19.05,4.91C17.18,3.03 14.69,2 12.04,2M12.05,3.67C14.25,3.67 16.31,4.53 17.87,6.09C19.42,7.65 20.28,9.72 20.28,11.92C20.28,16.46 16.58,20.15 12.04,20.15C10.56,20.15 9.11,19.76 7.85,19L7.55,18.83L4.43,19.65L5.26,16.61L5.06,16.29C4.24,15 3.8,13.47 3.8,11.91C3.81,7.37 7.5,3.67 12.05,3.67M8.53,7.33C8.37,7.33 8.1,7.39 7.87,7.64C7.65,7.89 7,8.5 7,9.71C7,10.93 7.89,12.1 8,12.27C8.14,12.44 9.76,14.94 12.25,16C12.84,16.27 13.3,16.42 13.66,16.53C14.25,16.72 14.79,16.69 15.22,16.63C15.7,16.56 16.68,16.03 16.89,15.45C17.1,14.87 17.1,14.38 17.04,14.27C16.97,14.17 16.81,14.11 16.56,14C16.31,13.86 15.09,13.26 14.87,13.18C14.64,13.1 14.5,13.06 14.31,13.3C14.15,13.55 13.67,14.11 13.53,14.27C13.38,14.44 13.24,14.46 13,14.34C12.74,14.21 11.94,13.95 11,13.11C10.26,12.45 9.77,11.64 9.62,11.39C9.5,11.15 9.61,11 9.73,10.89C9.84,10.78 10,10.6 10.1,10.45C10.23,10.31 10.27,10.2 10.35,10.04C10.43,9.87 10.39,9.73 10.33,9.61C10.27,9.5 9.77,8.26 9.56,7.77C9.36,7.29 9.16,7.35 9,7.34C8.86,7.34 8.7,7.33 8.53,7.33Z"/>
-          </vector>
-          EOF
-
-          # 2. Ikon Facebook
-          cat << 'EOF' > "$DRAWABLE_DIR/ic_fb.xml"
-          <vector xmlns:android="http://schemas.android.com/apk/res/android"
-              android:width="24dp" android:height="24dp"
-              android:viewportWidth="24" android:viewportHeight="24">
-              <path android:fillColor="#FFFFFF"
-                  android:pathData="M12,2.04C6.5,2.04 2,6.53 2,12.06C2,17.06 5.66,21.21 10.44,21.96V14.96H7.9V12.06H10.44V9.85C10.44,7.34 11.93,5.96 14.22,5.96C15.31,5.96 16.45,6.15 16.45,6.15V8.62H15.19C13.95,8.62 13.56,9.39 13.56,10.18V12.06H16.34L15.89,14.96H13.56V21.96A10,10 0 0,0 22,12.06C22,6.53 17.5,2.04 12,2.04Z"/>
-          </vector>
-          EOF
-
-          # 3. Ikon Instagram
-          cat << 'EOF' > "$DRAWABLE_DIR/ic_ig.xml"
-          <vector xmlns:android="http://schemas.android.com/apk/res/android"
-              android:width="24dp" android:height="24dp"
-              android:viewportWidth="24" android:viewportHeight="24">
-              <path android:fillColor="#FFFFFF"
-                  android:pathData="M7.8,2H16.2C19.4,2 22,4.6 22,7.8V16.2A5.8,5.8 0 0,1 16.2,22H7.8C4.6,22 2,19.4 2,16.2V7.8A5.8,5.8 0 0,1 7.8,2M7.6,4A3.6,3.6 0 0,0 4,7.6V16.4C4,18.39 5.61,20 7.6,20H16.4A3.6,3.6 0 0,0 20,16.4V7.6C20,5.61 18.39,4 16.4,4H7.6M17.25,5.5A1.25,1.25 0 0,1 18.5,6.75A1.25,1.25 0 0,1 17.25,8A1.25,1.25 0 0,1 16,6.75A1.25,1.25 0 0,1 17.25,5.5M12,7A5,5 0 0,1 17,12A5,5 0 0,1 12,17A5,5 0 0,1 7,12A5,5 0 0,1 12,7M12,9A3,3 0 0,0 9,12A3,3 0 0,0 12,15A3,3 0 0,0 15,12A3,3 0 0,0 12,9Z"/>
-          </vector>
-          EOF
-
-          # 4. Ikon TikTok
-          cat << 'EOF' > "$DRAWABLE_DIR/ic_tt.xml"
-          <vector xmlns:android="http://schemas.android.com/apk/res/android"
-              android:width="24dp" android:height="24dp"
-              android:viewportWidth="24" android:viewportHeight="24">
-              <path android:fillColor="#FFFFFF"
-                  android:pathData="M16.6,5.82C15.9,5.02 15.5,3.98 15.5,2.85H12.41V15.32C12.41,16.71 11.28,17.84 9.89,17.84C8.5,17.84 7.37,16.71 7.37,15.32C7.37,13.93 8.5,12.8 9.89,12.8C10.15,12.8 10.4,12.84 10.63,12.92V9.77C10.39,9.74 10.14,9.72 9.89,9.72C6.8,9.72 4.29,12.23 4.29,15.32C4.29,18.41 6.8,20.92 9.89,20.92C12.98,20.92 15.49,18.41 15.49,15.32V9.02C16.7,9.89 18.18,10.4 19.78,10.4V7.31C18.54,7.31 17.41,6.74 16.6,5.82Z"/>
-          </vector>
-          EOF
-
-          # 5. Ikon Threads
-          cat << 'EOF' > "$DRAWABLE_DIR/ic_th.xml"
-          <vector xmlns:android="http://schemas.android.com/apk/res/android"
-              android:width="24dp" android:height="24dp"
-              android:viewportWidth="24" android:viewportHeight="24">
-              <path android:fillColor="#FFFFFF"
-                  android:pathData="M12.18,2C6.64,2 2.5,6.12 2.5,11.96C2.5,17.86 6.62,22 12.18,22C15.65,22 18.37,20.69 20.14,18.44L18.54,17.16C17.07,19.01 14.91,20.02 12.18,20.02C7.81,20.02 4.55,16.67 4.55,11.96C4.55,7.28 7.81,3.98 12.18,3.98C16.58,3.98 19.53,6.92 19.53,11.33C19.53,13.52 18.59,14.97 17.24,14.97C16.21,14.97 15.67,14.23 15.67,13.06V8.38H13.73V9.67C13.08,8.77 12.11,8.24 10.95,8.24C8.74,8.24 7.12,9.99 7.12,12.33C7.12,14.68 8.74,16.42 10.95,16.42C12.24,16.42 13.31,15.79 13.94,14.77C14.37,16.05 15.5,16.88 17.07,16.88C19.65,16.88 21.5,14.71 21.5,11.33C21.5,5.84 17.65,2 12.18,2M11.31,14.56C10.03,14.56 9.11,13.62 9.11,12.33C9.11,11.04 10.03,10.1 11.31,10.1C12.6,10.1 13.53,11.04 13.53,12.33C13.53,13.62 12.6,14.56 11.31,14.56Z"/>
-          </vector>
-          EOF
-
-          MAIN_ACTIVITY="android/app/src/main/java/com/zonanganggur/socialhub/MainActivity.java"
-          mkdir -p $(dirname "$MAIN_ACTIVITY")
-          cat << 'EOF' > "$MAIN_ACTIVITY"
-          package com.zonanganggur.socialhub;
-
-          import android.annotation.SuppressLint;
-          import android.content.Intent;
-          import android.content.res.ColorStateList;
-          import android.graphics.Color;
-          import android.net.Uri;
-          import android.os.Bundle;
-          import android.os.Message;
-          import android.util.TypedValue;
-          import android.view.Gravity;
-          import android.view.View;
-          import android.webkit.CookieManager;
-          import android.webkit.ValueCallback;
-          import android.webkit.WebChromeClient;
-          import android.webkit.WebResourceRequest;
-          import android.webkit.WebSettings;
-          import android.webkit.WebView;
-          import android.webkit.WebViewClient;
-          import android.widget.FrameLayout;
-          import android.widget.ImageView;
-          import android.widget.LinearLayout;
-
-          import androidx.activity.OnBackPressedCallback;
-          import androidx.activity.result.ActivityResultLauncher;
-          import androidx.activity.result.contract.ActivityResultContracts;
-
-          import com.getcapacitor.BridgeActivity;
-
-          public class MainActivity extends BridgeActivity {
-
-              private WebView wvWa, wvFb, wvIg, wvTt, wvTh, activeWebView;
-              private ImageView ivWa, ivFb, ivIg, ivTt, ivTh;
-              private View indWa, indFb, indIg, indTt, indTh;
-              private ValueCallback<Uri[]> fileUploadCallback;
-
-              private static final String DESKTOP_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
-              private static final String MOBILE_UA = "Mozilla/5.0 (Linux; Android 14; SM-S918B) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.6778.135 Mobile Safari/537.36";
-
-              private final ActivityResultLauncher<Intent> fileChooserLauncher =
-                      registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
-                          if (fileUploadCallback != null) {
-                              Uri[] results = WebChromeClient.FileChooserParams.parseResult(result.getResultCode(), result.getData());
-                              fileUploadCallback.onReceiveValue(results);
-                              fileUploadCallback = null;
-                          }
-                      });
-
-              @Override
-              protected void onCreate(Bundle savedInstanceState) {
-                  super.onCreate(savedInstanceState);
-
-                  LinearLayout root = new LinearLayout(this);
-                  root.setOrientation(LinearLayout.VERTICAL);
-                  root.setBackgroundColor(Color.parseColor("#0B1120"));
-
-                  FrameLayout container = new FrameLayout(this);
-                  LinearLayout.LayoutParams containerParams = new LinearLayout.LayoutParams(
-                          LinearLayout.LayoutParams.MATCH_PARENT, 0, 1.0f);
-                  root.addView(container, containerParams);
-
-                  wvWa = createWebView("https://web.whatsapp.com", DESKTOP_UA, true);
-                  wvFb = createWebView("https://m.facebook.com/login", MOBILE_UA, false);
-                  wvIg = createWebView("https://www.instagram.com", MOBILE_UA, false);
-                  wvTt = createWebView("https://www.tiktok.com/login", MOBILE_UA, false);
-                  wvTh = createWebView("https://www.threads.net/login", MOBILE_UA, false);
-
-                  container.addView(wvWa);
-                  container.addView(wvFb);
-                  container.addView(wvIg);
-                  container.addView(wvTt);
-                  container.addView(wvTh);
-
-                  View divider = new View(this);
-                  divider.setBackgroundColor(Color.parseColor("#1E293B"));
-                  root.addView(divider, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(1)));
-
-                  LinearLayout navBar = new LinearLayout(this);
-                  navBar.setOrientation(LinearLayout.HORIZONTAL);
-                  navBar.setBackgroundColor(Color.parseColor("#0F172A"));
-                  root.addView(navBar, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(58)));
-
-                  ivWa = new ImageView(this);
-                  ivFb = new ImageView(this);
-                  ivIg = new ImageView(this);
-                  ivTt = new ImageView(this);
-                  ivTh = new ImageView(this);
-
-                  indWa = new View(this);
-                  indFb = new View(this);
-                  indIg = new View(this);
-                  indTt = new View(this);
-                  indTh = new View(this);
-
-                  navBar.addView(createNavTab(ivWa, indWa, R.drawable.ic_wa, "#22C55E", true, v -> switchTab(wvWa, ivWa, indWa, "#22C55E")));
-                  navBar.addView(createNavTab(ivFb, indFb, R.drawable.ic_fb, "#3B82F6", false, v -> switchTab(wvFb, ivFb, indFb, "#3B82F6")));
-                  navBar.addView(createNavTab(ivIg, indIg, R.drawable.ic_ig, "#EC4899", false, v -> switchTab(wvIg, ivIg, indIg, "#EC4899")));
-                  navBar.addView(createNavTab(ivTt, indTt, R.drawable.ic_tt, "#38BDF8", false, v -> switchTab(wvTt, ivTt, indTt, "#38BDF8")));
-                  navBar.addView(createNavTab(ivTh, indTh, R.drawable.ic_th, "#F8FAFC", false, v -> switchTab(wvTh, ivTh, indTh, "#F8FAFC")));
-
-                  setContentView(root);
-                  activeWebView = wvWa;
-
-                  getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
-                      @Override
-                      public void handleOnBackPressed() {
-                          if (activeWebView != null && activeWebView.canGoBack()) {
-                              activeWebView.goBack();
-                          } else {
-                              finish();
-                          }
-                      }
-                  });
-              }
-
-              private int dp(int value) {
-                  return (int) TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, value, getResources().getDisplayMetrics());
-              }
-
-              private LinearLayout createNavTab(ImageView iconView, View indicator, int drawableRes, String activeHex, boolean isActive, View.OnClickListener listener) {
-                  LinearLayout tab = new LinearLayout(this);
-                  tab.setOrientation(LinearLayout.VERTICAL);
-                  tab.setGravity(Gravity.CENTER_HORIZONTAL);
-                  tab.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1.0f));
-                  tab.setClickable(true);
-                  tab.setFocusable(true);
-                  tab.setOnClickListener(listener);
-
-                  LinearLayout.LayoutParams indParams = new LinearLayout.LayoutParams(dp(28), dp(3));
-                  indicator.setLayoutParams(indParams);
-                  indicator.setBackgroundColor(isActive ? Color.parseColor(activeHex) : Color.TRANSPARENT);
-                  tab.addView(indicator);
-
-                  FrameLayout iconWrap = new FrameLayout(this);
-                  iconWrap.setLayoutParams(new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1.0f));
-
-                  iconView.setImageResource(drawableRes);
-                  iconView.setImageTintList(ColorStateList.valueOf(isActive ? Color.parseColor(activeHex) : Color.parseColor("#64748B")));
-                  FrameLayout.LayoutParams iconParams = new FrameLayout.LayoutParams(dp(26), dp(26), Gravity.CENTER);
-                  iconWrap.addView(iconView, iconParams);
-
-                  tab.addView(iconWrap);
-                  return tab;
-              }
-
-              private void switchTab(WebView targetWebView, ImageView activeIcon, View activeIndicator, String activeHex) {
-                  wvWa.setVisibility(View.GONE);
-                  wvFb.setVisibility(View.GONE);
-                  wvIg.setVisibility(View.GONE);
-                  wvTt.setVisibility(View.GONE);
-                  wvTh.setVisibility(View.GONE);
-
-                  int inactiveColor = Color.parseColor("#64748B");
-                  ivWa.setImageTintList(ColorStateList.valueOf(inactiveColor));
-                  ivFb.setImageTintList(ColorStateList.valueOf(inactiveColor));
-                  ivIg.setImageTintList(ColorStateList.valueOf(inactiveColor));
-                  ivTt.setImageTintList(ColorStateList.valueOf(inactiveColor));
-                  ivTh.setImageTintList(ColorStateList.valueOf(inactiveColor));
-
-                  indWa.setBackgroundColor(Color.TRANSPARENT);
-                  indFb.setBackgroundColor(Color.TRANSPARENT);
-                  indIg.setBackgroundColor(Color.TRANSPARENT);
-                  indTt.setBackgroundColor(Color.TRANSPARENT);
-                  indTh.setBackgroundColor(Color.TRANSPARENT);
-
-                  targetWebView.setVisibility(View.VISIBLE);
-                  int activeColor = Color.parseColor(activeHex);
-                  activeIcon.setImageTintList(ColorStateList.valueOf(activeColor));
-                  activeIndicator.setBackgroundColor(activeColor);
-                  activeWebView = targetWebView;
-              }
-
-              @SuppressLint("SetJavaScriptEnabled")
-              private WebView createWebView(String url, String userAgent, boolean visible) {
-                  WebView webView = new WebView(this);
-                  webView.setLayoutParams(new FrameLayout.LayoutParams(
-                          FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
-                  webView.setVisibility(visible ? View.VISIBLE : View.GONE);
-
-                  WebSettings settings = webView.getSettings();
-                  settings.setJavaScriptEnabled(true);
-                  settings.setDomStorageEnabled(true);
-                  settings.setDatabaseEnabled(true);
-                  settings.setAllowFileAccess(true);
-                  settings.setAllowContentAccess(true);
-                  settings.setMediaPlaybackRequiresUserGesture(false);
-                  settings.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
-                  settings.setJavaScriptCanOpenWindowsAutomatically(true);
-                  settings.setSupportMultipleWindows(true);
-                  settings.setLoadWithOverviewMode(true);
-                  settings.setUseWideViewPort(true);
-                  settings.setUserAgentString(userAgent);
-                  settings.setSupportZoom(true);
-                  settings.setBuiltInZoomControls(true);
-                  settings.setDisplayZoomControls(false);
-
-                  CookieManager cookieManager = CookieManager.getInstance();
-                  cookieManager.setAcceptCookie(true);
-                  cookieManager.setAcceptThirdPartyCookies(webView, true);
-
-                  webView.setWebViewClient(new WebViewClient() {
-                      @Override
-                      public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
-                          Uri uri = request.getUrl();
-                          String scheme = uri.getScheme();
-                          if (scheme == null) return true;
-
-                          if (scheme.equals("http") || scheme.equals("https")) {
-                              return false;
-                          }
-
-                          if (scheme.equals("intent")) {
-                              try {
-                                  Intent intent = Intent.parseUri(uri.toString(), Intent.URI_INTENT_SCHEME);
-                                  String fallbackUrl = intent.getStringExtra("browser_fallback_url");
-                                  if (fallbackUrl != null && !fallbackUrl.isEmpty()) {
-                                      view.loadUrl(fallbackUrl);
-                                  }
-                              } catch (Exception ignored) {}
-                          }
-                          return true;
-                      }
-                  });
-
-                  webView.setWebChromeClient(new WebChromeClient() {
-                      @Override
-                      public boolean onCreateWindow(WebView view, boolean isDialog, boolean isUserGesture, Message resultMsg) {
-                          WebView newWebView = new WebView(MainActivity.this);
-                          newWebView.setWebViewClient(new WebViewClient() {
-                              @Override
-                              public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest req) {
-                                  String u = req.getUrl().toString();
-                                  if (u.startsWith("http://") || u.startsWith("https://")) {
-                                      view.loadUrl(u);
-                                  }
-                                  return true;
-                              }
-                          });
-                          WebView.WebViewTransport transport = (WebView.WebViewTransport) resultMsg.obj;
-                          transport.setWebView(newWebView);
-                          resultMsg.sendToTarget();
-                          return true;
-                      }
-
-                      @Override
-                      public boolean onShowFileChooser(WebView wv, ValueCallback<Uri[]> filePathCallback, FileChooserParams fileChooserParams) {
-                          if (fileUploadCallback != null) {
-                              fileUploadCallback.onReceiveValue(null);
-                          }
-                          fileUploadCallback = filePathCallback;
-                          try {
-                              fileChooserLauncher.launch(fileChooserParams.createIntent());
-                          } catch (Exception e) {
-                              fileUploadCallback = null;
-                              return false;
-                          }
-                          return true;
-                      }
-                  });
-
-                  webView.loadUrl(url);
-                  return webView;
-              }
-
-              @Override
-              public void onPause() {
-                  super.onPause();
-                  CookieManager.getInstance().flush();
-              }
-          }
-          EOF
 
       - name: Atasi Konflik Kotlin Stdlib & Kompilasi APK
         run: |
@@ -394,12 +58,9 @@ jobs:
       - name: Upload Hasil Android APK Siap Unduh
         uses: actions/upload-artifact@v4
         with:
-          name: SocialHub-PRO-Android-APK
+          name: KasirPro-POS-Android-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
 
-  # ============================================================================
-  # JOB 2: BUILD iOS APP BUNDLE (MACOS + XCODE)
-  # ============================================================================
   build-ios-app:
     runs-on: macos-latest
     steps:
@@ -415,7 +76,7 @@ jobs:
         run: |
           npm init -y
           npm install @capacitor/core @capacitor/cli @capacitor/ios
-          npx cap init "SocialHub PRO" "com.zonanganggur.socialhub" --web-dir=www
+          npx cap init "KasirPro POS" "com.zonanganggur.kasirpro" --web-dir=www
           npx cap add ios
           npx cap sync ios
 
@@ -434,10 +95,10 @@ jobs:
       - name: Kemas Hasil iOS Menjadi ZIP
         run: |
           cd ios/build/Build/Products/Release-iphonesimulator
-          zip -r SocialHub-PRO-iOS.zip App.app
+          zip -r KasirPro-POS-iOS.zip App.app
 
       - name: Upload Hasil iOS App Siap Unduh
         uses: actions/upload-artifact@v4
         with:
-          name: SocialHub-PRO-iOS-App
-          path: ios/build/Build/Products/Release-iphonesimulator/SocialHub-PRO-iOS.zip
+          name: KasirPro-POS-iOS-App
+          path: ios/build/Build/Products/Release-iphonesimulator/KasirPro-POS-iOS.zip
