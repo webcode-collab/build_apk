@@ -6,6 +6,9 @@ on:
   workflow_dispatch:
 
 jobs:
+  # ============================================================================
+  # JOB 1: BUILD ANDROID APK (UBUNTU)
+  # ============================================================================
   build-android-apk:
     runs-on: ubuntu-latest
     steps:
@@ -36,6 +39,92 @@ jobs:
           npx cap add android
           npx cap sync android
 
+      - name: Generate Custom App Icon (Android)
+        run: |
+          pip install pillow
+          python3 - << 'EOF'
+          import os
+          from PIL import Image, ImageDraw
+
+          def make_icon(size, is_foreground=False):
+              img = Image.new("RGBA", (size, size), (0, 0, 0, 0) if is_foreground else (15, 23, 42, 255))
+              draw = ImageDraw.Draw(img)
+
+              pad = int(size * 0.22) if is_foreground else int(size * 0.14)
+              w = size - (pad * 2)
+
+              if not is_foreground:
+                  r = int(size * 0.22)
+                  draw.rounded_rectangle([0, 0, size, size], radius=r, fill=(15, 23, 42, 255))
+
+              rx1 = pad + int(w * 0.18)
+              rx2 = size - pad - int(w * 0.18)
+              ry1 = pad
+              ry2 = pad + int(w * 0.52)
+              draw.rounded_rectangle([rx1, ry1, rx2, ry2], radius=int(size*0.04), fill=(248, 250, 252, 255))
+
+              line_h = max(2, int(size * 0.025))
+              draw.rectangle([rx1 + int(w*0.08), ry1 + int(w*0.10), rx2 - int(w*0.14), ry1 + int(w*0.10) + line_h], fill=(16, 185, 129, 255))
+              draw.rectangle([rx1 + int(w*0.08), ry1 + int(w*0.20), rx2 - int(w*0.22), ry1 + int(w*0.20) + line_h], fill=(148, 163, 184, 255))
+              draw.rectangle([rx1 + int(w*0.08), ry1 + int(w*0.30), rx2 - int(w*0.10), ry1 + int(w*0.30) + line_h], fill=(148, 163, 184, 255))
+
+              bx1 = pad
+              bx2 = size - pad
+              by1 = pad + int(w * 0.36)
+              by2 = size - pad
+              draw.rounded_rectangle([bx1, by1, bx2, by2], radius=int(size*0.08), fill=(16, 185, 129, 255))
+
+              sx1 = rx1 - int(w * 0.04)
+              sx2 = rx2 + int(w * 0.04)
+              sy1 = by1 + int(w * 0.07)
+              sy2 = sy1 + max(3, int(size * 0.03))
+              draw.rounded_rectangle([sx1, sy1, sx2, sy2], radius=2, fill=(6, 78, 59, 255))
+
+              cols, rows = 3, 2
+              grid_x1 = bx1 + int(w * 0.14)
+              grid_x2 = bx2 - int(w * 0.14)
+              grid_y1 = sy2 + int(w * 0.08)
+              grid_y2 = by2 - int(w * 0.10)
+              cell_w = (grid_x2 - grid_x1) / cols
+              cell_h = (grid_y2 - grid_y1) / rows
+              gap = max(2, int(size * 0.02))
+
+              for r_i in range(rows):
+                  for c_i in range(cols):
+                      cx1 = int(grid_x1 + c_i * cell_w + gap)
+                      cy1 = int(grid_y1 + r_i * cell_h + gap)
+                      cx2 = int(grid_x1 + (c_i + 1) * cell_w - gap)
+                      cy2 = int(grid_y1 + (r_i + 1) * cell_h - gap)
+                      btn_color = (255, 255, 255, 240) if (r_i == 1 and c_i == 2) else (5, 46, 22, 210)
+                      draw.rounded_rectangle([cx1, cy1, cx2, cy2], radius=max(2, int(size*0.02)), fill=btn_color)
+
+              return img
+
+          res_dir = "android/app/src/main/res"
+          densities = {
+              "mipmap-mdpi": (48, 108),
+              "mipmap-hdpi": (72, 162),
+              "mipmap-xhdpi": (96, 216),
+              "mipmap-xxhdpi": (144, 324),
+              "mipmap-xxxhdpi": (192, 432),
+          }
+
+          for folder, (legacy_sz, fg_sz) in densities.items():
+              target = os.path.join(res_dir, folder)
+              os.makedirs(target, exist_ok=True)
+              icon = make_icon(legacy_sz, is_foreground=False)
+              icon.save(os.path.join(target, "ic_launcher.png"))
+              icon.save(os.path.join(target, "ic_launcher_round.png"))
+
+              fg = make_icon(fg_sz, is_foreground=True)
+              fg.save(os.path.join(target, "ic_launcher_foreground.png"))
+
+          val_dir = os.path.join(res_dir, "values")
+          os.makedirs(val_dir, exist_ok=True)
+          with open(os.path.join(val_dir, "ic_launcher_background.xml"), "w") as f:
+              f.write('<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">#0F172A</color>\n</resources>\n')
+          EOF
+
       - name: Atasi Konflik Kotlin Stdlib & Kompilasi APK
         run: |
           cat << 'EOF' >> android/app/build.gradle
@@ -61,6 +150,9 @@ jobs:
           name: KasirPro-POS-Android-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
 
+  # ============================================================================
+  # JOB 2: BUILD iOS APP BUNDLE (MACOS + XCODE)
+  # ============================================================================
   build-ios-app:
     runs-on: macos-latest
     steps:
@@ -79,6 +171,54 @@ jobs:
           npx cap init "KasirPro POS" "com.zonanganggur.kasirpro" --web-dir=www
           npx cap add ios
           npx cap sync ios
+
+      - name: Generate Custom App Icon (iOS)
+        run: |
+          pip3 install pillow
+          python3 - << 'EOF'
+          from PIL import Image, ImageDraw
+
+          size = 1024
+          img = Image.new("RGB", (size, size), (15, 23, 42))
+          draw = ImageDraw.Draw(img)
+
+          pad = int(size * 0.14)
+          w = size - (pad * 2)
+
+          rx1, rx2 = pad + int(w * 0.18), size - pad - int(w * 0.18)
+          ry1, ry2 = pad, pad + int(w * 0.52)
+          draw.rounded_rectangle([rx1, ry1, rx2, ry2], radius=int(size*0.04), fill=(248, 250, 252))
+
+          line_h = int(size * 0.025)
+          draw.rectangle([rx1 + int(w*0.08), ry1 + int(w*0.10), rx2 - int(w*0.14), ry1 + int(w*0.10) + line_h], fill=(16, 185, 129))
+          draw.rectangle([rx1 + int(w*0.08), ry1 + int(w*0.20), rx2 - int(w*0.22), ry1 + int(w*0.20) + line_h], fill=(148, 163, 184))
+          draw.rectangle([rx1 + int(w*0.08), ry1 + int(w*0.30), rx2 - int(w*0.10), ry1 + int(w*0.30) + line_h], fill=(148, 163, 184))
+
+          bx1, bx2 = pad, size - pad
+          by1, by2 = pad + int(w * 0.36), size - pad
+          draw.rounded_rectangle([bx1, by1, bx2, by2], radius=int(size*0.08), fill=(16, 185, 129))
+
+          sx1, sx2 = rx1 - int(w * 0.04), rx2 + int(w * 0.04)
+          sy1, sy2 = by1 + int(w * 0.07), by1 + int(w * 0.10)
+          draw.rounded_rectangle([sx1, sy1, sx2, sy2], radius=4, fill=(6, 78, 59))
+
+          cols, rows = 3, 2
+          grid_x1, grid_x2 = bx1 + int(w * 0.14), bx2 - int(w * 0.14)
+          grid_y1, grid_y2 = sy2 + int(w * 0.08), by2 - int(w * 0.10)
+          cell_w, cell_h = (grid_x2 - grid_x1) / cols, (grid_y2 - grid_y1) / rows
+          gap = int(size * 0.02)
+
+          for r_i in range(rows):
+              for c_i in range(cols):
+                  cx1 = int(grid_x1 + c_i * cell_w + gap)
+                  cy1 = int(grid_y1 + r_i * cell_h + gap)
+                  cx2 = int(grid_x1 + (c_i + 1) * cell_w - gap)
+                  cy2 = int(grid_y1 + (r_i + 1) * cell_h - gap)
+                  btn_color = (255, 255, 255) if (r_i == 1 and c_i == 2) else (5, 46, 22)
+                  draw.rounded_rectangle([cx1, cy1, cx2, cy2], radius=int(size*0.02), fill=btn_color)
+
+          img.save("ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png")
+          EOF
 
       - name: Kompilasi iOS App (Unsigned / Simulator & Sideload Ready)
         run: |
