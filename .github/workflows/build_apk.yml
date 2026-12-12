@@ -1,4 +1,4 @@
-name: Build NegoWarung PRO (Android APK & iOS App)
+name: Build SocialHub PRO (Android APK & iOS App)
 
 on:
   push:
@@ -35,9 +35,208 @@ jobs:
         run: |
           npm init -y
           npm install @capacitor/core @capacitor/cli @capacitor/android
-          npx cap init "NegoWarung PRO" "com.zonanganggur.negowarung" --web-dir=www
+          npx cap init "SocialHub PRO" "com.zonanganggur.socialhub" --web-dir=www
           npx cap add android
           npx cap sync android
+
+      - name: Suntikkan Izin & Multi-WebView (WA, FB, IG, TikTok, Threads)
+        run: |
+          MANIFEST="android/app/src/main/AndroidManifest.xml"
+          sed -i 's/<uses-permission android:name="android.permission.INTERNET" \/>/<uses-permission android:name="android.permission.INTERNET" \/>\n    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" \/>\n    <uses-permission android:name="android.permission.CAMERA" \/>\n    <uses-permission android:name="android.permission.RECORD_AUDIO" \/>\n    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" \/>\n    <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" \/>/' $MANIFEST
+
+          MAIN_ACTIVITY="android/app/src/main/java/com/zonanganggur/socialhub/MainActivity.java"
+          mkdir -p $(dirname "$MAIN_ACTIVITY")
+          cat << 'EOF' > "$MAIN_ACTIVITY"
+          package com.zonanganggur.socialhub;
+
+          import android.annotation.SuppressLint;
+          import android.content.Intent;
+          import android.graphics.Color;
+          import android.net.Uri;
+          import android.os.Bundle;
+          import android.util.TypedValue;
+          import android.view.Gravity;
+          import android.view.View;
+          import android.webkit.CookieManager;
+          import android.webkit.ValueCallback;
+          import android.webkit.WebChromeClient;
+          import android.webkit.WebSettings;
+          import android.webkit.WebView;
+          import android.webkit.WebViewClient;
+          import android.widget.Button;
+          import android.widget.FrameLayout;
+          import android.widget.LinearLayout;
+
+          import androidx.activity.OnBackPressedCallback;
+          import androidx.activity.result.ActivityResultLauncher;
+          import androidx.activity.result.contract.ActivityResultContracts;
+
+          import com.getcapacitor.BridgeActivity;
+
+          public class MainActivity extends BridgeActivity {
+
+              private WebView wvWa, wvFb, wvIg, wvTt, wvTh, activeWebView;
+              private Button btnWa, btnFb, btnIg, btnTt, btnTh;
+              private ValueCallback<Uri[]> fileUploadCallback;
+
+              private static final String DESKTOP_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36";
+              private static final String MOBILE_UA = "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Mobile Safari/537.36";
+
+              private final ActivityResultLauncher<Intent> fileChooserLauncher =
+                      registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
+                          if (fileUploadCallback != null) {
+                              Uri[] results = WebChromeClient.FileChooserParams.parseResult(result.getResultCode(), result.getData());
+                              fileUploadCallback.onReceiveValue(results);
+                              fileUploadCallback = null;
+                          }
+                      });
+
+              @Override
+              protected void onCreate(Bundle savedInstanceState) {
+                  super.onCreate(savedInstanceState);
+
+                  LinearLayout root = new LinearLayout(this);
+                  root.setOrientation(LinearLayout.VERTICAL);
+                  root.setBackgroundColor(Color.parseColor("#0F172A"));
+
+                  FrameLayout container = new FrameLayout(this);
+                  LinearLayout.LayoutParams containerParams = new LinearLayout.LayoutParams(
+                          LinearLayout.LayoutParams.MATCH_PARENT, 0, 1.0f);
+                  root.addView(container, containerParams);
+
+                  wvWa = createWebView("https://web.whatsapp.com", DESKTOP_UA, true);
+                  wvFb = createWebView("https://m.facebook.com", MOBILE_UA, false);
+                  wvIg = createWebView("https://www.instagram.com", MOBILE_UA, false);
+                  wvTt = createWebView("https://www.tiktok.com", MOBILE_UA, false);
+                  wvTh = createWebView("https://www.threads.net", MOBILE_UA, false);
+
+                  container.addView(wvWa);
+                  container.addView(wvFb);
+                  container.addView(wvIg);
+                  container.addView(wvTt);
+                  container.addView(wvTh);
+
+                  LinearLayout navBar = new LinearLayout(this);
+                  navBar.setOrientation(LinearLayout.HORIZONTAL);
+                  navBar.setBackgroundColor(Color.parseColor("#1E293B"));
+                  int navHeight = (int) TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 54, getResources().getDisplayMetrics());
+                  root.addView(navBar, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, navHeight));
+
+                  btnWa = createNavButton("WA", true);
+                  btnFb = createNavButton("FB", false);
+                  btnIg = createNavButton("IG", false);
+                  btnTt = createNavButton("TikTok", false);
+                  btnTh = createNavButton("Threads", false);
+
+                  navBar.addView(btnWa);
+                  navBar.addView(btnFb);
+                  navBar.addView(btnIg);
+                  navBar.addView(btnTt);
+                  navBar.addView(btnTh);
+
+                  setContentView(root);
+                  activeWebView = wvWa;
+
+                  btnWa.setOnClickListener(v -> switchTab(wvWa, btnWa));
+                  btnFb.setOnClickListener(v -> switchTab(wvFb, btnFb));
+                  btnIg.setOnClickListener(v -> switchTab(wvIg, btnIg));
+                  btnTt.setOnClickListener(v -> switchTab(wvTt, btnTt));
+                  btnTh.setOnClickListener(v -> switchTab(wvTh, btnTh));
+
+                  getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+                      @Override
+                      public void handleOnBackPressed() {
+                          if (activeWebView != null && activeWebView.canGoBack()) {
+                              activeWebView.goBack();
+                          } else {
+                              finish();
+                          }
+                      }
+                  });
+              }
+
+              @SuppressLint("SetJavaScriptEnabled")
+              private WebView createWebView(String url, String userAgent, boolean visible) {
+                  WebView webView = new WebView(this);
+                  webView.setLayoutParams(new FrameLayout.LayoutParams(
+                          FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+                  webView.setVisibility(visible ? View.VISIBLE : View.GONE);
+
+                  WebSettings settings = webView.getSettings();
+                  settings.setJavaScriptEnabled(true);
+                  settings.setDomStorageEnabled(true);
+                  settings.setDatabaseEnabled(true);
+                  settings.setAllowFileAccess(true);
+                  settings.setAllowContentAccess(true);
+                  settings.setMediaPlaybackRequiresUserGesture(false);
+                  settings.setUserAgentString(userAgent);
+                  settings.setSupportZoom(true);
+                  settings.setBuiltInZoomControls(true);
+                  settings.setDisplayZoomControls(false);
+
+                  CookieManager cookieManager = CookieManager.getInstance();
+                  cookieManager.setAcceptCookie(true);
+                  cookieManager.setAcceptThirdPartyCookies(webView, true);
+
+                  webView.setWebViewClient(new WebViewClient());
+                  webView.setWebChromeClient(new WebChromeClient() {
+                      @Override
+                      public boolean onShowFileChooser(WebView wv, ValueCallback<Uri[]> filePathCallback, FileChooserParams fileChooserParams) {
+                          if (fileUploadCallback != null) {
+                              fileUploadCallback.onReceiveValue(null);
+                          }
+                          fileUploadCallback = filePathCallback;
+                          try {
+                              fileChooserLauncher.launch(fileChooserParams.createIntent());
+                          } catch (Exception e) {
+                              fileUploadCallback = null;
+                              return false;
+                          }
+                          return true;
+                      }
+                  });
+
+                  webView.loadUrl(url);
+                  return webView;
+              }
+
+              private Button createNavButton(String label, boolean active) {
+                  Button btn = new Button(this);
+                  btn.setText(label);
+                  btn.setTextSize(12f);
+                  btn.setAllCaps(false);
+                  btn.setGravity(Gravity.CENTER);
+                  btn.setBackgroundColor(Color.TRANSPARENT);
+                  btn.setTextColor(active ? Color.parseColor("#22C55E") : Color.WHITE);
+                  btn.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1.0f));
+                  return btn;
+              }
+
+              private void switchTab(WebView targetWebView, Button activeButton) {
+                  wvWa.setVisibility(View.GONE);
+                  wvFb.setVisibility(View.GONE);
+                  wvIg.setVisibility(View.GONE);
+                  wvTt.setVisibility(View.GONE);
+                  wvTh.setVisibility(View.GONE);
+
+                  btnWa.setTextColor(Color.WHITE);
+                  btnFb.setTextColor(Color.WHITE);
+                  btnIg.setTextColor(Color.WHITE);
+                  btnTt.setTextColor(Color.WHITE);
+                  btnTh.setTextColor(Color.WHITE);
+
+                  targetWebView.setVisibility(View.VISIBLE);
+                  activeButton.setTextColor(Color.parseColor("#22C55E"));
+                  activeWebView = targetWebView;
+              }
+
+              @Override
+              public void onPause() {
+                  super.onPause();
+                  CookieManager.getInstance().flush();
+              }
+          }
+          EOF
 
       - name: Atasi Konflik Kotlin Stdlib & Kompilasi APK
         run: |
@@ -61,7 +260,7 @@ jobs:
       - name: Upload Hasil Android APK Siap Unduh
         uses: actions/upload-artifact@v4
         with:
-          name: NegoWarung-PRO-Android-APK
+          name: SocialHub-PRO-Android-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
 
   # ============================================================================
@@ -82,7 +281,7 @@ jobs:
         run: |
           npm init -y
           npm install @capacitor/core @capacitor/cli @capacitor/ios
-          npx cap init "NegoWarung PRO" "com.zonanganggur.negowarung" --web-dir=www
+          npx cap init "SocialHub PRO" "com.zonanganggur.socialhub" --web-dir=www
           npx cap add ios
           npx cap sync ios
 
@@ -101,10 +300,10 @@ jobs:
       - name: Kemas Hasil iOS Menjadi ZIP
         run: |
           cd ios/build/Build/Products/Release-iphonesimulator
-          zip -r NegoWarung-PRO-iOS.zip App.app
+          zip -r SocialHub-PRO-iOS.zip App.app
 
       - name: Upload Hasil iOS App Siap Unduh
         uses: actions/upload-artifact@v4
         with:
-          name: NegoWarung-PRO-iOS-App
-          path: ios/build/Build/Products/Release-iphonesimulator/NegoWarung-PRO-iOS.zip
+          name: SocialHub-PRO-iOS-App
+          path: ios/build/Build/Products/Release-iphonesimulator/SocialHub-PRO-iOS.zip
