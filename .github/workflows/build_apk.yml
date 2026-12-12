@@ -6,9 +6,6 @@ on:
   workflow_dispatch:
 
 jobs:
-  # ============================================================================
-  # JOB: BUILD ANDROID APK (UBUNTU)
-  # ============================================================================
   build-android-apk:
     runs-on: ubuntu-latest
     steps:
@@ -31,10 +28,10 @@ jobs:
         with:
           packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
 
-      - name: Bungkus HTML & Plugin Native Android Capacitor
+      - name: Bungkus HTML & Plugin Native Android Capacitor 6
         run: |
           npm init -y
-          npm install @capacitor/core @capacitor/cli @capacitor/android @capacitor/filesystem @capacitor/share
+          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/filesystem@6 @capacitor/share@6
           npx cap init "KasirPro POS" "com.zonanganggur.kasirpro" --web-dir=www
           npx cap add android
           npx cap sync android
