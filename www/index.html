@@ -14,7 +14,6 @@
       --navy-hover: #1e3a5f;
       --brand: #059669;
       --brand-soft: #ecfdf5;
-      --brand-border: #a7f3d0;
       --blue: #2563eb;
       --amber: #d97706;
       --amber-soft: #fffbeb;
@@ -25,7 +24,6 @@
       --text-muted: #94a3b8;
       --border: #e2e8f0;
       --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
-      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
       --shadow-lg: 0 12px 28px rgba(15, 23, 42, 0.14);
       --radius: 12px;
     }
@@ -34,12 +32,12 @@
     body { background: var(--bg-app); color: var(--text-main); min-height: 100vh; display: flex; flex-direction: column; font-size: 14px; }
     .hidden { display: none !important; }
 
-    /* Typography & Controls */
+    /* Controls */
     .label { display: block; font-size: 12px; font-weight: 600; color: var(--text-sub); margin-bottom: 5px; }
     .input, .select {
       width: 100%; height: 42px; padding: 0 12px; border-radius: 9px;
       border: 1px solid var(--border); background: var(--bg-card);
-      color: var(--text-main); font-size: 14px; transition: border-color 0.15s, box-shadow 0.15s;
+      color: var(--text-main); font-size: 14px; transition: border-color 0.15s;
     }
     .input:focus, .select:focus { outline: none; border-color: var(--navy); box-shadow: 0 0 0 3px rgba(15, 41, 66, 0.08); }
     .form-group { margin-bottom: 13px; }
@@ -49,21 +47,17 @@
     .btn {
       height: 42px; padding: 0 16px; border-radius: 9px; border: 1px solid transparent;
       font-size: 13.5px; font-weight: 600; cursor: pointer; display: inline-flex;
-      align-items: center; justify-content: center; gap: 7px; transition: all 0.15s;
-      user-select: none;
+      align-items: center; justify-content: center; gap: 6px; transition: all 0.15s; user-select: none;
     }
     .btn:active { transform: translateY(1px); }
     .btn-block { width: 100%; }
     .btn-sm { height: 34px; padding: 0 12px; font-size: 12.5px; border-radius: 8px; }
     .btn-xs { height: 28px; padding: 0 9px; font-size: 11.5px; border-radius: 6px; }
     .btn-navy { background: var(--navy); color: #ffffff; }
-    .btn-navy:hover { background: var(--navy-hover); }
     .btn-brand { background: var(--brand); color: #ffffff; }
-    .btn-brand:hover { background: #047857; }
     .btn-amber { background: var(--amber-soft); color: var(--amber); border-color: #fde68a; }
     .btn-danger { background: var(--red-soft); color: var(--red); border-color: #fecaca; }
     .btn-outline { background: var(--bg-card); color: var(--text-main); border-color: var(--border); }
-    .btn-outline:hover { background: var(--bg-subtle); }
 
     /* Lang Switcher */
     .lang-pill { display: inline-flex; background: var(--bg-app); border: 1px solid var(--border); border-radius: 8px; padding: 2px; }
@@ -87,7 +81,7 @@
       padding: 11px 14px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center;
     }
 
-    /* Top App Header */
+    /* Header */
     .app-header {
       background: var(--navy); color: #ffffff; height: 58px; padding: 0 16px;
       display: flex; align-items: center; justify-content: space-between;
@@ -97,19 +91,24 @@
     .header-logo { width: 36px; height: 36px; border-radius: 9px; object-fit: cover; background: #ffffff; flex-shrink: 0; }
     .header-title { font-size: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .header-sub { font-size: 11px; color: #93c5fd; }
-    .header-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .header-right { display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
     .header-btn { background: rgba(255,255,255,0.12); color: #fff; border: 1px solid rgba(255,255,255,0.18); height: 32px; padding: 0 10px; border-radius: 7px; font-size: 12px; font-weight: 600; cursor: pointer; }
 
-    /* Workspace Layout */
+    /* Workspace */
     .workspace { flex: 1; max-width: 1140px; width: 100%; margin: 0 auto; padding: 14px 14px 86px; }
     @media (min-width: 860px) {
-      .pos-split { display: grid; grid-template-columns: 1fr 380px; gap: 16px; align-items: start; }
+      .pos-split { display: grid; grid-template-columns: 1fr 390px; gap: 16px; align-items: start; }
       .desktop-cart-panel { display: block !important; position: sticky; top: 72px; }
       .mobile-cart-bar { display: none !important; }
     }
 
     /* POS Toolbar & Categories */
     .pos-search-bar { display: flex; gap: 8px; margin-bottom: 10px; }
+    .quick-mode-bar {
+      display: flex; justify-content: space-between; align-items: center;
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: 9px;
+      padding: 7px 12px; margin-bottom: 10px; font-size: 12px;
+    }
     .cat-strip { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 10px; margin-bottom: 6px; scrollbar-width: none; }
     .cat-strip::-webkit-scrollbar { display: none; }
     .cat-chip {
@@ -123,9 +122,8 @@
     .prod-item {
       background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius);
       padding: 12px; display: flex; flex-direction: column; justify-content: space-between;
-      cursor: pointer; position: relative; box-shadow: var(--shadow-sm); transition: border-color 0.15s;
+      cursor: pointer; position: relative; box-shadow: var(--shadow-sm);
     }
-    .prod-item:hover { border-color: #94a3b8; }
     .prod-item.in-cart { border-color: var(--brand); background: #fcfffe; }
     .prod-sku { font-size: 10.5px; color: var(--text-muted); font-family: monospace; margin-bottom: 2px; }
     .prod-title { font-size: 13.5px; font-weight: 700; color: var(--text-main); line-height: 1.3; margin-bottom: 8px; }
@@ -140,12 +138,11 @@
       border-radius: 12px; display: flex; align-items: center; justify-content: center;
     }
 
-    /* Card Containers */
+    /* Panels & KPI */
     .panel { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; margin-bottom: 14px; box-shadow: var(--shadow-sm); }
-    .panel-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+    .panel-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border); gap: 8px; }
     .panel-title { font-size: 15px; font-weight: 700; color: var(--text-main); }
 
-    /* KPI Metrics */
     .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
     @media (min-width: 640px) { .kpi-grid { grid-template-columns: repeat(4, 1fr); } }
     .kpi-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; box-shadow: var(--shadow-sm); }
@@ -155,10 +152,10 @@
     /* Bar Chart */
     .chart-wrap { display: flex; align-items: flex-end; justify-content: space-between; height: 130px; gap: 8px; padding-top: 18px; }
     .chart-col { flex: 1; display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end; }
-    .chart-bar { width: 100%; max-width: 34px; background: var(--navy); border-radius: 5px 5px 0 0; min-height: 4px; transition: height 0.3s; }
+    .chart-bar { width: 100%; max-width: 34px; background: var(--navy); border-radius: 5px 5px 0 0; min-height: 4px; }
     .chart-day { font-size: 10.5px; color: var(--text-sub); margin-top: 6px; font-weight: 600; }
 
-    /* Bottom Nav */
+    /* Bottom Bar */
     .bottom-bar {
       position: fixed; bottom: 0; left: 0; right: 0; height: 62px; background: var(--bg-card);
       border-top: 1px solid var(--border); display: flex; z-index: 35; box-shadow: 0 -2px 10px rgba(0,0,0,0.04);
@@ -182,7 +179,7 @@
     .modal-overlay { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.6); display: flex; align-items: flex-end; justify-content: center; z-index: 60; }
     @media (min-width: 640px) { .modal-overlay { align-items: center; padding: 20px; } }
     .modal-box {
-      width: 100%; max-width: 500px; background: var(--bg-card); border-radius: 18px 18px 0 0;
+      width: 100%; max-width: 560px; background: var(--bg-card); border-radius: 18px 18px 0 0;
       padding: 20px; max-height: 92vh; overflow-y: auto; box-shadow: var(--shadow-lg);
     }
     @media (min-width: 640px) { .modal-box { border-radius: 16px; } }
@@ -199,27 +196,54 @@
     }
     .pay-opt.active { border-color: var(--navy); background: var(--navy); color: #ffffff; }
 
-    /* Thermal Receipt */
+    /* Format Switcher in Receipt */
+    .doc-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: var(--bg-app); padding: 4px; border-radius: 9px; margin-bottom: 12px; }
+    .doc-tab { border: none; background: transparent; padding: 7px; font-size: 12px; font-weight: 700; border-radius: 7px; cursor: pointer; color: var(--text-sub); }
+    .doc-tab.active { background: var(--bg-card); color: var(--navy); box-shadow: var(--shadow-sm); }
+
+    /* Thermal 58mm Sheet */
     .thermal-sheet {
-      background: #ffffff; border: 1px solid #cbd5e1; padding: 18px; border-radius: 8px;
-      font-family: "Courier New", Courier, monospace; font-size: 12px; color: #0f172a; line-height: 1.45; margin-bottom: 14px;
+      max-width: 310px; margin: 0 auto 14px; background: #ffffff; border: 1px solid #cbd5e1;
+      padding: 16px; border-radius: 6px; font-family: "Courier New", Courier, monospace;
+      font-size: 12px; color: #0f172a; line-height: 1.45;
     }
     .t-center { text-align: center; }
     .t-dash { border-top: 1px dashed #64748b; margin: 8px 0; }
     .t-row { display: flex; justify-content: space-between; }
 
+    /* A4 Invoice & Report Sheet */
+    .a4-sheet {
+      background: #ffffff; border: 1px solid #cbd5e1; padding: 22px; border-radius: 6px;
+      color: #0f172a; font-size: 12.5px; line-height: 1.5; margin-bottom: 14px;
+    }
+    .a4-header { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #0f2942; padding-bottom: 12px; margin-bottom: 14px; }
+    .a4-table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 12px; }
+    .a4-table th { background: #f1f5f9; border: 1px solid #cbd5e1; padding: 7px 8px; text-align: left; font-weight: 700; }
+    .a4-table td { border: 1px solid #cbd5e1; padding: 7px 8px; }
+    .a4-signs { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 28px; text-align: center; }
+    .sign-line { border-bottom: 1px solid #334155; height: 54px; margin-bottom: 6px; }
+
     .badge { display: inline-block; padding: 2px 7px; border-radius: 5px; font-size: 10.5px; font-weight: 700; }
     .badge-paid { background: var(--brand-soft); color: var(--brand); }
     .badge-debt { background: var(--red-soft); color: var(--red); }
 
+    /* Toast Notification */
+    .toast-msg {
+      position: fixed; top: 70px; left: 50%; transform: translateX(-50%);
+      background: var(--brand); color: #fff; padding: 10px 18px; border-radius: 10px;
+      font-size: 13px; font-weight: 700; box-shadow: var(--shadow-lg); z-index: 90;
+    }
+
     @media print {
       body * { visibility: hidden; }
       #printTarget, #printTarget * { visibility: visible; }
-      #printTarget { position: fixed; left: 0; top: 0; width: 100%; border: none; }
+      #printTarget { position: fixed; left: 0; top: 0; width: 100%; max-width: 100%; border: none; margin: 0; padding: 10px; }
     }
   </style>
 </head>
 <body>
+
+  <div id="toastBanner" class="toast-msg hidden"></div>
 
   <!-- 1. ONBOARDING / SETUP TOKO BARU -->
   <div id="viewSetup" class="auth-wrapper hidden">
@@ -233,7 +257,7 @@
       </div>
 
       <h2 style="font-size:20px; font-weight:800; margin-bottom:4px;" data-i18n="setup_heading">Registrasi Identitas Toko</h2>
-      <p style="font-size:12.5px; color:var(--text-sub); margin-bottom:16px;" data-i18n="setup_desc">Atur profil toko, logo struk, dan kredensial keamanan sebelum memulai operasional.</p>
+      <p style="font-size:12.5px; color:var(--text-sub); margin-bottom:16px;" data-i18n="setup_desc">Atur profil toko, logo struk/nota, dan kredensial keamanan sebelum memulai operasional.</p>
 
       <div class="avatar-upload" onclick="document.getElementById('fileLogoSetup').click()">
         <img id="imgLogoSetup" class="hidden" alt="Logo" />
@@ -246,7 +270,7 @@
         <input type="text" id="inStoreName" class="input" placeholder="Contoh: Toko Maju Jaya" />
       </div>
       <div class="form-group">
-        <label class="label" data-i18n="lbl_store_addr">Alamat & Telepon Struk</label>
+        <label class="label" data-i18n="lbl_store_addr">Alamat & Telepon Struk / Nota</label>
         <input type="text" id="inStoreAddr" class="input" placeholder="Jl. Ahmad Yani No. 12 • Telp 0812xxxx" />
       </div>
       <div class="grid-2">
@@ -338,6 +362,15 @@
                 <span data-i18n="btn_held">Tertunda</span> (<span id="heldCountBadge">0</span>)
               </button>
             </div>
+
+            <div class="quick-mode-bar">
+              <span style="font-weight:600; color:var(--text-sub);" data-i18n="lbl_auto_reopen">Mode Kasir Cepat (Auto Re-Open Layar)</span>
+              <label style="display:inline-flex; align-items:center; gap:6px; cursor:pointer; font-weight:700; color:var(--navy);">
+                <input type="checkbox" id="chkAutoReopen" onchange="toggleAutoReopen()" />
+                <span id="lblAutoReopenState">OFF</span>
+              </label>
+            </div>
+
             <div id="catStrip" class="cat-strip"></div>
             <div id="catalogGrid" class="prod-grid"></div>
           </div>
@@ -394,7 +427,10 @@
             <option value="month" data-i18n="opt_month">Bulan Ini</option>
             <option value="all" data-i18n="opt_all">Semua Waktu</option>
           </select>
-          <button class="btn btn-navy btn-sm" onclick="downloadCsvReport()" data-i18n="btn_export_csv">Unduh Laporan Excel (CSV)</button>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button class="btn btn-brand btn-sm" onclick="openA4StockSalesReport()" data-i18n="btn_report_a4">Laporan Stok & Omset (A4/PDF)</button>
+            <button class="btn btn-navy btn-sm" onclick="downloadCsvReport()" data-i18n="btn_export_csv">Export CSV</button>
+          </div>
         </div>
 
         <div class="kpi-grid">
@@ -425,7 +461,7 @@
 
         <div class="panel">
           <div class="panel-head">
-            <span class="panel-title" data-i18n="tx_list_title">Riwayat Transaksi</span>
+            <span class="panel-title" data-i18n="tx_list_title">Riwayat Transaksi & Cetak Ulang</span>
           </div>
           <div id="txHistoryContainer"></div>
         </div>
@@ -447,7 +483,7 @@
             <input type="text" id="edStoreName" class="input" />
           </div>
           <div class="form-group">
-            <label class="label" data-i18n="lbl_store_addr">Alamat & Telepon Struk</label>
+            <label class="label" data-i18n="lbl_store_addr">Alamat & Telepon Struk / Nota</label>
             <input type="text" id="edStoreAddr" class="input" />
           </div>
           <div class="grid-2">
@@ -534,7 +570,7 @@
         </div>
       </div>
 
-      <div id="modalCartList" style="max-height:190px; overflow-y:auto; margin-bottom:12px;"></div>
+      <div id="modalCartList" style="max-height:185px; overflow-y:auto; margin-bottom:12px;"></div>
 
       <div class="grid-2">
         <div class="form-group">
@@ -587,7 +623,7 @@
         </div>
       </div>
 
-      <button class="btn btn-brand btn-block" onclick="finalizeSale()" data-i18n="btn_complete_sale">Konfirmasi Pembayaran & Cetak Struk</button>
+      <button class="btn btn-brand btn-block" onclick="finalizeSale()" data-i18n="btn_complete_sale">Konfirmasi Pembayaran & Cetak</button>
     </div>
   </div>
 
@@ -650,11 +686,11 @@
     </div>
   </div>
 
-  <!-- MODAL PESANAN TERTUNDA (HOLD) -->
+  <!-- MODAL PESANAN TERTUNDA -->
   <div id="modalHeld" class="modal-overlay hidden" onclick="if(event.target===this) closeModal('modalHeld')">
     <div class="modal-box">
       <div class="panel-head">
-        <span class="panel-title" data-i18n="held_head">Daftar Pesanan Tertunda (Open Bill)</span>
+        <span class="panel-title" data-i18n="held_head">Daftar Pesanan Tertunda</span>
         <button class="btn btn-outline btn-xs" onclick="closeModal('modalHeld')" data-i18n="btn_close">Tutup</button>
       </div>
       <div id="heldOrdersList"></div>
@@ -681,15 +717,22 @@
     </div>
   </div>
 
-  <!-- MODAL STRUK -->
+  <!-- MODAL DOKUMEN CETAK (STRUK 58MM / NOTA A4 TANDA TANGAN / LAPORAN A4) -->
   <div id="modalReceipt" class="modal-overlay hidden" onclick="if(event.target===this) closeModal('modalReceipt')">
-    <div class="modal-box">
+    <div class="modal-box" style="max-width:660px;">
       <div class="panel-head">
-        <span class="panel-title" data-i18n="rec_head">Struk Transaksi</span>
+        <span class="panel-title" id="docModalTitle">Dokumen Transaksi</span>
         <button class="btn btn-outline btn-xs" onclick="closeModal('modalReceipt')" data-i18n="btn_done">Selesai</button>
       </div>
-      <div id="printTarget" class="thermal-sheet"></div>
-      <div class="grid-2">
+
+      <div id="docFormatSwitcher" class="doc-tabs">
+        <button class="doc-tab active" id="tabFmtThermal" onclick="switchDocFormat('thermal')" data-i18n="fmt_thermal">Struk Thermal 58mm</button>
+        <button class="doc-tab" id="tabFmtA4" onclick="switchDocFormat('a4')" data-i18n="fmt_a4">Nota A4 + Tanda Tangan</button>
+      </div>
+
+      <div id="printTarget"></div>
+
+      <div class="grid-2" id="docActionButtons">
         <button class="btn btn-brand" onclick="sendWhatsAppReceipt()" data-i18n="btn_wa_receipt">Kirim ke WhatsApp</button>
         <button class="btn btn-navy" onclick="window.print()" data-i18n="btn_print_receipt">Cetak / Simpan PDF</button>
       </div>
@@ -719,10 +762,10 @@
     const I18N = {
       id: {
         setup_heading: "Registrasi Identitas Toko",
-        setup_desc: "Atur profil toko, logo struk, dan kredensial keamanan sebelum memulai operasional.",
+        setup_desc: "Atur profil toko, logo struk/nota, dan kredensial keamanan sebelum memulai operasional.",
         upload_logo: "Unggah Logo Toko",
         lbl_store_name: "Nama Toko / Perusahaan *",
-        lbl_store_addr: "Alamat & Telepon Struk",
+        lbl_store_addr: "Alamat & Telepon Struk / Nota",
         lbl_user: "Username Admin *",
         lbl_pass: "Password *",
         lbl_open_cash: "Modal Awal Laci Kas (Rp)",
@@ -738,6 +781,7 @@
         btn_lock: "Kunci",
         ph_scan: "Cari nama produk atau ketik kode SKU...",
         btn_held: "Tertunda",
+        lbl_auto_reopen: "Mode Kasir Cepat (Auto Re-Open Layar)",
         cart_title: "Keranjang Belanja",
         btn_clear: "Kosongkan",
         btn_hold: "Tahan",
@@ -750,13 +794,14 @@
         opt_today: "Hari Ini",
         opt_month: "Bulan Ini",
         opt_all: "Semua Waktu",
-        btn_export_csv: "Unduh Laporan Excel (CSV)",
+        btn_report_a4: "Laporan Stok & Omset (A4/PDF)",
+        btn_export_csv: "Export CSV",
         kpi_rev: "Omzet Kotor",
         kpi_profit: "Laba Bersih",
         kpi_tx: "Jumlah Transaksi",
         kpi_debt: "Piutang / Kasbon",
         chart_title: "Grafik Penjualan 7 Hari Terakhir",
-        tx_list_title: "Riwayat Transaksi",
+        tx_list_title: "Riwayat Transaksi & Cetak Ulang",
         set_store_head: "Pengaturan Toko, Pajak & Keamanan",
         lbl_tax_pct: "Pajak / PPN (%)",
         lbl_footer_note: "Catatan Kaki Struk",
@@ -781,7 +826,7 @@
         lbl_cash_recv: "Uang Diterima (Rp)",
         btn_exact: "Uang Pas",
         lbl_change: "Kembalian:",
-        btn_complete_sale: "Konfirmasi Pembayaran & Cetak Struk",
+        btn_complete_sale: "Konfirmasi Pembayaran & Cetak",
         btn_cancel: "Batal",
         lbl_sku: "Kode SKU / Barcode",
         lbl_cat: "Kategori",
@@ -794,15 +839,16 @@
         lbl_cust_name: "Nama Lengkap *",
         lbl_cust_wa: "Nomor WhatsApp (Format 628xxx)",
         btn_save_cust: "Simpan Pelanggan",
-        held_head: "Daftar Pesanan Tertunda (Open Bill)",
+        held_head: "Daftar Pesanan Tertunda",
         shift_head: "Rekonsiliasi Laci Kas (Shift)",
         sh_open: "Modal Awal Laci:",
         sh_cash_sales: "Penjualan Tunai Shift Ini:",
         sh_expected: "Seharusnya di Laci:",
         sh_new_open: "Atur Ulang Modal Awal Laci (Reset Shift)",
         btn_reset_shift: "Mulai Shift Baru",
-        rec_head: "Struk Transaksi",
         btn_done: "Selesai",
+        fmt_thermal: "Struk Thermal 58mm",
+        fmt_a4: "Nota A4 + Tanda Tangan",
         btn_wa_receipt: "Kirim ke WhatsApp",
         btn_print_receipt: "Cetak / Simpan PDF",
         rst_head: "Pemulihan Password",
@@ -814,10 +860,10 @@
       },
       en: {
         setup_heading: "Store Identity Registration",
-        setup_desc: "Configure store profile, receipt logo, and security credentials before operating.",
+        setup_desc: "Configure store profile, receipt/invoice logo, and security credentials before operating.",
         upload_logo: "Upload Store Logo",
         lbl_store_name: "Store / Company Name *",
-        lbl_store_addr: "Receipt Address & Phone",
+        lbl_store_addr: "Receipt / Invoice Address & Phone",
         lbl_user: "Admin Username *",
         lbl_pass: "Password *",
         lbl_open_cash: "Opening Cash Drawer",
@@ -833,6 +879,7 @@
         btn_lock: "Lock",
         ph_scan: "Search product name or enter SKU code...",
         btn_held: "On Hold",
+        lbl_auto_reopen: "Fast Cashier Mode (Auto Re-Open Screen)",
         cart_title: "Current Order",
         btn_clear: "Clear",
         btn_hold: "Hold",
@@ -845,13 +892,14 @@
         opt_today: "Today",
         opt_month: "This Month",
         opt_all: "All Time",
-        btn_export_csv: "Download Excel (CSV)",
+        btn_report_a4: "Stock & Sales Report (A4/PDF)",
+        btn_export_csv: "Export CSV",
         kpi_rev: "Gross Revenue",
         kpi_profit: "Net Profit",
         kpi_tx: "Transactions",
         kpi_debt: "Unpaid / Credit",
         chart_title: "Last 7 Days Sales",
-        tx_list_title: "Transaction History",
+        tx_list_title: "Transaction History & Reprint",
         set_store_head: "Store, Tax & Security Settings",
         lbl_tax_pct: "Tax / VAT (%)",
         lbl_footer_note: "Receipt Footer Note",
@@ -876,7 +924,7 @@
         lbl_cash_recv: "Cash Received",
         btn_exact: "Exact",
         lbl_change: "Change:",
-        btn_complete_sale: "Confirm Payment & Receipt",
+        btn_complete_sale: "Confirm Payment & Print",
         btn_cancel: "Cancel",
         lbl_sku: "SKU / Barcode",
         lbl_cat: "Category",
@@ -896,8 +944,9 @@
         sh_expected: "Expected in Drawer:",
         sh_new_open: "Set New Opening Cash (Reset Shift)",
         btn_reset_shift: "Start New Shift",
-        rec_head: "Sales Receipt",
         btn_done: "Done",
+        fmt_thermal: "58mm Thermal Receipt",
+        fmt_a4: "A4 Invoice + Signature",
         btn_wa_receipt: "Send via WhatsApp",
         btn_print_receipt: "Print / Save PDF",
         rst_head: "Password Recovery",
@@ -919,11 +968,14 @@
       transactions: JSON.parse(localStorage.getItem('kp_transactions') || '[]'),
       heldOrders: JSON.parse(localStorage.getItem('kp_held') || '[]'),
       shift: JSON.parse(localStorage.getItem('kp_shift') || '{"opening":0,"cashSales":0}'),
+      autoReopen: localStorage.getItem('kp_autoreopen') === '1',
       cart: [],
       activeCat: 'ALL',
       payMethod: 'CASH',
       tempLogo: FALLBACK_LOGO,
       draftRecovery: Math.floor(100000 + Math.random() * 900000).toString(),
+      currentDocTx: null,
+      currentDocFormat: 'thermal',
       lastReceiptPayload: { text: '', phone: '' }
     };
 
@@ -947,6 +999,13 @@
 
     function tr(key) {
       return (I18N[AppState.lang] && I18N[AppState.lang][key]) || I18N.id[key] || key;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toastBanner');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      setTimeout(() => el.classList.add('hidden'), 2200);
     }
 
     function setLanguage(lang) {
@@ -1103,6 +1162,9 @@
       document.getElementById('hdrStoreName').textContent = AppState.config.name;
       document.getElementById('hdrMeta').textContent = `${tr('nav_pos')}: ${AppState.config.username}`;
 
+      document.getElementById('chkAutoReopen').checked = AppState.autoReopen;
+      document.getElementById('lblAutoReopenState').textContent = AppState.autoReopen ? 'ON' : 'OFF';
+
       AppState.tempLogo = AppState.config.logo || FALLBACK_LOGO;
       document.getElementById('imgLogoEdit').src = AppState.tempLogo;
       document.getElementById('edStoreName').value = AppState.config.name;
@@ -1118,6 +1180,12 @@
       renderInventory();
       renderCustomers();
       renderReports();
+    }
+
+    function toggleAutoReopen() {
+      AppState.autoReopen = document.getElementById('chkAutoReopen').checked;
+      localStorage.setItem('kp_autoreopen', AppState.autoReopen ? '1' : '0');
+      document.getElementById('lblAutoReopenState').textContent = AppState.autoReopen ? 'ON' : 'OFF';
     }
 
     function switchSection(sec) {
@@ -1237,7 +1305,6 @@
       const count = AppState.cart.reduce((s, i) => s + i.qty, 0);
       const sub = AppState.cart.reduce((s, i) => s + (i.price * i.qty), 0);
 
-      // Mobile floating bar
       const mobBar = document.getElementById('mobileCartBar');
       if (count === 0) {
         mobBar.classList.add('hidden');
@@ -1247,7 +1314,6 @@
         mobBar.classList.remove('hidden');
       }
 
-      // Desktop split panel
       const dList = document.getElementById('desktopCartList');
       document.getElementById('desktopSubTotal').textContent = fmt(sub);
       if (AppState.cart.length === 0) {
@@ -1432,14 +1498,12 @@
         paidAmount = 0;
       }
 
-      // Deduct stock
       AppState.cart.forEach(item => {
         const p = AppState.products.find(x => x.id === item.id);
         if (p) p.stock = Math.max(0, p.stock - item.qty);
       });
       saveStore('kp_products', AppState.products);
 
-      // Update cash drawer if CASH
       if (AppState.payMethod === 'CASH') {
         AppState.shift.cashSales += grand;
         saveStore('kp_shift', AppState.shift);
@@ -1471,50 +1535,220 @@
       AppState.cart = [];
       closeModal('modalCheckout');
       renderCatalog();
-      renderReceiptModal(tx);
+
+      if (AppState.autoReopen) {
+        showToast(`${tx.id} • ${fmt(tx.total)} (${AppState.lang === 'en' ? 'Saved' : 'Tersimpan'})`);
+        document.getElementById('posSearch').focus();
+      } else {
+        openDocumentModal(tx, 'thermal');
+      }
     }
 
-    function renderReceiptModal(tx) {
-      const rows = tx.items.map(i => `
-        <div>${i.name}</div>
-        <div class="t-row"><span>${i.qty} x ${fmt(i.price)}</span><span>${fmt(i.qty * i.price)}</span></div>
-      `).join('');
+    /* Receipt 58mm & A4 Invoice with Signatures */
+    function openDocumentModal(tx, fmtType = 'thermal') {
+      AppState.currentDocTx = tx;
+      document.getElementById('docFormatSwitcher').classList.remove('hidden');
+      document.getElementById('docActionButtons').classList.remove('hidden');
+      document.getElementById('docModalTitle').textContent = tx.id;
+      switchDocFormat(fmtType);
+      openModal('modalReceipt');
+    }
 
-      document.getElementById('printTarget').innerHTML = `
-        <div class="t-center">
-          <img src="${AppState.config.logo || FALLBACK_LOGO}" style="width:48px;height:48px;border-radius:8px;object-fit:cover;margin:0 auto 6px;display:block;" />
-          <strong style="font-size:14px;">${AppState.config.name}</strong><br>
-          <span>${AppState.config.address || ''}</span>
-        </div>
-        <div class="t-dash"></div>
-        <div class="t-row"><span>${tx.id}</span><span>${tx.method} ${tx.isPaid ? '' : '(UNPAID)'}</span></div>
-        <div class="t-row"><span>${AppState.config.username}</span><span>${tx.customerName}</span></div>
-        <div>${tx.dateStr}</div>
-        <div class="t-dash"></div>
-        ${rows}
-        <div class="t-dash"></div>
-        ${tx.disc > 0 ? `<div class="t-row"><span>Diskon</span><span>-${fmt(tx.disc)}</span></div>` : ''}
-        ${tx.tax > 0 ? `<div class="t-row"><span>Pajak</span><span>${fmt(tx.tax)}</span></div>` : ''}
-        <div class="t-row" style="font-size:13.5px;"><strong>TOTAL</strong><strong>${fmt(tx.total)}</strong></div>
-        <div class="t-row"><span>Bayar</span><span>${fmt(tx.paid)}</span></div>
-        <div class="t-row"><span>Kembali</span><span>${fmt(tx.change)}</span></div>
-        <div class="t-dash"></div>
-        <div class="t-center">${AppState.config.footerNote || ''}</div>
-      `;
+    function switchDocFormat(fmtType) {
+      AppState.currentDocFormat = fmtType;
+      document.getElementById('tabFmtThermal').classList.toggle('active', fmtType === 'thermal');
+      document.getElementById('tabFmtA4').classList.toggle('active', fmtType === 'a4');
+
+      const tx = AppState.currentDocTx;
+      if (!tx) return;
+
+      if (fmtType === 'thermal') {
+        const rows = tx.items.map(i => `
+          <div>${i.name}</div>
+          <div class="t-row"><span>${i.qty} x ${fmt(i.price)}</span><span>${fmt(i.qty * i.price)}</span></div>
+        `).join('');
+
+        document.getElementById('printTarget').innerHTML = `
+          <div class="thermal-sheet">
+            <div class="t-center">
+              <img src="${AppState.config.logo || FALLBACK_LOGO}" style="width:48px;height:48px;border-radius:8px;object-fit:cover;margin:0 auto 6px;display:block;" />
+              <strong style="font-size:14px;">${AppState.config.name}</strong><br>
+              <span>${AppState.config.address || ''}</span>
+            </div>
+            <div class="t-dash"></div>
+            <div class="t-row"><span>${tx.id}</span><span>${tx.method} ${tx.isPaid ? '' : '(UNPAID)'}</span></div>
+            <div class="t-row"><span>${AppState.config.username}</span><span>${tx.customerName}</span></div>
+            <div>${tx.dateStr}</div>
+            <div class="t-dash"></div>
+            ${rows}
+            <div class="t-dash"></div>
+            ${tx.disc > 0 ? `<div class="t-row"><span>Diskon</span><span>-${fmt(tx.disc)}</span></div>` : ''}
+            ${tx.tax > 0 ? `<div class="t-row"><span>Pajak</span><span>${fmt(tx.tax)}</span></div>` : ''}
+            <div class="t-row" style="font-size:13.5px;"><strong>TOTAL</strong><strong>${fmt(tx.total)}</strong></div>
+            <div class="t-row"><span>Bayar</span><span>${fmt(tx.paid)}</span></div>
+            <div class="t-row"><span>Kembali</span><span>${fmt(tx.change)}</span></div>
+            <div class="t-dash"></div>
+            <div class="t-center">${AppState.config.footerNote || ''}</div>
+          </div>
+        `;
+      } else {
+        const tableRows = tx.items.map((i, idx) => `
+          <tr>
+            <td>${idx + 1}</td>
+            <td>${i.sku || '-'}</td>
+            <td>${i.name}</td>
+            <td style="text-align:center;">${i.qty}</td>
+            <td style="text-align:right;">${fmt(i.price)}</td>
+            <td style="text-align:right;"><strong>${fmt(i.qty * i.price)}</strong></td>
+          </tr>
+        `).join('');
+
+        document.getElementById('printTarget').innerHTML = `
+          <div class="a4-sheet">
+            <div class="a4-header">
+              <div style="display:flex; gap:12px; align-items:center;">
+                <img src="${AppState.config.logo || FALLBACK_LOGO}" style="width:54px;height:54px;border-radius:10px;object-fit:cover;" />
+                <div>
+                  <div style="font-size:17px; font-weight:800; color:#0f2942;">${AppState.config.name}</div>
+                  <div style="font-size:11.5px; color:#475569;">${AppState.config.address || ''}</div>
+                </div>
+              </div>
+              <div style="text-align:right;">
+                <div style="font-size:16px; font-weight:800; color:#0f2942;">NOTA / FAKTUR PENJUALAN</div>
+                <div style="font-size:12px;">No: <strong>${tx.id}</strong></div>
+                <div style="font-size:11.5px; color:#475569;">${tx.dateStr}</div>
+              </div>
+            </div>
+
+            <div style="display:flex; justify-content:space-between; margin-bottom:10px; font-size:12px;">
+              <div>Kepada Yth: <strong>${tx.customerName}</strong> ${tx.customerPhone ? '(' + tx.customerPhone + ')' : ''}</div>
+              <div>Metode: <strong>${tx.method}</strong> • Status: <strong>${tx.isPaid ? 'LUNAS' : 'BELUM LUNAS'}</strong></div>
+            </div>
+
+            <table class="a4-table">
+              <thead>
+                <tr>
+                  <th style="width:32px;">No</th>
+                  <th>Kode</th>
+                  <th>Nama Barang</th>
+                  <th style="text-align:center;">Qty</th>
+                  <th style="text-align:right;">Harga Satuan</th>
+                  <th style="text-align:right;">Jumlah</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${tableRows}
+              </tbody>
+            </table>
+
+            <div style="display:flex; justify-content:flex-end;">
+              <div style="width:240px; font-size:12.5px;">
+                <div class="t-row" style="padding:3px 0;"><span>Subtotal:</span><span>${fmt(tx.sub)}</span></div>
+                ${tx.disc > 0 ? `<div class="t-row" style="padding:3px 0;"><span>Diskon:</span><span>-${fmt(tx.disc)}</span></div>` : ''}
+                ${tx.tax > 0 ? `<div class="t-row" style="padding:3px 0;"><span>Pajak:</span><span>${fmt(tx.tax)}</span></div>` : ''}
+                <div class="t-row" style="padding:6px 0; border-top:1.5px solid #0f2942; font-size:14px;"><strong>GRAND TOTAL:</strong><strong>${fmt(tx.total)}</strong></div>
+              </div>
+            </div>
+
+            <div class="a4-signs">
+              <div>
+                <div>Penerima / Pelanggan,</div>
+                <div class="sign-line"></div>
+                <div>( ${tx.customerName} )</div>
+              </div>
+              <div>
+                <div>Hormat Kami / Kasir,</div>
+                <div class="sign-line"></div>
+                <div>( ${AppState.config.username} )</div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
 
       const lineTxt = tx.items.map(i => `${i.name} (${i.qty}x) : ${fmt(i.qty * i.price)}`).join('\n');
       AppState.lastReceiptPayload = {
         phone: (tx.customerPhone || '').replace(/[^0-9]/g, ''),
         text: `*${AppState.config.name.toUpperCase()}*\nNo: ${tx.id} (${tx.method})\nTgl: ${tx.dateStr}\n------------------------\n${lineTxt}\n------------------------\n*TOTAL: ${fmt(tx.total)}*\nBayar: ${fmt(tx.paid)}\nKembali: ${fmt(tx.change)}\n\n${AppState.config.footerNote || ''}`
       };
-
-      openModal('modalReceipt');
     }
 
     function sendWhatsAppReceipt() {
       const { phone, text } = AppState.lastReceiptPayload;
       const base = phone ? `https://wa.me/${phone}?text=` : `https://wa.me/?text=`;
       window.open(base + encodeURIComponent(text), '_blank');
+    }
+
+    /* A4 Stock & Sales Report PDF */
+    function openA4StockSalesReport() {
+      document.getElementById('docFormatSwitcher').classList.add('hidden');
+      document.getElementById('docModalTitle').textContent = tr('btn_report_a4');
+
+      const rev = AppState.transactions.filter(t => t.isPaid).reduce((s, t) => s + t.total, 0);
+      const prof = AppState.transactions.filter(t => t.isPaid).reduce((s, t) => s + (t.profit || 0), 0);
+      const stockRows = AppState.products.map((p, idx) => `
+        <tr>
+          <td>${idx + 1}</td>
+          <td>${p.sku || '-'}</td>
+          <td>${p.name}</td>
+          <td>${p.category || 'Umum'}</td>
+          <td style="text-align:right;">${fmt(p.price)}</td>
+          <td style="text-align:center;"><strong>${p.stock}</strong></td>
+          <td style="text-align:right;">${fmt(p.stock * (p.cost || 0))}</td>
+        </tr>
+      `).join('');
+
+      document.getElementById('printTarget').innerHTML = `
+        <div class="a4-sheet">
+          <div class="a4-header">
+            <div>
+              <div style="font-size:17px; font-weight:800; color:#0f2942;">${AppState.config.name}</div>
+              <div style="font-size:11.5px; color:#475569;">${AppState.config.address || ''}</div>
+            </div>
+            <div style="text-align:right;">
+              <div style="font-size:15px; font-weight:800; color:#0f2942;">LAPORAN STOK & OMSET</div>
+              <div style="font-size:11.5px; color:#475569;">Dicetak: ${new Date().toLocaleString('id-ID')}</div>
+            </div>
+          </div>
+
+          <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:14px; background:#f8fafc; padding:10px; border:1px solid #cbd5e1; border-radius:6px;">
+            <div><span style="font-size:11px;color:#475569;">Total Omzet Lunas</span><br><strong>${fmt(rev)}</strong></div>
+            <div><span style="font-size:11px;color:#475569;">Total Laba Bersih</span><br><strong style="color:#059669;">${fmt(prof)}</strong></div>
+            <div><span style="font-size:11px;color:#475569;">Total Transaksi</span><br><strong>${AppState.transactions.length}</strong></div>
+          </div>
+
+          <div style="font-weight:700; margin-bottom:4px;">Rekapitulasi Sisa Stok Barang:</div>
+          <table class="a4-table">
+            <thead>
+              <tr>
+                <th>No</th>
+                <th>SKU</th>
+                <th>Nama Produk</th>
+                <th>Kategori</th>
+                <th style="text-align:right;">Harga Jual</th>
+                <th style="text-align:center;">Sisa Stok</th>
+                <th style="text-align:right;">Nilai Aset Modal</th>
+              </tr>
+            </thead>
+            <tbody>${stockRows}</tbody>
+          </table>
+
+          <div class="a4-signs">
+            <div></div>
+            <div>
+              <div>Penanggung Jawab / Admin,</div>
+              <div class="sign-line"></div>
+              <div>( ${AppState.config.username} )</div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      AppState.lastReceiptPayload = {
+        phone: '',
+        text: `*LAPORAN STOK & OMSET - ${AppState.config.name}*\nOmzet: ${fmt(rev)}\nLaba Bersih: ${fmt(prof)}\nTotal Transaksi: ${AppState.transactions.length}`
+      };
+      openModal('modalReceipt');
     }
 
     /* Inventory */
@@ -1669,7 +1903,6 @@
       document.getElementById('kpiTx').textContent = list.length;
       document.getElementById('kpiDebt').textContent = fmt(debt);
 
-      // 7-Day Bar Chart
       const days = [];
       for (let i = 6; i >= 0; i--) {
         const d = new Date(now);
@@ -1691,7 +1924,6 @@
         `;
       }).join('');
 
-      // Transaction List
       const container = document.getElementById('txHistoryContainer');
       if (list.length === 0) {
         container.innerHTML = `<p style="color:var(--text-muted); text-align:center; padding:18px 0;">-</p>`;
@@ -1699,13 +1931,14 @@
       }
       container.innerHTML = list.slice(0, 50).map(tx => `
         <div class="cart-line">
-          <div style="cursor:pointer;" onclick="renderReceiptModal(AppState.transactions.find(x => x.id === '${tx.id}'))">
+          <div>
             <div style="font-weight:700;">${tx.id} • ${fmt(tx.total)} <span class="badge ${tx.isPaid ? 'badge-paid' : 'badge-debt'}">${tx.isPaid ? tx.method : 'KASBON'}</span></div>
             <div style="font-size:11.5px; color:var(--text-sub);">${tx.dateStr} • ${tx.customerName}</div>
           </div>
-          <div style="display:flex; gap:6px;">
+          <div style="display:flex; gap:5px; flex-wrap:wrap; justify-content:flex-end;">
             ${!tx.isPaid ? `<button class="btn btn-brand btn-xs" onclick="settleDebt('${tx.id}')">Lunasi</button>` : ''}
-            <button class="btn btn-outline btn-xs" onclick="renderReceiptModal(AppState.transactions.find(x => x.id === '${tx.id}'))">Struk</button>
+            <button class="btn btn-outline btn-xs" onclick="openDocumentModal(AppState.transactions.find(x => x.id === '${tx.id}'), 'thermal')">Struk 58mm</button>
+            <button class="btn btn-navy btn-xs" onclick="openDocumentModal(AppState.transactions.find(x => x.id === '${tx.id}'), 'a4')">Nota A4</button>
           </div>
         </div>
       `).join('');
