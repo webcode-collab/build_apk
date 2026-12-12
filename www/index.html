@@ -3,21 +3,1228 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>SocialHub PRO</title>
+  <title>KasirPro POS</title>
   <style>
-    body {
-      margin: 0;
-      background-color: #0f172a;
-      color: #f8fafc;
-      font-family: system-ui, -apple-system, sans-serif;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      height: 100vh;
+    :root {
+      --bg: #0b1120;
+      --surface: #1e293b;
+      --surface-2: #0f172a;
+      --primary: #10b981;
+      --primary-dark: #059669;
+      --accent: #3b82f6;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #334155;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; overflow-x: hidden; }
+    .hidden { display: none !important; }
+
+    /* Language Switcher Pill */
+    .lang-switch { display: inline-flex; background: var(--surface-2); border: 1px solid var(--border); border-radius: 20px; padding: 2px; }
+    .lang-btn { border: none; background: transparent; color: var(--muted); font-size: 11px; font-weight: 800; padding: 4px 10px; border-radius: 16px; cursor: pointer; }
+    .lang-btn.active { background: var(--primary); color: #052e16; }
+
+    /* Auth & Setup Screens */
+    .auth-screen { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 18px; background: radial-gradient(circle at top, #1e293b 0%, #0b1120 100%); }
+    .auth-card { width: 100%; max-width: 430px; background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 22px; box-shadow: 0 24px 48px rgba(0,0,0,0.45); position: relative; }
+    .auth-top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .auth-title { font-size: 21px; font-weight: 800; margin-bottom: 4px; text-align: center; }
+    .auth-sub { font-size: 12.5px; color: var(--muted); text-align: center; margin-bottom: 18px; line-height: 1.4; }
+    .logo-preview-wrap { width: 82px; height: 82px; border-radius: 50%; background: var(--surface-2); border: 2px dashed var(--primary); margin: 0 auto 14px; display: flex; align-items: center; justify-content: center; overflow: hidden; cursor: pointer; }
+    .logo-preview-wrap img { width: 100%; height: 100%; object-fit: cover; }
+    .logo-placeholder { font-size: 11px; color: var(--muted); text-align: center; padding: 8px; line-height: 1.3; }
+
+    .form-group { margin-bottom: 12px; }
+    .form-group label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; font-weight: 600; }
+    .input, .select { width: 100%; padding: 11px 13px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); font-size: 14px; outline: none; }
+    .input:focus, .select:focus { border-color: var(--primary); }
+    .btn { width: 100%; padding: 12px; border-radius: 11px; border: none; font-size: 14px; font-weight: 700; cursor: pointer; transition: 0.15s; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+    .btn-primary { background: var(--primary); color: #052e16; }
+    .btn-primary:active { background: var(--primary-dark); transform: scale(0.99); }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+    .btn-sm { padding: 7px 11px; font-size: 12px; width: auto; border-radius: 8px; }
+
+    /* Header */
+    .topbar { background: var(--surface); border-bottom: 1px solid var(--border); padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 20; gap: 8px; }
+    .store-brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .store-logo { width: 38px; height: 38px; border-radius: 10px; object-fit: cover; background: var(--surface-2); border: 1px solid var(--border); flex-shrink: 0; }
+    .store-name { font-size: 15px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .store-cashier { font-size: 11px; color: var(--primary); font-weight: 600; }
+    .topbar-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+
+    /* Main Content & Bottom Nav */
+    .main-area { flex: 1; padding: 14px 14px 92px; max-width: 760px; width: 100%; margin: 0 auto; }
+    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; height: 64px; background: var(--surface); border-top: 1px solid var(--border); display: flex; z-index: 30; }
+    .nav-item { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: var(--muted); font-size: 11px; font-weight: 600; cursor: pointer; border: none; background: transparent; }
+    .nav-item.active { color: var(--primary); }
+    .nav-item svg { width: 22px; height: 22px; }
+
+    /* POS Grid */
+    .search-row { display: flex; gap: 8px; margin-bottom: 10px; }
+    .cat-pills { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 10px; margin-bottom: 6px; scrollbar-width: none; }
+    .cat-pills::-webkit-scrollbar { display: none; }
+    .pill { padding: 6px 13px; border-radius: 20px; background: var(--surface); border: 1px solid var(--border); color: var(--muted); font-size: 12px; white-space: nowrap; cursor: pointer; }
+    .pill.active { background: var(--primary); color: #052e16; border-color: var(--primary); font-weight: 700; }
+
+    .product-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .prod-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; justify-content: space-between; cursor: pointer; position: relative; transition: 0.1s; }
+    .prod-card:active { border-color: var(--primary); transform: scale(0.98); }
+    .prod-cat { font-size: 10px; color: var(--primary); text-transform: uppercase; font-weight: 700; margin-bottom: 4px; }
+    .prod-name { font-size: 14px; font-weight: 700; margin-bottom: 6px; line-height: 1.3; }
+    .prod-bottom { display: flex; align-items: center; justify-content: space-between; margin-top: 6px; }
+    .prod-price { font-size: 14px; font-weight: 800; color: #38bdf8; }
+    .prod-stock { font-size: 11px; color: var(--muted); }
+    .prod-stock.low { color: var(--warning); font-weight: 700; }
+    .prod-stock.out { color: var(--danger); font-weight: 700; }
+    .badge-qty { position: absolute; top: 8px; right: 8px; background: var(--primary); color: #052e16; font-weight: 800; font-size: 12px; padding: 2px 8px; border-radius: 12px; }
+
+    /* Floating Cart Bar */
+    .cart-float { position: fixed; bottom: 74px; left: 14px; right: 14px; max-width: 732px; margin: 0 auto; background: var(--primary); color: #052e16; padding: 13px 16px; border-radius: 14px; display: flex; align-items: center; justify-content: space-between; font-weight: 800; box-shadow: 0 10px 25px rgba(16,185,129,0.35); cursor: pointer; z-index: 25; }
+
+    /* Cards & Lists */
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 12px; }
+    .stat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
+    .stat-box { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
+    .stat-label { font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+    .stat-val { font-size: 17px; font-weight: 800; color: var(--primary); }
+
+    /* Modal */
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.78); display: flex; align-items: flex-end; justify-content: center; z-index: 50; }
+    .modal-sheet { width: 100%; max-width: 540px; background: var(--surface); border-top-left-radius: 22px; border-top-right-radius: 22px; padding: 20px; max-height: 92vh; overflow-y: auto; }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+    .cart-row { display: flex; align-items: center; justify-content: space-between; padding: 9px 0; border-bottom: 1px solid var(--border); gap: 8px; }
+    .qty-ctrl { display: flex; align-items: center; gap: 8px; }
+    .qty-btn { width: 28px; height: 28px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); font-weight: 700; cursor: pointer; }
+    .pay-methods { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 12px; }
+    .pay-chip { padding: 9px 6px; font-size: 12px; border-radius: 9px; border: 1px solid var(--border); background: var(--surface-2); color: var(--muted); cursor: pointer; font-weight: 700; text-align: center; }
+    .pay-chip.active { border-color: var(--primary); background: rgba(16,185,129,0.15); color: var(--primary); }
+    .quick-cash { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 8px 0 12px; }
+    .cash-chip { padding: 7px 4px; font-size: 11px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); cursor: pointer; font-weight: 600; }
+
+    /* Receipt Paper */
+    .receipt-paper { background: #ffffff; color: #111827; padding: 18px; border-radius: 10px; font-family: "Courier New", Courier, monospace; font-size: 12px; line-height: 1.45; margin-bottom: 14px; }
+    .receipt-logo { width: 54px; height: 54px; object-fit: cover; border-radius: 8px; display: block; margin: 0 auto 6px; }
+    .r-center { text-align: center; }
+    .r-line { border-top: 1px dashed #6b7280; margin: 8px 0; }
+    .r-row { display: flex; justify-content: space-between; }
+
+    @media print {
+      body * { visibility: hidden; }
+      #receiptPrintArea, #receiptPrintArea * { visibility: visible; }
+      #receiptPrintArea { position: fixed; left: 0; top: 0; width: 100%; }
     }
   </style>
 </head>
 <body>
-  <p>Memuat SocialHub PRO...</p>
+
+  <!-- 1. SCREEN SETUP TOKO BARU -->
+  <div id="setupScreen" class="auth-screen hidden">
+    <div class="auth-card">
+      <div class="auth-top-bar">
+        <span style="font-size:11px; font-weight:700; color:var(--primary);">KasirPro POS</span>
+        <div class="lang-switch">
+          <button class="lang-btn" id="btnLangIdSetup" onclick="setLang('id')">ID</button>
+          <button class="lang-btn" id="btnLangEnSetup" onclick="setLang('en')">EN</button>
+        </div>
+      </div>
+      <div class="auth-title" data-i18n="setup_title">Setup Toko Baru</div>
+      <div class="auth-sub" data-i18n="setup_sub">Lengkapi identitas toko & akun keamanan sebelum masuk ke sistem kasir.</div>
+
+      <div class="logo-preview-wrap" onclick="document.getElementById('setupLogoInput').click()">
+        <img id="setupLogoPreview" class="hidden" alt="Logo" />
+        <div id="setupLogoPlaceholder" class="logo-placeholder" data-i18n="upload_logo">+ Upload<br>Logo Toko</div>
+      </div>
+      <input type="file" id="setupLogoInput" accept="image/*" class="hidden" onchange="handleLogoUpload(event, 'setup')" />
+
+      <div class="form-group">
+        <label data-i18n="lbl_store_name">Nama Toko / Usaha *</label>
+        <input type="text" id="setupStoreName" class="input" placeholder="Berkah Mart / Kopi Senja" />
+      </div>
+      <div class="form-group">
+        <label data-i18n="lbl_store_info">Alamat / No. WhatsApp (Tampil di Struk)</label>
+        <input type="text" id="setupStoreInfo" class="input" placeholder="Jl. Merdeka No. 10 • WA 0812xxxx" />
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <div class="form-group">
+          <label data-i18n="lbl_username">Username Kasir *</label>
+          <input type="text" id="setupUsername" class="input" placeholder="admin" autocomplete="off" />
+        </div>
+        <div class="form-group">
+          <label data-i18n="lbl_password">Password *</label>
+          <input type="password" id="setupPassword" class="input" placeholder="••••••" />
+        </div>
+      </div>
+
+      <div style="background:rgba(245,158,11,0.12); border:1px solid #f59e0b; border-radius:10px; padding:10px 12px; margin-bottom:14px;">
+        <div style="font-size:11px; color:#fbbf24; font-weight:700;" data-i18n="rec_title">KODE PEMULIHAN (SIMPAN / SCREENSHOT):</div>
+        <div id="setupRecoveryCode" style="font-size:18px; font-weight:800; letter-spacing:3px; color:#fff; margin-top:2px;">000000</div>
+        <div style="font-size:10px; color:var(--muted); margin-top:2px;" data-i18n="rec_sub">Gunakan kode ini untuk reset password jika suatu saat lupa.</div>
+      </div>
+
+      <button class="btn btn-primary" onclick="saveInitialSetup()" data-i18n="btn_save_setup">Simpan & Masuk ke Kasir</button>
+    </div>
+  </div>
+
+  <!-- 2. SCREEN LOGIN KEAMANAN -->
+  <div id="loginScreen" class="auth-screen hidden">
+    <div class="auth-card">
+      <div class="auth-top-bar">
+        <span style="font-size:11px; font-weight:700; color:var(--primary);">KasirPro POS</span>
+        <div class="lang-switch">
+          <button class="lang-btn" id="btnLangIdLogin" onclick="setLang('id')">ID</button>
+          <button class="lang-btn" id="btnLangEnLogin" onclick="setLang('en')">EN</button>
+        </div>
+      </div>
+      <div class="logo-preview-wrap" style="border-style:solid;">
+        <img id="loginLogoPreview" alt="Logo" />
+      </div>
+      <div id="loginStoreTitle" class="auth-title">Nama Toko</div>
+      <div class="auth-sub" data-i18n="login_sub">Masukkan username & password untuk membuka kasir</div>
+
+      <div class="form-group">
+        <label data-i18n="lbl_user_only">Username</label>
+        <input type="text" id="loginUsername" class="input" />
+      </div>
+      <div class="form-group">
+        <label data-i18n="lbl_pass_only">Password</label>
+        <input type="password" id="loginPassword" class="input" onkeyup="if(event.key==='Enter') doLogin()" />
+      </div>
+      <button class="btn btn-primary" onclick="doLogin()" data-i18n="btn_login">Masuk Kasir</button>
+      <button class="btn btn-outline" style="margin-top:10px; font-size:12px;" onclick="openResetModal()" data-i18n="btn_forgot">Lupa Password?</button>
+    </div>
+  </div>
+
+  <!-- MODAL RESET PASSWORD -->
+  <div id="resetModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('resetModal')">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 data-i18n="reset_title">Reset Password</h3>
+        <button class="btn btn-outline btn-sm" onclick="closeModal('resetModal')" data-i18n="btn_cancel">Batal</button>
+      </div>
+      <p style="font-size:12px; color:var(--muted); margin-bottom:12px;" data-i18n="reset_desc">Masukkan 6 digit Kode Pemulihan yang diberikan saat pendaftaran toko untuk membuat password baru.</p>
+      <div class="form-group">
+        <label data-i18n="lbl_rec_code">Kode Pemulihan (6 Digit)</label>
+        <input type="text" id="inputRecoveryCode" class="input" maxlength="6" />
+      </div>
+      <div class="form-group">
+        <label data-i18n="lbl_new_pass">Password Baru</label>
+        <input type="password" id="newResetPassword" class="input" />
+      </div>
+      <button class="btn btn-primary" onclick="processResetPassword()" data-i18n="btn_save_pass">Simpan Password Baru</button>
+    </div>
+  </div>
+
+  <!-- 3. APLIKASI KASIR UTAMA -->
+  <div id="mainApp" class="hidden">
+    <header class="topbar">
+      <div class="store-brand">
+        <img id="headerLogo" class="store-logo" alt="Logo" />
+        <div style="min-width:0;">
+          <div id="headerStoreName" class="store-name">Nama Toko</div>
+          <div id="headerCashier" class="store-cashier">Kasir: Admin</div>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <div class="lang-switch">
+          <button class="lang-btn" id="btnLangIdMain" onclick="setLang('id')">ID</button>
+          <button class="lang-btn" id="btnLangEnMain" onclick="setLang('en')">EN</button>
+        </div>
+        <button class="btn btn-outline btn-sm" onclick="lockApp()" data-i18n="btn_lock">Kunci</button>
+      </div>
+    </header>
+
+    <main class="main-area">
+      <!-- TAB 1: MESIN KASIR (POS) -->
+      <section id="tabPos">
+        <div class="search-row">
+          <input type="text" id="searchProduct" class="input" data-i18n-ph="ph_search" placeholder="Cari nama barang..." oninput="renderPosProducts()" />
+        </div>
+        <div id="categoryPills" class="cat-pills"></div>
+        <div id="posProductGrid" class="product-grid"></div>
+      </section>
+
+      <!-- TAB 2: MANAJEMEN PRODUK & STOK -->
+      <section id="tabProducts" class="hidden">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+          <h3 data-i18n="prod_list_title">Daftar Produk & Stok</h3>
+          <button class="btn btn-primary btn-sm" onclick="openProductModal()" data-i18n="btn_add_prod">+ Tambah Produk</button>
+        </div>
+        <div id="manageProductList"></div>
+      </section>
+
+      <!-- TAB 3: LAPORAN & RIWAYAT -->
+      <section id="tabReports" class="hidden">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+          <h3 data-i18n="rep_title">Ringkasan Penjualan</h3>
+          <button class="btn btn-accent btn-sm" onclick="exportCSV()" data-i18n="btn_csv">Export Excel/CSV</button>
+        </div>
+        <div class="stat-grid">
+          <div class="stat-box">
+            <div class="stat-label" data-i18n="stat_rev">Total Omzet</div>
+            <div id="statOmzet" class="stat-val">Rp0</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label" data-i18n="stat_prof">Laba Bersih</div>
+            <div id="statProfit" class="stat-val" style="color:#38bdf8;">Rp0</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label" data-i18n="stat_tx">Total Transaksi</div>
+            <div id="statTxCount" class="stat-val" style="color:#f8fafc;">0</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label" data-i18n="stat_sold">Item Terjual</div>
+            <div id="statItemsSold" class="stat-val" style="color:#f59e0b;">0</div>
+          </div>
+        </div>
+        <h4 style="margin-bottom:8px; color:var(--muted);" data-i18n="tx_hist_title">Riwayat Transaksi Terakhir</h4>
+        <div id="txHistoryList"></div>
+      </section>
+
+      <!-- TAB 4: PENGATURAN TOKO & KEAMANAN -->
+      <section id="tabSettings" class="hidden">
+        <div class="card">
+          <h3 style="margin-bottom:12px;" data-i18n="set_profile_title">Profil Toko & Struk</h3>
+          <div class="logo-preview-wrap" onclick="document.getElementById('editLogoInput').click()">
+            <img id="editLogoPreview" alt="Logo Toko" />
+          </div>
+          <input type="file" id="editLogoInput" accept="image/*" class="hidden" onchange="handleLogoUpload(event, 'edit')" />
+          <div class="form-group">
+            <label data-i18n="lbl_store_name">Nama Toko / Usaha *</label>
+            <input type="text" id="editStoreName" class="input" />
+          </div>
+          <div class="form-group">
+            <label data-i18n="lbl_store_info">Alamat / Kontak Struk</label>
+            <input type="text" id="editStoreInfo" class="input" />
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+            <div class="form-group">
+              <label data-i18n="lbl_tax">Pajak / PPN (%)</label>
+              <input type="number" id="editTaxRate" class="input" placeholder="0" min="0" max="100" />
+            </div>
+            <div class="form-group">
+              <label data-i18n="lbl_user_only">Username</label>
+              <input type="text" id="editUsername" class="input" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label data-i18n="lbl_change_pass">Password Baru (Kosongkan jika tetap)</label>
+            <input type="password" id="editPassword" class="input" placeholder="••••••" />
+          </div>
+          <button class="btn btn-primary" onclick="updateStoreSettings()" data-i18n="btn_save_changes">Simpan Perubahan</button>
+
+          <div style="margin-top:12px; padding:10px; background:var(--surface-2); border-radius:10px; border:1px dashed var(--border); display:flex; justify-content:space-between; align-items:center;">
+            <span style="font-size:12px; color:var(--muted);" data-i18n="your_rec_code">Kode Pemulihan Anda:</span>
+            <strong id="displayRecoveryCode" style="color:#fbbf24; letter-spacing:2px; font-size:15px;">------</strong>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 style="margin-bottom:6px;" data-i18n="backup_title">Backup & Restore Data</h3>
+          <p style="font-size:12px; color:var(--muted); margin-bottom:12px;" data-i18n="backup_sub">Simpan salinan seluruh produk & transaksi ke memori HP.</p>
+          <div style="display:flex; gap:8px;">
+            <button class="btn btn-accent btn-sm" onclick="exportBackup()">Export JSON</button>
+            <button class="btn btn-outline btn-sm" onclick="document.getElementById('importFile').click()">Import JSON</button>
+            <input type="file" id="importFile" accept=".json" class="hidden" onchange="importBackup(event)" />
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- FLOATING CART BAR -->
+    <div id="floatingCart" class="cart-float hidden" onclick="openCartModal()">
+      <span id="floatCartCount">0 Item</span>
+      <span id="floatCartTotal">Bayar: Rp0 &rarr;</span>
+    </div>
+
+    <!-- BOTTOM NAVIGATION -->
+    <nav class="bottom-nav">
+      <button class="nav-item active" id="navPos" onclick="switchTab('pos')">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 6h-2c0-2.76-2.24-5-5-5S7 3.24 7 6H5c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-7-3c1.66 0 3 1.34 3 3H9c0-1.66 1.34-3 3-3z"/></svg>
+        <span data-i18n="nav_pos">Kasir</span>
+      </button>
+      <button class="nav-item" id="navProducts" onclick="switchTab('products')">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 2H4c-1 0-2 .9-2 2v3.01c0 .72.43 1.34 1 1.69V20c0 1.1 1.1 2 2 2h14c.9 0 2-.9 2-2V8.7c.57-.35 1-.97 1-1.69V4c0-1.1-1-2-2-2zm-5 12H9v-2h6v2zm5-7H4V4h16v3z"/></svg>
+        <span data-i18n="nav_prod">Produk</span>
+      </button>
+      <button class="nav-item" id="navReports" onclick="switchTab('reports')">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM9 17H7v-7h2v7zm4 0h-2V7h2v10zm4 0h-2v-4h2v4z"/></svg>
+        <span data-i18n="nav_rep">Laporan</span>
+      </button>
+      <button class="nav-item" id="navSettings" onclick="switchTab('settings')">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.488.488 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>
+        <span data-i18n="nav_set">Toko</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- MODAL CHECKOUT / KERANJANG -->
+  <div id="cartModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('cartModal')">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 data-i18n="order_detail">Rincian Pesanan</h3>
+        <button class="btn btn-outline btn-sm" onclick="closeModal('cartModal')" data-i18n="btn_close">Tutup</button>
+      </div>
+      <div id="cartItemsContainer"></div>
+
+      <div style="margin-top:12px;">
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px;">
+          <div class="form-group" style="margin-bottom:0;">
+            <label data-i18n="lbl_disc">Diskon (Rp)</label>
+            <input type="number" id="discountInput" class="input" placeholder="0" oninput="recalcCheckout()" />
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label data-i18n="lbl_cust_name">Nama Pelanggan (Opsional)</label>
+            <input type="text" id="customerNameInput" class="input" placeholder="Umum / Walk-in" />
+          </div>
+        </div>
+
+        <div class="r-row" style="font-size:12px; color:var(--muted); margin-bottom:4px;">
+          <span>Subtotal:</span>
+          <span id="checkoutSubText">Rp0</span>
+        </div>
+        <div class="r-row" style="font-size:12px; color:var(--muted); margin-bottom:6px;">
+          <span id="checkoutTaxLabel">Pajak (0%):</span>
+          <span id="checkoutTaxText">Rp0</span>
+        </div>
+        <div class="r-row" style="font-size:17px; font-weight:800; margin-bottom:12px; padding-top:6px; border-top:1px dashed var(--border);">
+          <span data-i18n="lbl_grand_total">Total Tagihan:</span>
+          <span id="checkoutTotalText" style="color:var(--primary);">Rp0</span>
+        </div>
+
+        <label style="display:block; font-size:12px; color:var(--muted); margin-bottom:6px; font-weight:600;" data-i18n="lbl_pay_method">Metode Pembayaran</label>
+        <div class="pay-methods">
+          <div class="pay-chip active" id="pmCash" onclick="selectPayMethod('CASH')">Tunai / Cash</div>
+          <div class="pay-chip" id="pmQris" onclick="selectPayMethod('QRIS')">QRIS</div>
+          <div class="pay-chip" id="pmTransfer" onclick="selectPayMethod('TRANSFER')">Transfer</div>
+        </div>
+
+        <div id="cashInputSection" class="form-group">
+          <label data-i18n="lbl_cash_in">Uang Tunai Diterima</label>
+          <input type="number" id="cashReceived" class="input" placeholder="0" oninput="calcChange()" />
+          <div class="quick-cash">
+            <button class="cash-chip" onclick="setExactCash()" data-i18n="btn_exact">Uang Pas</button>
+            <button class="cash-chip" onclick="setQuickCash(20000)">20.000</button>
+            <button class="cash-chip" onclick="setQuickCash(50000)">50.000</button>
+            <button class="cash-chip" onclick="setQuickCash(100000)">100.000</button>
+          </div>
+          <div class="r-row" style="font-size:15px; font-weight:700;">
+            <span data-i18n="lbl_change">Kembalian:</span>
+            <span id="changeText" style="color:#38bdf8;">Rp0</span>
+          </div>
+        </div>
+
+        <button class="btn btn-primary" style="margin-top:8px;" onclick="processCheckout()" data-i18n="btn_finish_tx">Selesaikan Transaksi & Struk</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL TAMBAH/EDIT PRODUK -->
+  <div id="productModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('productModal')">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 id="prodModalTitle">Tambah Produk</h3>
+        <button class="btn btn-outline btn-sm" onclick="closeModal('productModal')" data-i18n="btn_cancel">Batal</button>
+      </div>
+      <input type="hidden" id="editProdId" />
+      <div class="form-group">
+        <label data-i18n="lbl_prod_name">Nama Produk *</label>
+        <input type="text" id="prodName" class="input" />
+      </div>
+      <div class="form-group">
+        <label data-i18n="lbl_prod_cat">Kategori</label>
+        <input type="text" id="prodCategory" class="input" placeholder="Minuman / Makanan" />
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+        <div class="form-group">
+          <label data-i18n="lbl_prod_cost">Harga Modal (HPP)</label>
+          <input type="number" id="prodCost" class="input" placeholder="8000" />
+        </div>
+        <div class="form-group">
+          <label data-i18n="lbl_prod_price">Harga Jual *</label>
+          <input type="number" id="prodPrice" class="input" placeholder="15000" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label data-i18n="lbl_prod_stock">Stok Tersedia *</label>
+        <input type="number" id="prodStock" class="input" placeholder="50" />
+      </div>
+      <button class="btn btn-primary" onclick="saveProduct()" data-i18n="btn_save_prod">Simpan Produk</button>
+    </div>
+  </div>
+
+  <!-- MODAL STRUK TRANSAKSI -->
+  <div id="receiptModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('receiptModal')">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 data-i18n="rec_modal_title">Struk Pembayaran</h3>
+        <button class="btn btn-outline btn-sm" onclick="closeModal('receiptModal')" data-i18n="btn_done">Selesai</button>
+      </div>
+      <div id="receiptPrintArea" class="receipt-paper"></div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <button class="btn btn-primary" onclick="shareReceiptWA()" data-i18n="btn_share_wa">Kirim WhatsApp</button>
+        <button class="btn btn-accent" onclick="window.print()" data-i18n="btn_print">Cetak / PDF</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const DICT = {
+      id: {
+        setup_title: "Setup Toko Baru",
+        setup_sub: "Lengkapi identitas toko & akun keamanan sebelum masuk ke sistem kasir.",
+        upload_logo: "+ Upload<br>Logo Toko",
+        lbl_store_name: "Nama Toko / Usaha *",
+        lbl_store_info: "Alamat / No. WhatsApp (Tampil di Struk)",
+        lbl_username: "Username Kasir *",
+        lbl_password: "Password *",
+        rec_title: "KODE PEMULIHAN (SIMPAN / SCREENSHOT):",
+        rec_sub: "Gunakan kode ini untuk reset password jika suatu saat lupa.",
+        btn_save_setup: "Simpan & Masuk ke Kasir",
+        login_sub: "Masukkan username & password untuk membuka kasir",
+        lbl_user_only: "Username",
+        lbl_pass_only: "Password",
+        btn_login: "Masuk Kasir",
+        btn_forgot: "Lupa Password?",
+        reset_title: "Reset Password",
+        btn_cancel: "Batal",
+        reset_desc: "Masukkan 6 digit Kode Pemulihan yang diberikan saat pendaftaran toko untuk membuat password baru.",
+        lbl_rec_code: "Kode Pemulihan (6 Digit)",
+        lbl_new_pass: "Password Baru",
+        btn_save_pass: "Simpan Password Baru",
+        btn_lock: "Kunci",
+        ph_search: "Cari nama barang...",
+        prod_list_title: "Daftar Produk & Stok",
+        btn_add_prod: "+ Tambah Produk",
+        rep_title: "Ringkasan Penjualan",
+        btn_csv: "Export Excel/CSV",
+        stat_rev: "Total Omzet",
+        stat_prof: "Laba Bersih",
+        stat_tx: "Total Transaksi",
+        stat_sold: "Item Terjual",
+        tx_hist_title: "Riwayat Transaksi Terakhir",
+        set_profile_title: "Profil Toko & Struk",
+        lbl_tax: "Pajak / PPN (%)",
+        lbl_change_pass: "Password Baru (Kosongkan jika tetap)",
+        btn_save_changes: "Simpan Perubahan",
+        your_rec_code: "Kode Pemulihan Anda:",
+        backup_title: "Backup & Restore Data",
+        backup_sub: "Simpan salinan seluruh produk & transaksi ke memori HP.",
+        nav_pos: "Kasir",
+        nav_prod: "Produk",
+        nav_rep: "Laporan",
+        nav_set: "Toko",
+        order_detail: "Rincian Pesanan",
+        btn_close: "Tutup",
+        lbl_disc: "Diskon (Rp)",
+        lbl_cust_name: "Nama Pelanggan (Opsional)",
+        lbl_grand_total: "Total Tagihan:",
+        lbl_pay_method: "Metode Pembayaran",
+        lbl_cash_in: "Uang Tunai Diterima",
+        btn_exact: "Uang Pas",
+        lbl_change: "Kembalian:",
+        btn_finish_tx: "Selesaikan Transaksi & Struk",
+        lbl_prod_name: "Nama Produk *",
+        lbl_prod_cat: "Kategori",
+        lbl_prod_cost: "Harga Modal (HPP)",
+        lbl_prod_price: "Harga Jual *",
+        lbl_prod_stock: "Stok Tersedia *",
+        btn_save_prod: "Simpan Produk",
+        rec_modal_title: "Struk Pembayaran",
+        btn_done: "Selesai",
+        btn_share_wa: "Kirim WhatsApp",
+        btn_print: "Cetak / PDF",
+        all_cat: "Semua",
+        stock_lbl: "Stok",
+        out_stock: "Habis",
+        cashier_lbl: "Kasir",
+        pay_btn_prefix: "Bayar",
+        thank_you: "Terima Kasih Atas Kunjungan Anda"
+      },
+      en: {
+        setup_title: "New Store Setup",
+        setup_sub: "Complete your store identity & security credentials before entering POS.",
+        upload_logo: "+ Upload<br>Store Logo",
+        lbl_store_name: "Store / Business Name *",
+        lbl_store_info: "Address / Phone (Shown on Receipt)",
+        lbl_username: "Cashier Username *",
+        lbl_password: "Password *",
+        rec_title: "RECOVERY CODE (SAVE / SCREENSHOT):",
+        rec_sub: "Use this code to reset your password if you ever forget it.",
+        btn_save_setup: "Save & Enter POS",
+        login_sub: "Enter your username & password to unlock POS",
+        lbl_user_only: "Username",
+        lbl_pass_only: "Password",
+        btn_login: "Unlock POS",
+        btn_forgot: "Forgot Password?",
+        reset_title: "Reset Password",
+        btn_cancel: "Cancel",
+        reset_desc: "Enter the 6-digit Recovery Code generated during store setup to set a new password.",
+        lbl_rec_code: "Recovery Code (6 Digits)",
+        lbl_new_pass: "New Password",
+        btn_save_pass: "Save New Password",
+        btn_lock: "Lock",
+        ph_search: "Search products...",
+        prod_list_title: "Products & Inventory",
+        btn_add_prod: "+ Add Product",
+        rep_title: "Sales Summary",
+        btn_csv: "Export Excel/CSV",
+        stat_rev: "Total Revenue",
+        stat_prof: "Net Profit",
+        stat_tx: "Transactions",
+        stat_sold: "Items Sold",
+        tx_hist_title: "Recent Transactions",
+        set_profile_title: "Store Profile & Receipt",
+        lbl_tax: "Tax / VAT (%)",
+        lbl_change_pass: "New Password (Leave blank to keep)",
+        btn_save_changes: "Save Changes",
+        your_rec_code: "Your Recovery Code:",
+        backup_title: "Backup & Restore Data",
+        backup_sub: "Save a local copy of all products & transactions.",
+        nav_pos: "POS",
+        nav_prod: "Products",
+        nav_rep: "Reports",
+        nav_set: "Store",
+        order_detail: "Order Details",
+        btn_close: "Close",
+        lbl_disc: "Discount",
+        lbl_cust_name: "Customer Name (Optional)",
+        lbl_grand_total: "Grand Total:",
+        lbl_pay_method: "Payment Method",
+        lbl_cash_in: "Cash Received",
+        btn_exact: "Exact Cash",
+        lbl_change: "Change:",
+        btn_finish_tx: "Complete Sale & Receipt",
+        lbl_prod_name: "Product Name *",
+        lbl_prod_cat: "Category",
+        lbl_prod_cost: "Cost Price (COGS)",
+        lbl_prod_price: "Selling Price *",
+        lbl_prod_stock: "Available Stock *",
+        btn_save_prod: "Save Product",
+        rec_modal_title: "Payment Receipt",
+        btn_done: "Done",
+        btn_share_wa: "Send WhatsApp",
+        btn_print: "Print / PDF",
+        all_cat: "All",
+        stock_lbl: "Stock",
+        out_stock: "Out",
+        cashier_lbl: "Cashier",
+        pay_btn_prefix: "Pay",
+        thank_you: "Thank You For Your Visit"
+      }
+    };
+
+    const DEFAULT_LOGO = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%2310b981'/><text x='50' y='62' font-size='42' font-family='Arial' font-weight='bold' fill='%23052e16' text-anchor='middle'>POS</text></svg>";
+
+    let currentLang = localStorage.getItem('kasirpro_lang') || 'id';
+    let storeConfig = JSON.parse(localStorage.getItem('kasirpro_config') || 'null');
+    let products = JSON.parse(localStorage.getItem('kasirpro_products') || 'null');
+    let transactions = JSON.parse(localStorage.getItem('kasirpro_tx') || '[]');
+    let cart = [];
+    let selectedCategory = 'ALL';
+    let selectedPayMethod = 'CASH';
+    let tempSetupLogo = DEFAULT_LOGO;
+    let lastReceiptText = '';
+    let generatedRecovery = Math.floor(100000 + Math.random() * 900000).toString();
+
+    if (!products) {
+      products = [
+        { id: 1, name: 'Kopi Susu Gula Aren', category: 'Minuman', cost: 8000, price: 15000, stock: 50 },
+        { id: 2, name: 'Roti Bakar Cokelat Keju', category: 'Makanan', cost: 9000, price: 18000, stock: 30 },
+        { id: 3, name: 'Air Mineral 600ml', category: 'Minuman', cost: 2500, price: 5000, stock: 100 },
+        { id: 4, name: 'Mie Goreng Spesial', category: 'Makanan', cost: 8500, price: 16000, stock: 40 }
+      ];
+      localStorage.setItem('kasirpro_products', JSON.stringify(products));
+    }
+
+    function t(key) {
+      return (DICT[currentLang] && DICT[currentLang][key]) || DICT.id[key] || key;
+    }
+
+    function setLang(lang) {
+      currentLang = lang;
+      localStorage.setItem('kasirpro_lang', lang);
+      applyTranslations();
+    }
+
+    function applyTranslations() {
+      ['Id', 'En'].forEach(code => {
+        const isCurrent = currentLang.toLowerCase() === code.toLowerCase();
+        ['Setup', 'Login', 'Main'].forEach(scr => {
+          const btn = document.getElementById(`btnLang${code}${scr}`);
+          if (btn) btn.classList.toggle('active', isCurrent);
+        });
+      });
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        el.innerHTML = t(key);
+      });
+      document.querySelectorAll('[data-i18n-ph]').forEach(el => {
+        el.placeholder = t(el.getAttribute('data-i18n-ph'));
+      });
+
+      if (storeConfig && !document.getElementById('mainApp').classList.contains('hidden')) {
+        document.getElementById('headerCashier').textContent = `${t('cashier_lbl')}: ${storeConfig.username}`;
+        renderCategories();
+        renderPosProducts();
+        renderManageProducts();
+        renderReports();
+      }
+    }
+
+    function formatMoney(num) {
+      return 'Rp' + Number(num || 0).toLocaleString('id-ID');
+    }
+
+    function initApp() {
+      applyTranslations();
+      if (!storeConfig) {
+        document.getElementById('setupRecoveryCode').textContent = generatedRecovery;
+        document.getElementById('setupScreen').classList.remove('hidden');
+      } else if (sessionStorage.getItem('kasirpro_logged_in') === 'true') {
+        enterMainApp();
+      } else {
+        showLoginScreen();
+      }
+    }
+
+    function handleLogoUpload(event, mode) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement('canvas');
+          const maxSize = 240;
+          let w = img.width, h = img.height;
+          if (w > h) { if (w > maxSize) { h *= maxSize / w; w = maxSize; } }
+          else { if (h > maxSize) { w *= maxSize / h; h = maxSize; } }
+          canvas.width = w; canvas.height = h;
+          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+          const dataUrl = canvas.toDataURL('image/png', 0.85);
+
+          tempSetupLogo = dataUrl;
+          if (mode === 'setup') {
+            const prev = document.getElementById('setupLogoPreview');
+            prev.src = dataUrl;
+            prev.classList.remove('hidden');
+            document.getElementById('setupLogoPlaceholder').classList.add('hidden');
+          } else {
+            document.getElementById('editLogoPreview').src = dataUrl;
+          }
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function saveInitialSetup() {
+      const name = document.getElementById('setupStoreName').value.trim();
+      const info = document.getElementById('setupStoreInfo').value.trim();
+      const username = document.getElementById('setupUsername').value.trim();
+      const password = document.getElementById('setupPassword').value.trim();
+
+      if (!name || !username || !password) {
+        alert(currentLang === 'en' ? 'Store Name, Username, and Password are required!' : 'Nama Toko, Username, dan Password wajib diisi!');
+        return;
+      }
+
+      storeConfig = { name, info, username, password, logo: tempSetupLogo, recoveryCode: generatedRecovery, taxRate: 0 };
+      localStorage.setItem('kasirpro_config', JSON.stringify(storeConfig));
+      sessionStorage.setItem('kasirpro_logged_in', 'true');
+      document.getElementById('setupScreen').classList.add('hidden');
+      enterMainApp();
+    }
+
+    function showLoginScreen() {
+      document.getElementById('mainApp').classList.add('hidden');
+      document.getElementById('loginScreen').classList.remove('hidden');
+      document.getElementById('loginLogoPreview').src = storeConfig.logo || DEFAULT_LOGO;
+      document.getElementById('loginStoreTitle').textContent = storeConfig.name;
+      document.getElementById('loginUsername').value = '';
+      document.getElementById('loginPassword').value = '';
+    }
+
+    function doLogin() {
+      const u = document.getElementById('loginUsername').value.trim();
+      const p = document.getElementById('loginPassword').value.trim();
+      if (u === storeConfig.username && p === storeConfig.password) {
+        sessionStorage.setItem('kasirpro_logged_in', 'true');
+        document.getElementById('loginScreen').classList.add('hidden');
+        enterMainApp();
+      } else {
+        alert(currentLang === 'en' ? 'Invalid Username or Password!' : 'Username atau Password salah!');
+      }
+    }
+
+    function lockApp() {
+      sessionStorage.removeItem('kasirpro_logged_in');
+      showLoginScreen();
+    }
+
+    function openResetModal() {
+      document.getElementById('inputRecoveryCode').value = '';
+      document.getElementById('newResetPassword').value = '';
+      document.getElementById('resetModal').classList.remove('hidden');
+    }
+
+    function processResetPassword() {
+      const code = document.getElementById('inputRecoveryCode').value.trim();
+      const newPass = document.getElementById('newResetPassword').value.trim();
+      if (!code || !newPass) return;
+      if (code !== storeConfig.recoveryCode) {
+        alert(currentLang === 'en' ? 'Invalid Recovery Code!' : 'Kode Pemulihan salah!');
+        return;
+      }
+      storeConfig.password = newPass;
+      localStorage.setItem('kasirpro_config', JSON.stringify(storeConfig));
+      closeModal('resetModal');
+      alert(currentLang === 'en' ? 'Password updated! Please login.' : 'Password berhasil diperbarui! Silakan login.');
+    }
+
+    function enterMainApp() {
+      document.getElementById('mainApp').classList.remove('hidden');
+      document.getElementById('headerLogo').src = storeConfig.logo || DEFAULT_LOGO;
+      document.getElementById('headerStoreName').textContent = storeConfig.name;
+      document.getElementById('headerCashier').textContent = `${t('cashier_lbl')}: ${storeConfig.username}`;
+
+      tempSetupLogo = storeConfig.logo || DEFAULT_LOGO;
+      document.getElementById('editLogoPreview').src = tempSetupLogo;
+      document.getElementById('editStoreName').value = storeConfig.name;
+      document.getElementById('editStoreInfo').value = storeConfig.info || '';
+      document.getElementById('editTaxRate').value = storeConfig.taxRate || 0;
+      document.getElementById('editUsername').value = storeConfig.username;
+      document.getElementById('displayRecoveryCode').textContent = storeConfig.recoveryCode || '-';
+
+      renderCategories();
+      renderPosProducts();
+      renderManageProducts();
+      renderReports();
+    }
+
+    function switchTab(tab) {
+      ['tabPos', 'tabProducts', 'tabReports', 'tabSettings'].forEach(id => document.getElementById(id).classList.add('hidden'));
+      ['navPos', 'navProducts', 'navReports', 'navSettings'].forEach(id => document.getElementById(id).classList.remove('active'));
+
+      if (tab === 'pos') { document.getElementById('tabPos').classList.remove('hidden'); document.getElementById('navPos').classList.add('active'); renderPosProducts(); }
+      if (tab === 'products') { document.getElementById('tabProducts').classList.remove('hidden'); document.getElementById('navProducts').classList.add('active'); renderManageProducts(); }
+      if (tab === 'reports') { document.getElementById('tabReports').classList.remove('hidden'); document.getElementById('navReports').classList.add('active'); renderReports(); }
+      if (tab === 'settings') { document.getElementById('tabSettings').classList.remove('hidden'); document.getElementById('navSettings').classList.add('active'); }
+    }
+
+    function renderCategories() {
+      const uniqueCats = [...new Set(products.map(p => p.category || 'Umum'))];
+      const container = document.getElementById('categoryPills');
+      let html = `<button class="pill ${selectedCategory === 'ALL' ? 'active' : ''}" onclick="selectCategory('ALL')">${t('all_cat')}</button>`;
+      html += uniqueCats.map(c =>
+        `<button class="pill ${c === selectedCategory ? 'active' : ''}" onclick="selectCategory('${c}')">${c}</button>`
+      ).join('');
+      container.innerHTML = html;
+    }
+
+    function selectCategory(cat) {
+      selectedCategory = cat;
+      renderCategories();
+      renderPosProducts();
+    }
+
+    function renderPosProducts() {
+      const q = document.getElementById('searchProduct').value.toLowerCase();
+      const filtered = products.filter(p => {
+        const matchCat = selectedCategory === 'ALL' || (p.category || 'Umum') === selectedCategory;
+        const matchSearch = p.name.toLowerCase().includes(q);
+        return matchCat && matchSearch;
+      });
+
+      const grid = document.getElementById('posProductGrid');
+      if (filtered.length === 0) {
+        grid.innerHTML = `<p style="color:var(--muted); grid-column:1/-1; text-align:center; padding:30px 0;">-</p>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(p => {
+        const inCart = cart.find(c => c.id === p.id);
+        let stockClass = 'prod-stock';
+        let stockText = `${t('stock_lbl')}: ${p.stock}`;
+        if (p.stock <= 0) { stockClass += ' out'; stockText = t('out_stock'); }
+        else if (p.stock <= 5) { stockClass += ' low'; }
+
+        return `
+          <div class="prod-card" onclick="addToCart(${p.id})">
+            ${inCart ? `<span class="badge-qty">${inCart.qty}x</span>` : ''}
+            <div>
+              <div class="prod-cat">${p.category || 'Umum'}</div>
+              <div class="prod-name">${p.name}</div>
+            </div>
+            <div class="prod-bottom">
+              <span class="prod-price">${formatMoney(p.price)}</span>
+              <span class="${stockClass}">${stockText}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+      updateFloatingCart();
+    }
+
+    function addToCart(id) {
+      const prod = products.find(p => p.id === id);
+      if (!prod || prod.stock <= 0) {
+        alert(currentLang === 'en' ? 'Out of stock!' : 'Stok produk habis!');
+        return;
+      }
+      const existing = cart.find(c => c.id === id);
+      if (existing) {
+        if (existing.qty >= prod.stock) {
+          alert(currentLang === 'en' ? 'Exceeds available stock!' : 'Jumlah melebihi stok tersedia!');
+          return;
+        }
+        existing.qty++;
+      } else {
+        cart.push({ id: prod.id, name: prod.name, cost: prod.cost || 0, price: prod.price, qty: 1 });
+      }
+      renderPosProducts();
+    }
+
+    function updateFloatingCart() {
+      const bar = document.getElementById('floatingCart');
+      if (cart.length === 0) { bar.classList.add('hidden'); return; }
+      const totalQty = cart.reduce((s, i) => s + i.qty, 0);
+      const subTotal = cart.reduce((s, i) => s + (i.price * i.qty), 0);
+      document.getElementById('floatCartCount').textContent = `${totalQty} Item`;
+      document.getElementById('floatCartTotal').textContent = `${t('pay_btn_prefix')}: ${formatMoney(subTotal)} →`;
+      bar.classList.remove('hidden');
+    }
+
+    function openCartModal() {
+      document.getElementById('discountInput').value = '';
+      document.getElementById('customerNameInput').value = '';
+      document.getElementById('cashReceived').value = '';
+      selectPayMethod('CASH');
+      renderCartItems();
+      recalcCheckout();
+      document.getElementById('cartModal').classList.remove('hidden');
+    }
+
+    function selectPayMethod(method) {
+      selectedPayMethod = method;
+      ['Cash', 'Qris', 'Transfer'].forEach(m => {
+        document.getElementById('pm' + m).classList.toggle('active', m.toUpperCase() === method);
+      });
+      document.getElementById('cashInputSection').classList.toggle('hidden', method !== 'CASH');
+    }
+
+    function renderCartItems() {
+      const container = document.getElementById('cartItemsContainer');
+      container.innerHTML = cart.map(item => `
+        <div class="cart-row">
+          <div style="flex:1;">
+            <div style="font-weight:700; font-size:13.5px;">${item.name}</div>
+            <div style="font-size:12px; color:var(--muted);">${formatMoney(item.price)} x ${item.qty}</div>
+          </div>
+          <div class="qty-ctrl">
+            <button class="qty-btn" onclick="changeCartQty(${item.id}, -1)">-</button>
+            <span style="font-weight:700; min-width:20px; text-align:center;">${item.qty}</span>
+            <button class="qty-btn" onclick="changeCartQty(${item.id}, 1)">+</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function changeCartQty(id, delta) {
+      const idx = cart.findIndex(c => c.id === id);
+      if (idx === -1) return;
+      const prod = products.find(p => p.id === id);
+      const newQty = cart[idx].qty + delta;
+      if (newQty <= 0) cart.splice(idx, 1);
+      else if (prod && newQty <= prod.stock) cart[idx].qty = newQty;
+
+      renderPosProducts();
+      if (cart.length === 0) closeModal('cartModal');
+      else { renderCartItems(); recalcCheckout(); }
+    }
+
+    function getCheckoutSummary() {
+      const sub = cart.reduce((s, i) => s + (i.price * i.qty), 0);
+      const disc = Math.min(sub, Number(document.getElementById('discountInput').value || 0));
+      const afterDisc = Math.max(0, sub - disc);
+      const taxRate = Number(storeConfig.taxRate || 0);
+      const tax = Math.round(afterDisc * (taxRate / 100));
+      const grandTotal = afterDisc + tax;
+      return { sub, disc, taxRate, tax, grandTotal };
+    }
+
+    function recalcCheckout() {
+      const { sub, taxRate, tax, grandTotal } = getCheckoutSummary();
+      document.getElementById('checkoutSubText').textContent = formatMoney(sub);
+      document.getElementById('checkoutTaxLabel').textContent = `${currentLang === 'en' ? 'Tax' : 'Pajak'} (${taxRate}%):`;
+      document.getElementById('checkoutTaxText').textContent = formatMoney(tax);
+      document.getElementById('checkoutTotalText').textContent = formatMoney(grandTotal);
+      calcChange();
+    }
+
+    function setExactCash() {
+      document.getElementById('cashReceived').value = getCheckoutSummary().grandTotal;
+      calcChange();
+    }
+
+    function setQuickCash(amount) {
+      document.getElementById('cashReceived').value = amount;
+      calcChange();
+    }
+
+    function calcChange() {
+      const { grandTotal } = getCheckoutSummary();
+      const cash = Number(document.getElementById('cashReceived').value || 0);
+      const change = cash - grandTotal;
+      document.getElementById('changeText').textContent = change >= 0 ? formatMoney(change) : '-' + formatMoney(Math.abs(change));
+    }
+
+    function processCheckout() {
+      const { sub, disc, tax, grandTotal } = getCheckoutSummary();
+      const totalCost = cart.reduce((s, i) => s + (i.cost * i.qty), 0);
+      const customer = document.getElementById('customerNameInput').value.trim() || 'Walk-in';
+      const cash = selectedPayMethod === 'CASH' ? Number(document.getElementById('cashReceived').value || 0) : grandTotal;
+
+      if (selectedPayMethod === 'CASH' && cash < grandTotal) {
+        alert(currentLang === 'en' ? 'Insufficient cash received!' : 'Uang tunai kurang dari total tagihan!');
+        return;
+      }
+
+      cart.forEach(item => {
+        const p = products.find(prod => prod.id === item.id);
+        if (p) p.stock = Math.max(0, p.stock - item.qty);
+      });
+      localStorage.setItem('kasirpro_products', JSON.stringify(products));
+
+      const tx = {
+        id: 'TRX-' + Date.now().toString().slice(-6),
+        date: new Date().toLocaleString('id-ID'),
+        customer,
+        method: selectedPayMethod,
+        items: [...cart],
+        sub,
+        disc,
+        tax,
+        total: grandTotal,
+        profit: (sub - disc) - totalCost,
+        cash,
+        change: Math.max(0, cash - grandTotal)
+      };
+      transactions.unshift(tx);
+      localStorage.setItem('kasirpro_tx', JSON.stringify(transactions));
+
+      cart = [];
+      closeModal('cartModal');
+      renderPosProducts();
+      showReceipt(tx);
+    }
+
+    function showReceipt(tx) {
+      const itemsHtml = tx.items.map(i => `
+        <div>${i.name}</div>
+        <div class="r-row"><span>${i.qty} x ${formatMoney(i.price)}</span><span>${formatMoney(i.qty * i.price)}</span></div>
+      `).join('');
+
+      document.getElementById('receiptPrintArea').innerHTML = `
+        <div class="r-center">
+          <img src="${storeConfig.logo || DEFAULT_LOGO}" class="receipt-logo" />
+          <strong style="font-size:15px;">${storeConfig.name}</strong><br>
+          <span>${storeConfig.info || ''}</span>
+        </div>
+        <div class="r-line"></div>
+        <div class="r-row"><span>No: ${tx.id}</span><span>${tx.method}</span></div>
+        <div class="r-row"><span>${t('cashier_lbl')}: ${storeConfig.username}</span><span>Cust: ${tx.customer || '-'}</span></div>
+        <div>${tx.date}</div>
+        <div class="r-line"></div>
+        ${itemsHtml}
+        <div class="r-line"></div>
+        ${tx.disc > 0 ? `<div class="r-row"><span>Diskon</span><span>-${formatMoney(tx.disc)}</span></div>` : ''}
+        ${tx.tax > 0 ? `<div class="r-row"><span>Pajak/Tax</span><span>${formatMoney(tx.tax)}</span></div>` : ''}
+        <div class="r-row" style="font-size:14px;"><strong>TOTAL</strong><strong>${formatMoney(tx.total)}</strong></div>
+        <div class="r-row"><span>Bayar (${tx.method})</span><span>${formatMoney(tx.cash)}</span></div>
+        <div class="r-row"><span>Kembali</span><span>${formatMoney(tx.change)}</span></div>
+        <div class="r-line"></div>
+        <div class="r-center">${t('thank_you')}</div>
+      `;
+
+      const itemLines = tx.items.map(i => `- ${i.name} (${i.qty}x) = ${formatMoney(i.qty * i.price)}`).join('\n');
+      lastReceiptText = `*RECEIPT - ${storeConfig.name.toUpperCase()}*\nNo: ${tx.id} (${tx.method})\nDate: ${tx.date}\n------------------------\n${itemLines}\n------------------------\n*TOTAL: ${formatMoney(tx.total)}*\nPaid: ${formatMoney(tx.cash)}\nChange: ${formatMoney(tx.change)}\n\n${t('thank_you')}!`;
+
+      document.getElementById('receiptModal').classList.remove('hidden');
+    }
+
+    function shareReceiptWA() {
+      window.open('https://wa.me/?text=' + encodeURIComponent(lastReceiptText), '_blank');
+    }
+
+    function renderManageProducts() {
+      const list = document.getElementById('manageProductList');
+      list.innerHTML = products.map(p => `
+        <div class="card" style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+          <div>
+            <div style="font-weight:700;">${p.name}</div>
+            <div style="font-size:11.5px; color:var(--muted);">${p.category || 'Umum'} • HPP: ${formatMoney(p.cost)} • <strong style="color:var(--primary);">${formatMoney(p.price)}</strong></div>
+            <div style="font-size:11.5px; color:#38bdf8;">${t('stock_lbl')}: ${p.stock}</div>
+          </div>
+          <div style="display:flex; gap:6px;">
+            <button class="btn btn-outline btn-sm" onclick="openProductModal(${p.id})">Edit</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteProduct(${p.id})">X</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function openProductModal(id = null) {
+      document.getElementById('prodModalTitle').textContent = id ? 'Edit' : t('btn_add_prod');
+      document.getElementById('editProdId').value = id || '';
+      if (id) {
+        const p = products.find(item => item.id === id);
+        document.getElementById('prodName').value = p.name;
+        document.getElementById('prodCategory').value = p.category || '';
+        document.getElementById('prodCost').value = p.cost || 0;
+        document.getElementById('prodPrice').value = p.price;
+        document.getElementById('prodStock').value = p.stock;
+      } else {
+        document.getElementById('prodName').value = '';
+        document.getElementById('prodCategory').value = '';
+        document.getElementById('prodCost').value = '';
+        document.getElementById('prodPrice').value = '';
+        document.getElementById('prodStock').value = '';
+      }
+      document.getElementById('productModal').classList.remove('hidden');
+    }
+
+    function saveProduct() {
+      const id = document.getElementById('editProdId').value;
+      const name = document.getElementById('prodName').value.trim();
+      const category = document.getElementById('prodCategory').value.trim() || 'Umum';
+      const cost = Number(document.getElementById('prodCost').value || 0);
+      const price = Number(document.getElementById('prodPrice').value || 0);
+      const stock = Number(document.getElementById('prodStock').value || 0);
+
+      if (!name || price <= 0) return;
+
+      if (id) {
+        const idx = products.findIndex(p => p.id == id);
+        if (idx !== -1) products[idx] = { id: Number(id), name, category, cost, price, stock };
+      } else {
+        products.push({ id: Date.now(), name, category, cost, price, stock });
+      }
+      localStorage.setItem('kasirpro_products', JSON.stringify(products));
+      closeModal('productModal');
+      renderCategories();
+      renderManageProducts();
+      renderPosProducts();
+    }
+
+    function deleteProduct(id) {
+      if (!confirm(currentLang === 'en' ? 'Delete product?' : 'Hapus produk ini?')) return;
+      products = products.filter(p => p.id !== id);
+      localStorage.setItem('kasirpro_products', JSON.stringify(products));
+      renderCategories();
+      renderManageProducts();
+    }
+
+    function renderReports() {
+      const omzet = transactions.reduce((s, t) => s + t.total, 0);
+      const profit = transactions.reduce((s, t) => s + (t.profit || 0), 0);
+      const itemsSold = transactions.reduce((s, t) => s + t.items.reduce((a, b) => a + b.qty, 0), 0);
+
+      document.getElementById('statOmzet').textContent = formatMoney(omzet);
+      document.getElementById('statProfit').textContent = formatMoney(profit);
+      document.getElementById('statTxCount').textContent = transactions.length;
+      document.getElementById('statItemsSold').textContent = itemsSold;
+
+      const hist = document.getElementById('txHistoryList');
+      if (transactions.length === 0) {
+        hist.innerHTML = `<p style="color:var(--muted); font-size:13px;">-</p>`;
+        return;
+      }
+      hist.innerHTML = transactions.slice(0, 40).map((tx, index) => `
+        <div class="card" style="display:flex; justify-content:space-between; align-items:center;" onclick="showReceipt(transactions[${index}])">
+          <div>
+            <div style="font-weight:700; font-size:13.5px;">${tx.id} • ${formatMoney(tx.total)} <span style="font-size:10px; background:var(--surface-2); padding:2px 6px; border-radius:6px; color:var(--primary);">${tx.method || 'CASH'}</span></div>
+            <div style="font-size:11px; color:var(--muted);">${tx.date} • ${tx.customer || 'Walk-in'}</div>
+          </div>
+          <span style="font-size:12px; color:var(--primary); font-weight:700;">&rarr;</span>
+        </div>
+      `).join('');
+    }
+
+    function exportCSV() {
+      if (transactions.length === 0) return;
+      let csv = "ID Transaksi,Tanggal,Pelanggan,Metode,Subtotal,Diskon,Pajak,Total,Laba Bersih\n";
+      transactions.forEach(t => {
+        csv += `"${t.id}","${t.date}","${t.customer || 'Walk-in'}","${t.method || 'CASH'}",${t.sub || t.total},${t.disc || 0},${t.tax || 0},${t.total},${t.profit || 0}\n`;
+      });
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `Laporan_${storeConfig.name.replace(/\s+/g, '_')}_${new Date().toISOString().slice(0,10)}.csv`;
+      a.click();
+    }
+
+    function updateStoreSettings() {
+      const name = document.getElementById('editStoreName').value.trim();
+      const info = document.getElementById('editStoreInfo').value.trim();
+      const taxRate = Number(document.getElementById('editTaxRate').value || 0);
+      const username = document.getElementById('editUsername').value.trim();
+      const newPass = document.getElementById('editPassword').value.trim();
+
+      if (!name || !username) return;
+
+      storeConfig.name = name;
+      storeConfig.info = info;
+      storeConfig.taxRate = taxRate;
+      storeConfig.username = username;
+      storeConfig.logo = tempSetupLogo;
+      if (newPass) storeConfig.password = newPass;
+
+      localStorage.setItem('kasirpro_config', JSON.stringify(storeConfig));
+      document.getElementById('editPassword').value = '';
+      enterMainApp();
+      alert(currentLang === 'en' ? 'Settings saved!' : 'Pengaturan toko disimpan!');
+    }
+
+    function exportBackup() {
+      const data = { storeConfig, products, transactions };
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'Backup_KasirPro_' + new Date().toISOString().slice(0,10) + '.json';
+      a.click();
+    }
+
+    function importBackup(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const data = JSON.parse(e.target.result);
+          if (data.products) { products = data.products; localStorage.setItem('kasirpro_products', JSON.stringify(products)); }
+          if (data.transactions) { transactions = data.transactions; localStorage.setItem('kasirpro_tx', JSON.stringify(transactions)); }
+          if (data.storeConfig) { storeConfig = data.storeConfig; localStorage.setItem('kasirpro_config', JSON.stringify(storeConfig)); }
+          enterMainApp();
+          alert(currentLang === 'en' ? 'Backup restored!' : 'Data backup berhasil dipulihkan!');
+        } catch (err) {
+          alert('Invalid JSON file!');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    initApp();
+  </script>
 </body>
 </html>
