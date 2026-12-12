@@ -107,7 +107,7 @@
     }
 
     /* =========================================================
-       2. POP-UP NOTIFIKASI & KONFIRMASI KEREN
+       2. POP-UP NOTIFIKASI & KONFIRMASI
        ========================================================= */
     .notify-overlay {
       position: fixed;
@@ -165,6 +165,7 @@
       color: var(--text-main); font-size: 14px; font-weight: 500;
       transition: border-color 0.15s, box-shadow 0.15s;
     }
+    .input:disabled { background: #e2e8f0; color: #64748b; font-weight: 700; }
     .input:focus, .select:focus {
       outline: none; border-color: var(--accent);
       box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
@@ -243,7 +244,7 @@
       height: 35px; padding: 0 10px; border-radius: 10px; font-size: 11.5px; font-weight: 700; cursor: pointer;
     }
 
-    .workspace { flex: 1; max-width: 1180px; width: 100%; margin: 0 auto; padding: 14px 14px 100px; }
+    .workspace { flex: 1; max-width: 1180px; width: 100%; margin: 0 auto; padding: 14px 14px 105px; }
     .sec-animate { animation: sectionFade 0.22s ease; }
     @keyframes sectionFade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 
@@ -310,7 +311,7 @@
     .cat-chip.active { background: var(--accent); color: #ffffff; border-color: var(--accent); box-shadow: 0 4px 10px rgba(37, 99, 235, 0.25); }
 
     /* =========================================================
-       6. MODERN PRODUCT CARDS WITH PHOTO & FALLBACK ILLUSTRATION
+       6. MODERN PRODUCT CARDS WITH QUICK-CANCEL (-) BUTTON
        ========================================================= */
     .prod-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
     @media (min-width: 600px) { .prod-grid { grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); } }
@@ -328,7 +329,7 @@
       box-shadow: var(--shadow-sm);
       transition: transform 0.14s ease, border-color 0.15s ease, box-shadow 0.15s ease;
     }
-    .prod-card:active { transform: scale(0.96); }
+    .prod-card:active { transform: scale(0.97); }
     .prod-card.in-cart { border-color: var(--emerald); box-shadow: 0 8px 20px rgba(5, 150, 105, 0.18); }
 
     .prod-media {
@@ -377,20 +378,48 @@
       font-weight: 800;
       padding: 3px 7px;
       border-radius: 7px;
-      background: rgba(255, 255, 255, 0.92);
+      background: rgba(255, 255, 255, 0.94);
       color: var(--text-main);
       box-shadow: 0 2px 6px rgba(0,0,0,0.1);
     }
+    .prod-stock-badge.unlimited { background: #d1fae5; color: #065f46; }
     .prod-stock-badge.low { background: #fef3c7; color: #b45309; }
     .prod-stock-badge.empty { background: #ffe4e6; color: #e11d48; }
 
-    .cart-qty-pill {
-      position: absolute; top: 7px; right: 7px; background: var(--emerald); color: #fff;
-      font-size: 12px; font-weight: 800; min-width: 26px; height: 26px; padding: 0 7px;
-      border-radius: 13px; display: flex; align-items: center; justify-content: center;
-      box-shadow: 0 4px 10px rgba(5, 150, 105, 0.45); border: 2px solid #fff;
-      z-index: 2;
+    /* Quick Cancel / Decrease Pill on Card */
+    .card-qty-controls {
+      position: absolute;
+      top: 7px;
+      right: 7px;
+      display: inline-flex;
+      align-items: center;
+      background: var(--emerald);
+      color: #ffffff;
+      border-radius: 13px;
+      border: 2px solid #ffffff;
+      box-shadow: 0 4px 10px rgba(5, 150, 105, 0.45);
+      z-index: 3;
+      overflow: hidden;
       animation: popScale 0.2s ease;
+    }
+    .card-qty-minus {
+      width: 24px;
+      height: 24px;
+      border: none;
+      background: rgba(15, 23, 42, 0.25);
+      color: #ffffff;
+      font-weight: 900;
+      font-size: 14px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .card-qty-minus:hover { background: var(--rose); }
+    .card-qty-num {
+      padding: 0 8px;
+      font-size: 12px;
+      font-weight: 800;
     }
 
     .prod-body { padding: 11px 12px 12px; display: flex; flex-direction: column; justify-content: space-between; flex: 1; }
@@ -421,6 +450,19 @@
       margin-bottom: 8px;
     }
     .prod-photo-picker img { width: 100%; height: 100%; object-fit: cover; }
+
+    /* Unlimited Stock Toggle Box */
+    .unlimited-box {
+      background: var(--emerald-soft);
+      border: 1px solid #a7f3d0;
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
 
     /* Inventory Row with Thumbnail */
     .inv-thumb {
@@ -466,14 +508,24 @@
     }
     .nav-btn svg { width: 22px; height: 22px; }
 
-    /* Mobile Floating Cart */
+    /* Mobile Floating Cart with Cancel Button */
     .mobile-cart-bar {
       position: fixed; bottom: 76px; left: 14px; right: 14px;
       background: linear-gradient(135deg, #059669, #047857);
-      color: #ffffff; height: 54px; padding: 0 18px; border-radius: 16px;
+      color: #ffffff; height: 54px; padding: 0 12px 0 16px; border-radius: 16px;
       display: flex; align-items: center; justify-content: space-between;
-      font-weight: 800; font-size: 14.5px; box-shadow: 0 12px 28px rgba(5, 150, 105, 0.4);
-      cursor: pointer; z-index: 32; animation: slideUp 0.2s ease;
+      font-weight: 800; font-size: 14px; box-shadow: 0 12px 28px rgba(5, 150, 105, 0.4);
+      z-index: 32; animation: slideUp 0.2s ease; gap: 8px;
+    }
+    .mob-cart-cancel-btn {
+      background: rgba(15, 23, 42, 0.35);
+      border: 1px solid rgba(255,255,255,0.28);
+      color: #ffffff;
+      padding: 6px 10px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
     }
 
     /* Modals */
@@ -526,6 +578,7 @@
     .badge { display: inline-block; padding: 2px 7px; border-radius: 6px; font-size: 10.5px; font-weight: 800; }
     .badge-paid { background: var(--emerald-soft); color: var(--emerald); }
     .badge-debt { background: var(--rose-soft); color: var(--rose); }
+    .badge-void { background: #e2e8f0; color: #475569; text-decoration: line-through; }
   </style>
 </head>
 <body>
@@ -573,8 +626,8 @@
       <div id="confirmTitle" class="notify-title">Konfirmasi</div>
       <div id="confirmDesc" class="notify-desc">Apakah Anda yakin melanjutkan tindakan ini?</div>
       <div class="grid-2">
-        <button class="btn btn-outline" onclick="closeConfirm()">Batal</button>
-        <button class="btn btn-danger" id="confirmYesBtn">Ya, Lanjutkan</button>
+        <button class="btn btn-outline" onclick="closeConfirm()">Tidak</button>
+        <button class="btn btn-danger" id="confirmYesBtn">Ya, Batalkan</button>
       </div>
     </div>
   </div>
@@ -735,7 +788,7 @@
           <div class="panel desktop-cart-panel hidden" id="desktopCartBox">
             <div class="panel-head">
               <span class="panel-title" data-i18n="cart_title">Keranjang Belanja</span>
-              <button class="btn btn-danger btn-xs" onclick="clearCart()" data-i18n="btn_clear">Kosongkan</button>
+              <button class="btn btn-danger btn-xs" onclick="clearCart()" data-i18n="btn_clear">Batal / Kosongkan</button>
             </div>
             <div id="desktopCartList" style="max-height:320px; overflow-y:auto;"></div>
             <div style="margin-top:12px; padding-top:10px; border-top:1px solid var(--border);">
@@ -824,7 +877,7 @@
 
         <div class="panel">
           <div class="panel-head">
-            <span class="panel-title" data-i18n="tx_list_title">Riwayat Transaksi &amp; Cetak Ulang</span>
+            <span class="panel-title" data-i18n="tx_list_title">Riwayat Transaksi &amp; Pembatalan</span>
           </div>
           <div id="txHistoryContainer"></div>
         </div>
@@ -891,10 +944,13 @@
       </section>
     </main>
 
-    <!-- MOBILE FLOATING CART -->
-    <div id="mobileCartBar" class="mobile-cart-bar hidden" onclick="openCheckoutModal()">
-      <span id="mobCartSummary">0 Item</span>
-      <span id="mobCartTotal">Bayar: Rp0 &rarr;</span>
+    <!-- MOBILE FLOATING CART DENGAN TOMBOL BATAL -->
+    <div id="mobileCartBar" class="mobile-cart-bar hidden">
+      <div style="flex:1; display:flex; align-items:center; justify-content:space-between; cursor:pointer;" onclick="openCheckoutModal()">
+        <span id="mobCartSummary">0 Item</span>
+        <span id="mobCartTotal">Bayar: Rp0 &rarr;</span>
+      </div>
+      <button type="button" class="mob-cart-cancel-btn" onclick="event.stopPropagation(); clearCart();">Batal</button>
     </div>
 
     <!-- BOTTOM NAVIGATION -->
@@ -928,6 +984,7 @@
       <div class="panel-head">
         <span class="panel-title" data-i18n="chk_title">Penyelesaian Transaksi</span>
         <div style="display:flex; gap:6px;">
+          <button class="btn btn-danger btn-xs" onclick="closeModal('modalCheckout'); clearCart();">Batal Pesanan</button>
           <button class="btn btn-amber btn-xs" onclick="openHoldInputModal()" data-i18n="btn_hold">Tahan</button>
           <button class="btn btn-outline btn-xs" onclick="closeModal('modalCheckout')" data-i18n="btn_close">Tutup</button>
         </div>
@@ -1005,7 +1062,7 @@
     </div>
   </div>
 
-  <!-- MODAL FORM PRODUK DENGAN OPSIONAL FOTO PRODUK -->
+  <!-- MODAL FORM PRODUK DENGAN OPSIONAL FOTO & STOK MADE-TO-ORDER -->
   <div id="modalProduct" class="modal-overlay hidden" onclick="if(event.target===this) closeModal('modalProduct')">
     <div class="modal-box">
       <div class="panel-head">
@@ -1040,13 +1097,23 @@
         </div>
         <div class="form-group">
           <label class="label" data-i18n="lbl_cat">Kategori</label>
-          <input type="text" id="fProdCat" class="input" placeholder="Minuman" />
+          <input type="text" id="fProdCat" class="input" placeholder="Makanan / Minuman" />
         </div>
       </div>
       <div class="form-group">
         <label class="label" data-i18n="lbl_prod_name">Nama Produk *</label>
-        <input type="text" id="fProdName" class="input" placeholder="Contoh: Es Kopi Susu Gula Aren" />
+        <input type="text" id="fProdName" class="input" placeholder="Contoh: Nasi Goreng Spesial" />
       </div>
+
+      <!-- Mode Stok Made-to-Order (Nasi Goreng, Makanan Masak Dadakan) -->
+      <div class="unlimited-box">
+        <div>
+          <div style="font-size:12px; font-weight:800; color:#065f46;">Stok Tanpa Batas (Made-to-Order)</div>
+          <div style="font-size:11px; color:#047857;">Aktifkan untuk Nasi Goreng / menu masak dadakan agar stok tidak perlu dihitung per porsi.</div>
+        </div>
+        <input type="checkbox" id="fProdUnlimited" onchange="toggleUnlimitedStockUI()" style="width:20px; height:20px; flex-shrink:0; cursor:pointer;" />
+      </div>
+
       <div class="grid-3">
         <div class="form-group">
           <label class="label" data-i18n="lbl_cost">Harga Modal</label>
@@ -1057,7 +1124,7 @@
           <input type="number" id="fProdPrice" class="input" placeholder="0" />
         </div>
         <div class="form-group">
-          <label class="label" data-i18n="lbl_stock">Stok *</label>
+          <label class="label" id="lblStockField" data-i18n="lbl_stock">Stok *</label>
           <input type="number" id="fProdStock" class="input" placeholder="0" />
         </div>
       </div>
@@ -1120,7 +1187,10 @@
     <div class="modal-box" style="max-width:660px;">
       <div class="panel-head">
         <span class="panel-title" id="docModalTitle">Dokumen Transaksi</span>
-        <button class="btn btn-outline btn-xs" onclick="closeModal('modalReceipt')" data-i18n="btn_done">Selesai</button>
+        <div style="display:flex; gap:6px;">
+          <button id="btnVoidInsideModal" class="btn btn-danger btn-xs hidden" onclick="voidCurrentModalTx()">Batalkan Transaksi</button>
+          <button class="btn btn-outline btn-xs" onclick="closeModal('modalReceipt')" data-i18n="btn_done">Selesai</button>
+        </div>
       </div>
 
       <div id="docFormatSwitcher" class="doc-tabs">
@@ -1182,7 +1252,7 @@
         btn_held: "Tertunda",
         lbl_auto_reopen: "Mode Kasir Cepat (Auto Re-Open Layar)",
         cart_title: "Keranjang Belanja",
-        btn_clear: "Kosongkan",
+        btn_clear: "Batal / Kosongkan",
         btn_hold: "Tahan",
         btn_pay: "Bayar",
         inv_title: "Katalog Produk & Stok",
@@ -1201,7 +1271,7 @@
         kpi_debt: "Piutang / Kasbon",
         chart_title: "Grafik Penjualan 7 Hari Terakhir",
         top_prod_title: "Produk Terlaris",
-        tx_list_title: "Riwayat Transaksi & Cetak Ulang",
+        tx_list_title: "Riwayat Transaksi & Pembatalan",
         set_store_head: "Pengaturan Toko, Pajak & Keamanan",
         lbl_tax_pct: "Pajak / PPN (%)",
         lbl_footer_note: "Catatan Kaki Struk",
@@ -1282,7 +1352,7 @@
         btn_held: "On Hold",
         lbl_auto_reopen: "Fast Cashier Mode (Auto Re-Open Screen)",
         cart_title: "Current Order",
-        btn_clear: "Clear",
+        btn_clear: "Cancel / Clear",
         btn_hold: "Hold",
         btn_pay: "Charge",
         inv_title: "Product Catalog & Stock",
@@ -1301,7 +1371,7 @@
         kpi_debt: "Unpaid / Credit",
         chart_title: "Last 7 Days Sales",
         top_prod_title: "Best Selling Products",
-        tx_list_title: "Transaction History & Reprint",
+        tx_list_title: "Transaction History & Void",
         set_store_head: "Store, Tax & Security Settings",
         lbl_tax_pct: "Tax / VAT (%)",
         lbl_footer_note: "Receipt Footer Note",
@@ -1387,10 +1457,10 @@
 
     if (!AppState.products) {
       AppState.products = [
-        { id: 101, sku: 'BV-01', name: 'Kopi Susu Aren', category: 'Minuman', cost: 8000, price: 15000, stock: 45, photo: '' },
-        { id: 102, sku: 'BV-02', name: 'Americano Iced', category: 'Minuman', cost: 6000, price: 14000, stock: 40, photo: '' },
-        { id: 103, sku: 'FD-01', name: 'Croissant Butter', category: 'Makanan', cost: 9500, price: 18000, stock: 18, photo: '' },
-        { id: 104, sku: 'FD-02', name: 'Nasi Goreng Spesial', category: 'Makanan', cost: 11000, price: 22000, stock: 25, photo: '' }
+        { id: 101, sku: 'BV-01', name: 'Kopi Susu Aren', category: 'Minuman', cost: 8000, price: 15000, stock: 45, unlimited: false, photo: '' },
+        { id: 102, sku: 'BV-02', name: 'Americano Iced', category: 'Minuman', cost: 6000, price: 14000, stock: 40, unlimited: false, photo: '' },
+        { id: 103, sku: 'FD-01', name: 'Croissant Butter', category: 'Makanan', cost: 9500, price: 18000, stock: 18, unlimited: false, photo: '' },
+        { id: 104, sku: 'FD-02', name: 'Nasi Goreng Spesial', category: 'Makanan', cost: 11000, price: 22000, stock: 999999, unlimited: true, photo: '' }
       ];
       saveStore('kp_products', AppState.products);
     }
@@ -1450,7 +1520,7 @@
     }
 
     /* =========================================================
-       POP-UP NOTIFIKASI & KONFIRMASI KUSTOM
+       POP-UP NOTIFIKASI & KONFIRMASI
        ========================================================= */
     function showNotify(title, desc, type = 'success') {
       const box = document.getElementById('notifyIconBox');
@@ -1474,11 +1544,13 @@
       document.getElementById('notifyModal').classList.add('hidden');
     }
 
-    function askConfirm(title, desc, onYes) {
+    function askConfirm(title, desc, onYes, yesLabel = 'Ya, Batalkan') {
       document.getElementById('confirmTitle').textContent = title;
       document.getElementById('confirmDesc').textContent = desc;
+      const yesBtn = document.getElementById('confirmYesBtn');
+      yesBtn.textContent = yesLabel;
       AppState.confirmCallback = onYes;
-      document.getElementById('confirmYesBtn').onclick = () => {
+      yesBtn.onclick = () => {
         closeConfirm();
         if (typeof AppState.confirmCallback === 'function') AppState.confirmCallback();
       };
@@ -1741,13 +1813,13 @@
 
     function updatePosLiveStats() {
       const todayKey = new Date().toISOString().slice(0, 10);
-      const todayTxs = AppState.transactions.filter(t => (t.isoDate || '').startsWith(todayKey));
-      const todayRev = todayTxs.filter(t => t.isPaid).reduce((s, t) => s + t.total, 0);
-      const todayProf = todayTxs.filter(t => t.isPaid).reduce((s, t) => s + (t.profit || 0), 0);
+      const activeToday = AppState.transactions.filter(t => !t.isVoid && (t.isoDate || '').startsWith(todayKey));
+      const todayRev = activeToday.filter(t => t.isPaid).reduce((s, t) => s + t.total, 0);
+      const todayProf = activeToday.filter(t => t.isPaid).reduce((s, t) => s + (t.profit || 0), 0);
 
       document.getElementById('posLiveRevenue').textContent = fmt(todayRev);
       document.getElementById('posLiveProfit').textContent = `Laba: ${fmt(todayProf)}`;
-      document.getElementById('posLiveTxCount').textContent = `${todayTxs.length} ${AppState.lang === 'en' ? 'Orders' : 'Struk'}`;
+      document.getElementById('posLiveTxCount').textContent = `${activeToday.length} ${AppState.lang === 'en' ? 'Orders' : 'Struk'}`;
       document.getElementById('posLiveProdCount').textContent = `${AppState.products.length} Produk`;
     }
 
@@ -1784,7 +1856,7 @@
     }
 
     /* =========================================================
-       MODERN PRODUCT VISUAL HELPERS (PHOTO OR SVG ILLUSTRATION)
+       PRODUCT VISUAL HELPERS & QUICK CANCEL ITEM
        ========================================================= */
     function getCategoryIllustration(cat) {
       const c = (cat || '').toLowerCase();
@@ -1853,8 +1925,16 @@
         const line = AppState.cart.find(c => c.id === p.id);
         let stClass = 'prod-stock-badge';
         let stText = `Stok ${p.stock}`;
-        if (p.stock <= 0) { stClass += ' empty'; stText = 'Habis'; }
-        else if (p.stock <= 5) { stClass += ' low'; stText = `Sisa ${p.stock}`; }
+        if (p.unlimited) {
+          stClass += ' unlimited';
+          stText = 'Tersedia (∞)';
+        } else if (p.stock <= 0) {
+          stClass += ' empty';
+          stText = 'Habis';
+        } else if (p.stock <= 5) {
+          stClass += ' low';
+          stText = `Sisa ${p.stock}`;
+        }
 
         const ill = getCategoryIllustration(p.category);
         const mediaHtml = p.photo
@@ -1863,7 +1943,12 @@
 
         return `
           <div class="prod-card ${line ? 'in-cart' : ''}" onclick="addItemToCart(${p.id})">
-            ${line ? `<span class="cart-qty-pill">${line.qty}</span>` : ''}
+            ${line ? `
+              <div class="card-qty-controls" onclick="event.stopPropagation()">
+                <button type="button" class="card-qty-minus" title="Kurangi / Batal" onclick="adjustCartQty(${p.id}, -1)">−</button>
+                <span class="card-qty-num">${line.qty}</span>
+              </div>
+            ` : ''}
             <div class="prod-media">
               ${mediaHtml}
               <span class="${stClass}">${stText}</span>
@@ -1888,19 +1973,28 @@
 
     function addItemToCart(id) {
       const prod = AppState.products.find(p => p.id === id);
-      if (!prod || prod.stock <= 0) {
-        showNotify('Stok Habis', `Stok "${prod ? prod.name : 'produk'}" saat ini 0.`, 'warning');
+      if (!prod) return;
+      if (!prod.unlimited && prod.stock <= 0) {
+        showNotify('Stok Habis', `Stok "${prod.name}" saat ini 0.`, 'warning');
         return;
       }
       const existing = AppState.cart.find(c => c.id === id);
       if (existing) {
-        if (existing.qty >= prod.stock) {
+        if (!prod.unlimited && existing.qty >= prod.stock) {
           showNotify('Batas Stok', `Maksimal stok tersedia hanya ${prod.stock} unit.`, 'warning');
           return;
         }
         existing.qty++;
       } else {
-        AppState.cart.push({ id: prod.id, sku: prod.sku, name: prod.name, cost: prod.cost || 0, price: prod.price, qty: 1 });
+        AppState.cart.push({
+          id: prod.id,
+          sku: prod.sku,
+          name: prod.name,
+          cost: prod.cost || 0,
+          price: prod.price,
+          qty: 1,
+          unlimited: !!prod.unlimited
+        });
       }
       playTone('beep');
       renderCatalog();
@@ -1911,8 +2005,11 @@
       if (idx === -1) return;
       const prod = AppState.products.find(p => p.id === id);
       const next = AppState.cart[idx].qty + delta;
-      if (next <= 0) AppState.cart.splice(idx, 1);
-      else if (prod && next <= prod.stock) AppState.cart[idx].qty = next;
+      if (next <= 0) {
+        AppState.cart.splice(idx, 1);
+      } else if (prod && (prod.unlimited || next <= prod.stock)) {
+        AppState.cart[idx].qty = next;
+      }
 
       playTone('beep');
       renderCatalog();
@@ -1922,11 +2019,11 @@
 
     function clearCart() {
       if (AppState.cart.length === 0) return;
-      askConfirm('Kosongkan Keranjang?', 'Semua item di keranjang aktif akan dibersihkan.', () => {
+      askConfirm('Batalkan Pesanan?', 'Semua item yang baru diklik di keranjang akan dibatalkan.', () => {
         AppState.cart = [];
         renderCatalog();
-        showNotify('Keranjang Dikosongkan', 'Seluruh item pada keranjang aktif telah dihapus.');
-      });
+        showNotify('Pesanan Dibatalkan', 'Keranjang belanja telah dikosongkan kembali.');
+      }, 'Ya, Kosongkan');
     }
 
     function syncCartUI() {
@@ -1937,7 +2034,7 @@
       if (count === 0) {
         mobBar.classList.add('hidden');
       } else {
-        document.getElementById('mobCartSummary').textContent = `${count} Item Terpilih`;
+        document.getElementById('mobCartSummary').textContent = `${count} Item`;
         document.getElementById('mobCartTotal').textContent = `${tr('btn_pay')}: ${fmt(sub)} →`;
         mobBar.classList.remove('hidden');
       }
@@ -2006,7 +2103,7 @@
               </div>
               <div style="display:flex; gap:6px;">
                 <button class="btn btn-primary btn-xs" onclick="resumeHeldOrder(${idx})">Lanjut</button>
-                <button class="btn btn-danger btn-xs" onclick="deleteHeldOrder(${idx})">Hapus</button>
+                <button class="btn btn-danger btn-xs" onclick="deleteHeldOrder(${idx})">Batal</button>
               </div>
             </div>
           `;
@@ -2032,7 +2129,7 @@
       saveStore('kp_held', AppState.heldOrders);
       updateHeldBadge();
       openHeldModal();
-      showNotify('Pesanan Dihapus', 'Antrean pesanan tertunda telah dihapus.');
+      showNotify('Pesanan Dibatalkan', 'Antrean pesanan tertunda telah dihapus.');
     }
 
     /* Checkout */
@@ -2134,9 +2231,12 @@
         paidAmount = 0;
       }
 
+      // Kurangi stok hanya jika produk bukan unlimited (made-to-order)
       AppState.cart.forEach(item => {
         const p = AppState.products.find(x => x.id === item.id);
-        if (p) p.stock = Math.max(0, p.stock - item.qty);
+        if (p && !p.unlimited) {
+          p.stock = Math.max(0, p.stock - item.qty);
+        }
       });
       saveStore('kp_products', AppState.products);
 
@@ -2155,6 +2255,7 @@
         customerPhone: custObj ? custObj.phone : '',
         method: AppState.payMethod,
         isPaid: AppState.payMethod !== 'KASBON',
+        isVoid: false,
         items: [...AppState.cart],
         sub,
         disc,
@@ -2180,6 +2281,54 @@
       } else {
         openDocumentModal(tx, 'thermal');
         showNotify('Pembayaran Berhasil', `Transaksi ${tx.id} (${fmt(tx.total)}) selesai diproses.`);
+      }
+    }
+
+    /* =========================================================
+       VOID / BATALKAN TRANSAKSI YANG TERLANJUR DIBAYAR
+       ========================================================= */
+    function voidTransaction(txId) {
+      const tx = AppState.transactions.find(t => t.id === txId);
+      if (!tx || tx.isVoid) return;
+
+      askConfirm(
+        `Batalkan Transaksi ${tx.id}?`,
+        `Transaksi sebesar ${fmt(tx.total)} akan dibatalkan (VOID), stok barang otomatis dikembalikan, dan omzet dikoreksi.`,
+        () => {
+          tx.isVoid = true;
+          tx.isPaid = false;
+
+          // Kembalikan stok barang non-unlimited
+          (tx.items || []).forEach(item => {
+            const p = AppState.products.find(x => x.id === item.id);
+            if (p && !p.unlimited) {
+              p.stock += item.qty;
+            }
+          });
+          saveStore('kp_products', AppState.products);
+
+          // Koreksi kas tunai shift jika sebelumnya tunai
+          if ((tx.method || '').startsWith('CASH')) {
+            AppState.shift.cashSales = Math.max(0, AppState.shift.cashSales - tx.total);
+            saveStore('kp_shift', AppState.shift);
+          }
+
+          saveStore('kp_transactions', AppState.transactions);
+          closeModal('modalReceipt');
+          updatePosLiveStats();
+          renderCatalog();
+          renderInventory();
+          renderReports();
+          renderCustomers();
+          showNotify('Transaksi Dibatalkan', `Struk ${tx.id} telah dibatalkan dan stok barang dikembalikan.`);
+        },
+        'Ya, Batalkan Struk'
+      );
+    }
+
+    function voidCurrentModalTx() {
+      if (AppState.currentDocTx) {
+        voidTransaction(AppState.currentDocTx.id);
       }
     }
 
@@ -2250,7 +2399,7 @@
           lines.push(AppState.config.name.toUpperCase());
           if (AppState.config.address) lines.push(AppState.config.address);
           lines.push("--------------------------------");
-          lines.push(`No   : ${tx.id}`);
+          lines.push(`No   : ${tx.id}${tx.isVoid ? ' [DIBATALKAN]' : ''}`);
           lines.push(`Tgl  : ${tx.dateStr}`);
           lines.push(`Kasir: ${AppState.config.username}`);
           lines.push(`Plg  : ${tx.customerName}`);
@@ -2272,7 +2421,7 @@
           if (AppState.config.address) lines.push(AppState.config.address);
           lines.push("==========================================================================");
           lines.push(`No Faktur : ${tx.id}               Tanggal : ${tx.dateStr}`);
-          lines.push(`Pelanggan : ${tx.customerName}     Metode  : ${tx.method} (${tx.isPaid ? 'LUNAS' : 'BELUM LUNAS'})`);
+          lines.push(`Pelanggan : ${tx.customerName}     Status  : ${tx.isVoid ? 'DIBATALKAN' : (tx.isPaid ? 'LUNAS' : 'BELUM LUNAS')}`);
           lines.push("==========================================================================");
           lines.push("No  Kode     Nama Barang                  Qty      Harga          Jumlah");
           lines.push("--------------------------------------------------------------------------");
@@ -2299,8 +2448,9 @@
         }
       } else {
         filename = `Laporan_Stok_Omset_${new Date().toISOString().slice(0, 10)}.pdf`;
-        const rev = AppState.transactions.filter(t => t.isPaid).reduce((s, t) => s + t.total, 0);
-        const prof = AppState.transactions.filter(t => t.isPaid).reduce((s, t) => s + (t.profit || 0), 0);
+        const activeTxs = AppState.transactions.filter(t => !t.isVoid);
+        const rev = activeTxs.filter(t => t.isPaid).reduce((s, t) => s + t.total, 0);
+        const prof = activeTxs.filter(t => t.isPaid).reduce((s, t) => s + (t.profit || 0), 0);
 
         lines.push(`${AppState.config.name.toUpperCase()} - LAPORAN STOK & OMSET`);
         if (AppState.config.address) lines.push(AppState.config.address);
@@ -2308,18 +2458,17 @@
         lines.push("==========================================================================");
         lines.push(`Total Omzet Lunas : ${fmt(rev)}`);
         lines.push(`Total Laba Bersih : ${fmt(prof)}`);
-        lines.push(`Total Transaksi   : ${AppState.transactions.length} Transaksi`);
+        lines.push(`Transaksi Aktif   : ${activeTxs.length} Transaksi`);
         lines.push("==========================================================================");
-        lines.push("No  SKU      Nama Produk                  Stok     Harga Jual     Nilai Modal");
+        lines.push("No  SKU      Nama Produk                  Stok        Harga Jual");
         lines.push("--------------------------------------------------------------------------");
         AppState.products.forEach((p, idx) => {
           const no = String(idx + 1).padEnd(4);
           const sku = String(p.sku || '-').padEnd(9);
           const nm = String(p.name).slice(0, 26).padEnd(29);
-          const st = String(p.stock).padEnd(9);
-          const pr = fmt(p.price).padEnd(15);
-          const val = fmt(p.stock * (p.cost || 0));
-          lines.push(`${no}${sku}${nm}${st}${pr}${val}`);
+          const st = (p.unlimited ? 'Unlimited' : String(p.stock)).padEnd(12);
+          const pr = fmt(p.price);
+          lines.push(`${no}${sku}${nm}${st}${pr}`);
         });
         lines.push("--------------------------------------------------------------------------");
         lines.push("");
@@ -2335,7 +2484,8 @@
       AppState.currentDocTx = tx;
       document.getElementById('docFormatSwitcher').classList.remove('hidden');
       document.getElementById('docActionButtons').classList.remove('hidden');
-      document.getElementById('docModalTitle').textContent = tx.id;
+      document.getElementById('docModalTitle').textContent = tx.id + (tx.isVoid ? ' (BATAL)' : '');
+      document.getElementById('btnVoidInsideModal').classList.toggle('hidden', !!tx.isVoid);
       switchDocFormat(fmtType);
       openModal('modalReceipt');
     }
@@ -2360,9 +2510,10 @@
               <img src="${AppState.config.logo || FALLBACK_LOGO}" style="width:48px;height:48px;border-radius:8px;object-fit:cover;margin:0 auto 6px;display:block;" />
               <strong style="font-size:14px;">${AppState.config.name}</strong><br>
               <span>${AppState.config.address || ''}</span>
+              ${tx.isVoid ? '<div style="margin-top:6px;font-weight:800;color:#e11d48;">*** TRANSAKSI DIBATALKAN ***</div>' : ''}
             </div>
             <div class="t-dash"></div>
-            <div class="t-row"><span>${tx.id}</span><span>${tx.method} ${tx.isPaid ? '' : '(UNPAID)'}</span></div>
+            <div class="t-row"><span>${tx.id}</span><span>${tx.method} ${tx.isVoid ? '(VOID)' : (tx.isPaid ? '' : '(UNPAID)')}</span></div>
             <div class="t-row"><span>${AppState.config.username}</span><span>${tx.customerName}</span></div>
             <div>${tx.dateStr}</div>
             <div class="t-dash"></div>
@@ -2408,7 +2559,7 @@
 
             <div style="display:flex; justify-content:space-between; margin-bottom:10px; font-size:12px; flex-wrap:wrap; gap:6px;">
               <div>Kepada Yth: <strong>${tx.customerName}</strong> ${tx.customerPhone ? '(' + tx.customerPhone + ')' : ''}</div>
-              <div>Metode: <strong>${tx.method}</strong> • Status: <strong>${tx.isPaid ? 'LUNAS' : 'BELUM LUNAS'}</strong></div>
+              <div>Metode: <strong>${tx.method}</strong> • Status: <strong>${tx.isVoid ? 'DIBATALKAN' : (tx.isPaid ? 'LUNAS' : 'BELUM LUNAS')}</strong></div>
             </div>
 
             <table class="a4-table">
@@ -2470,10 +2621,12 @@
       AppState.currentDocMode = 'report';
       AppState.currentDocTx = null;
       document.getElementById('docFormatSwitcher').classList.add('hidden');
+      document.getElementById('btnVoidInsideModal').classList.add('hidden');
       document.getElementById('docModalTitle').textContent = tr('btn_report_a4');
 
-      const rev = AppState.transactions.filter(t => t.isPaid).reduce((s, t) => s + t.total, 0);
-      const prof = AppState.transactions.filter(t => t.isPaid).reduce((s, t) => s + (t.profit || 0), 0);
+      const activeTxs = AppState.transactions.filter(t => !t.isVoid);
+      const rev = activeTxs.filter(t => t.isPaid).reduce((s, t) => s + t.total, 0);
+      const prof = activeTxs.filter(t => t.isPaid).reduce((s, t) => s + (t.profit || 0), 0);
       const stockRows = AppState.products.map((p, idx) => `
         <tr>
           <td>${idx + 1}</td>
@@ -2481,8 +2634,7 @@
           <td>${p.name}</td>
           <td>${p.category || 'Umum'}</td>
           <td style="text-align:right;">${fmt(p.price)}</td>
-          <td style="text-align:center;"><strong>${p.stock}</strong></td>
-          <td style="text-align:right;">${fmt(p.stock * (p.cost || 0))}</td>
+          <td style="text-align:center;"><strong>${p.unlimited ? 'Unlimited (∞)' : p.stock}</strong></td>
         </tr>
       `).join('');
 
@@ -2502,7 +2654,7 @@
           <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:14px; background:#f8fafc; padding:10px; border:1px solid #cbd5e1; border-radius:8px;">
             <div><span style="font-size:11px;color:#475569;">Total Omzet Lunas</span><br><strong>${fmt(rev)}</strong></div>
             <div><span style="font-size:11px;color:#475569;">Total Laba Bersih</span><br><strong style="color:#059669;">${fmt(prof)}</strong></div>
-            <div><span style="font-size:11px;color:#475569;">Total Transaksi</span><br><strong>${AppState.transactions.length}</strong></div>
+            <div><span style="font-size:11px;color:#475569;">Transaksi Aktif</span><br><strong>${activeTxs.length}</strong></div>
           </div>
 
           <div style="font-weight:800; margin-bottom:4px;">Rekapitulasi Sisa Stok Barang:</div>
@@ -2515,7 +2667,6 @@
                 <th>Kategori</th>
                 <th style="text-align:right;">Harga Jual</th>
                 <th style="text-align:center;">Stok</th>
-                <th style="text-align:right;">Nilai Modal</th>
               </tr>
             </thead>
             <tbody>${stockRows}</tbody>
@@ -2534,13 +2685,13 @@
 
       AppState.lastReceiptPayload = {
         phone: '',
-        text: `*LAPORAN STOK & OMSET - ${AppState.config.name}*\nOmzet: ${fmt(rev)}\nLaba Bersih: ${fmt(prof)}\nTotal Transaksi: ${AppState.transactions.length}`
+        text: `*LAPORAN STOK & OMSET - ${AppState.config.name}*\nOmzet: ${fmt(rev)}\nLaba Bersih: ${fmt(prof)}\nTransaksi Aktif: ${activeTxs.length}`
       };
       openModal('modalReceipt');
     }
 
     /* =========================================================
-       INVENTORY & OPTIONAL PRODUCT PHOTO HANDLING
+       INVENTORY, PHOTO & MADE-TO-ORDER UNLIMITED STOCK
        ========================================================= */
     function renderInventory() {
       const q = document.getElementById('invSearch').value.toLowerCase();
@@ -2551,13 +2702,15 @@
           ? `<img src="${p.photo}" alt="${p.name}" style="width:100%;height:100%;object-fit:cover;" />`
           : `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:${ill.bg};color:${ill.color};">${ill.svg}</div>`;
 
+        const stockLabel = p.unlimited ? 'Unlimited (∞)' : p.stock;
+
         return `
           <div class="cart-line">
             <div style="display:flex; align-items:center; gap:10px; min-width:0; flex:1;">
               <div class="inv-thumb">${thumbHtml}</div>
               <div style="min-width:0;">
                 <div style="font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${p.name} <span style="font-size:11px; color:var(--accent); font-weight:700;">[${p.sku || '-'}]</span></div>
-                <div style="font-size:12px; color:var(--text-sub);">${p.category || 'Umum'} • Modal: ${fmt(p.cost)} • Jual: <strong>${fmt(p.price)}</strong> • Stok: <strong>${p.stock}</strong></div>
+                <div style="font-size:12px; color:var(--text-sub);">${p.category || 'Umum'} • Modal: ${fmt(p.cost)} • Jual: <strong>${fmt(p.price)}</strong> • Stok: <strong>${stockLabel}</strong></div>
               </div>
             </div>
             <div style="display:flex; gap:6px; flex-shrink:0;">
@@ -2567,6 +2720,19 @@
           </div>
         `;
       }).join('');
+    }
+
+    function toggleUnlimitedStockUI() {
+      const isUnlim = document.getElementById('fProdUnlimited').checked;
+      const stockInput = document.getElementById('fProdStock');
+      if (isUnlim) {
+        stockInput.value = '';
+        stockInput.placeholder = '∞ (Unlimited)';
+        stockInput.disabled = true;
+      } else {
+        stockInput.disabled = false;
+        stockInput.placeholder = '0';
+      }
     }
 
     function syncProductPhotoPreview() {
@@ -2626,7 +2792,8 @@
         document.getElementById('fProdName').value = p.name;
         document.getElementById('fProdCost').value = p.cost || 0;
         document.getElementById('fProdPrice').value = p.price;
-        document.getElementById('fProdStock').value = p.stock;
+        document.getElementById('fProdUnlimited').checked = !!p.unlimited;
+        document.getElementById('fProdStock').value = p.unlimited ? '' : p.stock;
         AppState.tempProdPhoto = p.photo || '';
       } else {
         document.getElementById('prodFormHeading').textContent = 'Tambah Produk Baru';
@@ -2635,9 +2802,11 @@
         document.getElementById('fProdName').value = '';
         document.getElementById('fProdCost').value = '';
         document.getElementById('fProdPrice').value = '';
+        document.getElementById('fProdUnlimited').checked = false;
         document.getElementById('fProdStock').value = '';
         AppState.tempProdPhoto = '';
       }
+      toggleUnlimitedStockUI();
       syncProductPhotoPreview();
       openModal('modalProduct');
     }
@@ -2649,7 +2818,8 @@
       const name = document.getElementById('fProdName').value.trim();
       const cost = Number(document.getElementById('fProdCost').value || 0);
       const price = Number(document.getElementById('fProdPrice').value || 0);
-      const stock = Number(document.getElementById('fProdStock').value || 0);
+      const unlimited = document.getElementById('fProdUnlimited').checked;
+      const stock = unlimited ? 999999 : Number(document.getElementById('fProdStock').value || 0);
       const photo = AppState.tempProdPhoto || '';
 
       if (!name || price <= 0) {
@@ -2659,9 +2829,9 @@
 
       if (id) {
         const idx = AppState.products.findIndex(x => String(x.id) === String(id));
-        if (idx !== -1) AppState.products[idx] = { id: Number(id), sku, category, name, cost, price, stock, photo };
+        if (idx !== -1) AppState.products[idx] = { id: Number(id), sku, category, name, cost, price, stock, unlimited, photo };
       } else {
-        AppState.products.push({ id: Date.now(), sku, category, name, cost, price, stock, photo });
+        AppState.products.push({ id: Date.now(), sku, category, name, cost, price, stock, unlimited, photo });
       }
       saveStore('kp_products', AppState.products);
       closeModal('modalProduct');
@@ -2683,7 +2853,7 @@
         renderInventory();
         renderCatalog();
         showNotify('Produk Dihapus', `Produk "${target ? target.name : ''}" telah dihapus dari sistem.`);
-      });
+      }, 'Ya, Hapus');
     }
 
     /* Customers & Kasbon */
@@ -2695,7 +2865,7 @@
       }
       list.innerHTML = AppState.customers.map(c => {
         const debt = AppState.transactions
-          .filter(t => String(t.customerId) === String(c.id) && !t.isPaid)
+          .filter(t => !t.isVoid && String(t.customerId) === String(c.id) && !t.isPaid)
           .reduce((s, t) => s + t.total, 0);
         return `
           <div class="cart-line">
@@ -2735,12 +2905,12 @@
         saveStore('kp_customers', AppState.customers);
         renderCustomers();
         showNotify('Data Dihapus', 'Data pelanggan telah dihapus.');
-      });
+      }, 'Ya, Hapus');
     }
 
     function settleDebt(txId) {
       const tx = AppState.transactions.find(t => t.id === txId);
-      if (!tx) return;
+      if (!tx || tx.isVoid) return;
       tx.isPaid = true;
       tx.paid = tx.total;
       tx.method = 'CASH (LUNAS)';
@@ -2768,13 +2938,14 @@
         return true;
       });
 
-      const rev = list.filter(t => t.isPaid).reduce((s, t) => s + t.total, 0);
-      const prof = list.filter(t => t.isPaid).reduce((s, t) => s + (t.profit || 0), 0);
-      const debt = AppState.transactions.filter(t => !t.isPaid).reduce((s, t) => s + t.total, 0);
+      const activeList = list.filter(t => !t.isVoid);
+      const rev = activeList.filter(t => t.isPaid).reduce((s, t) => s + t.total, 0);
+      const prof = activeList.filter(t => t.isPaid).reduce((s, t) => s + (t.profit || 0), 0);
+      const debt = AppState.transactions.filter(t => !t.isVoid && !t.isPaid).reduce((s, t) => s + t.total, 0);
 
       document.getElementById('kpiRevenue').textContent = fmt(rev);
       document.getElementById('kpiProfit').textContent = fmt(prof);
-      document.getElementById('kpiTx').textContent = list.length;
+      document.getElementById('kpiTx').textContent = activeList.length;
       document.getElementById('kpiDebt').textContent = fmt(debt);
 
       const days = [];
@@ -2783,7 +2954,7 @@
         d.setDate(now.getDate() - i);
         const key = d.toISOString().slice(0, 10);
         const dayTotal = AppState.transactions
-          .filter(t => t.isPaid && (t.isoDate || '').startsWith(key))
+          .filter(t => !t.isVoid && t.isPaid && (t.isoDate || '').startsWith(key))
           .reduce((s, t) => s + t.total, 0);
         days.push({ label: d.toLocaleDateString('id-ID', { weekday: 'short' }), total: dayTotal });
       }
@@ -2799,7 +2970,7 @@
       }).join('');
 
       const tally = {};
-      list.forEach(tx => {
+      activeList.forEach(tx => {
         (tx.items || []).forEach(it => {
           if (!tally[it.name]) tally[it.name] = { name: it.name, qty: 0, rev: 0 };
           tally[it.name].qty += it.qty;
@@ -2824,19 +2995,26 @@
         container.innerHTML = `<p style="color:var(--text-muted); text-align:center; padding:20px 0;">Belum ada riwayat transaksi pada periode ini.</p>`;
         return;
       }
-      container.innerHTML = list.slice(0, 50).map(tx => `
-        <div class="cart-line">
-          <div>
-            <div style="font-weight:800;">${tx.id} • ${fmt(tx.total)} <span class="badge ${tx.isPaid ? 'badge-paid' : 'badge-debt'}">${tx.isPaid ? tx.method : 'KASBON'}</span></div>
-            <div style="font-size:11.5px; color:var(--text-sub);">${tx.dateStr} • ${tx.customerName}</div>
+      container.innerHTML = list.slice(0, 50).map(tx => {
+        let badgeHtml = `<span class="badge ${tx.isPaid ? 'badge-paid' : 'badge-debt'}">${tx.isPaid ? tx.method : 'KASBON'}</span>`;
+        if (tx.isVoid) {
+          badgeHtml = `<span class="badge badge-void">DIBATALKAN</span>`;
+        }
+        return `
+          <div class="cart-line" style="${tx.isVoid ? 'opacity:0.65;' : ''}">
+            <div>
+              <div style="font-weight:800; ${tx.isVoid ? 'text-decoration:line-through;' : ''}">${tx.id} • ${fmt(tx.total)} ${badgeHtml}</div>
+              <div style="font-size:11.5px; color:var(--text-sub);">${tx.dateStr} • ${tx.customerName}</div>
+            </div>
+            <div style="display:flex; gap:5px; flex-wrap:wrap; justify-content:flex-end;">
+              ${(!tx.isVoid && !tx.isPaid) ? `<button class="btn btn-emerald btn-xs" onclick="settleDebt('${tx.id}')">Lunasi</button>` : ''}
+              <button class="btn btn-outline btn-xs" onclick="openDocumentModal(AppState.transactions.find(x => x.id === '${tx.id}'), 'thermal')">Struk 58mm</button>
+              <button class="btn btn-primary btn-xs" onclick="openDocumentModal(AppState.transactions.find(x => x.id === '${tx.id}'), 'a4')">Nota A4</button>
+              ${!tx.isVoid ? `<button class="btn btn-danger btn-xs" onclick="voidTransaction('${tx.id}')">Batalkan</button>` : ''}
+            </div>
           </div>
-          <div style="display:flex; gap:5px; flex-wrap:wrap; justify-content:flex-end;">
-            ${!tx.isPaid ? `<button class="btn btn-emerald btn-xs" onclick="settleDebt('${tx.id}')">Lunasi</button>` : ''}
-            <button class="btn btn-outline btn-xs" onclick="openDocumentModal(AppState.transactions.find(x => x.id === '${tx.id}'), 'thermal')">Struk 58mm</button>
-            <button class="btn btn-primary btn-xs" onclick="openDocumentModal(AppState.transactions.find(x => x.id === '${tx.id}'), 'a4')">Nota A4</button>
-          </div>
-        </div>
-      `).join('');
+        `;
+      }).join('');
     }
 
     function downloadCsvReport() {
@@ -2846,7 +3024,8 @@
       }
       let csv = "No Invoice,Tanggal,Pelanggan,Metode,Status,Subtotal,Diskon,Pajak,Total,Laba Bersih\n";
       AppState.transactions.forEach(t => {
-        csv += `"${t.id}","${t.dateStr}","${t.customerName}","${t.method}","${t.isPaid ? 'Lunas' : 'Kasbon'}",${t.sub},${t.disc},${t.tax},${t.total},${t.profit}\n`;
+        const st = t.isVoid ? 'Dibatalkan' : (t.isPaid ? 'Lunas' : 'Kasbon');
+        csv += `"${t.id}","${t.dateStr}","${t.customerName}","${t.method}","${st}",${t.sub},${t.disc},${t.tax},${t.total},${t.profit}\n`;
       });
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
       saveUniversalFile(blob, `Laporan_Penjualan_${AppState.config.name.replace(/\s+/g, '_')}.csv`, true);
