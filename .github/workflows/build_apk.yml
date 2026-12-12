@@ -1,4 +1,4 @@
-name: Build KasirPro POS Enterprise (Android APK)
+name: Build KasirPro POS (Android APK)
 
 on:
   push:
@@ -6,6 +6,9 @@ on:
   workflow_dispatch:
 
 jobs:
+  # ============================================================================
+  # JOB: BUILD ANDROID APK (UBUNTU)
+  # ============================================================================
   build-android-apk:
     runs-on: ubuntu-latest
     steps:
