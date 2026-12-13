@@ -238,10 +238,16 @@
     .header-title { font-size: 16px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: -0.2px; }
     .header-sub { font-size: 11px; color: #93c5fd; font-weight: 600; display: flex; align-items: center; gap: 5px; }
     .status-dot { width: 7px; height: 7px; border-radius: 50%; background: #10b981; display: inline-block; box-shadow: 0 0 8px #10b981; }
-    .header-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .header-right { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
     .header-btn {
       background: rgba(255,255,255,0.12); color: #fff; border: 1px solid rgba(255,255,255,0.18);
-      height: 35px; padding: 0 10px; border-radius: 10px; font-size: 11.5px; font-weight: 700; cursor: pointer;
+      height: 35px; padding: 0 9px; border-radius: 10px; font-size: 11.5px; font-weight: 700; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 4px;
+    }
+    .header-btn.bt-connected {
+      background: rgba(16, 185, 129, 0.25);
+      border-color: #34d399;
+      color: #a7f3d0;
     }
 
     .workspace { flex: 1; max-width: 1180px; width: 100%; margin: 0 auto; padding: 14px 14px 105px; }
@@ -279,7 +285,7 @@
     .hero-top { display: flex; justify-content: space-between; align-items: flex-start; position: relative; z-index: 1; }
     .hero-lbl { font-size: 10.5px; color: #93c5fd; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; }
     .hero-val { font-size: 22px; font-weight: 800; color: #ffffff; margin-top: 2px; letter-spacing: -0.4px; }
-    .hero-pills { display: flex; gap: 8px; margin-top: 10px; position: relative; z-index: 1; }
+    .hero-pills { display: flex; gap: 7px; margin-top: 10px; position: relative; z-index: 1; flex-wrap: wrap; }
     .hero-pill {
       background: rgba(255, 255, 255, 0.12);
       border: 1px solid rgba(255, 255, 255, 0.15);
@@ -288,6 +294,11 @@
       font-size: 11.5px;
       font-weight: 700;
       color: #e2e8f0;
+    }
+    .hero-pill.bt-ready {
+      background: rgba(16, 185, 129, 0.25);
+      border-color: #34d399;
+      color: #a7f3d0;
     }
 
     /* POS Toolbar & Categories */
@@ -464,6 +475,23 @@
       gap: 10px;
     }
 
+    /* Printer Bluetooth Box */
+    .printer-status-card {
+      background: var(--bg-subtle);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .printer-status-card.connected {
+      background: var(--emerald-soft);
+      border-color: #6ee7b7;
+    }
+
     /* Inventory Row with Thumbnail */
     .inv-thumb {
       width: 46px; height: 46px; border-radius: 11px; object-fit: cover;
@@ -579,6 +607,37 @@
     .badge-paid { background: var(--emerald-soft); color: var(--emerald); }
     .badge-debt { background: var(--rose-soft); color: var(--rose); }
     .badge-void { background: #e2e8f0; color: #475569; text-decoration: line-through; }
+
+    /* =========================================================
+       7. PRINT STYLESHEET (USB / SYSTEM THERMAL & A4 PRINT)
+       ========================================================= */
+    @media print {
+      body * { visibility: hidden !important; }
+      #printTarget, #printTarget * { visibility: visible !important; }
+      #printTarget {
+        position: fixed !important;
+        left: 0 !important;
+        top: 0 !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #ffffff !important;
+      }
+      .thermal-sheet {
+        max-width: 58mm !important;
+        width: 58mm !important;
+        border: none !important;
+        padding: 2mm !important;
+        margin: 0 !important;
+        box-shadow: none !important;
+      }
+      .a4-sheet {
+        border: none !important;
+        padding: 8mm !important;
+        margin: 0 !important;
+        box-shadow: none !important;
+      }
+    }
   </style>
 </head>
 <body>
@@ -729,6 +788,7 @@
         </div>
       </div>
       <div class="header-right">
+        <button class="header-btn" id="btnPrinterHeader" onclick="openPrinterModal()" title="Printer Thermal Bluetooth / USB">🖨️ <span id="lblBtHeader">Printer</span></button>
         <button class="header-btn" id="btnSoundToggle" onclick="toggleSound()" title="Suara Kasir">🔊</button>
         <button class="header-btn" onclick="openShiftModal()" data-i18n="btn_shift">Shift</button>
         <div class="lang-pill" style="background:rgba(255,255,255,0.1); border-color:rgba(255,255,255,0.18);">
@@ -759,6 +819,7 @@
               <div class="hero-pills">
                 <span class="hero-pill" id="posLiveTxCount">0 Struk</span>
                 <span class="hero-pill" id="posLiveProdCount">0 Produk</span>
+                <span class="hero-pill" id="posPrinterPill" onclick="openPrinterModal()" style="cursor:pointer;">🖨️ Printer: Belum Terhubung</span>
               </div>
             </div>
 
@@ -883,8 +944,38 @@
         </div>
       </section>
 
-      <!-- TAB 5: PENGATURAN TOKO -->
+      <!-- TAB 5: PENGATURAN TOKO & PRINTER -->
       <section id="secSettings" class="hidden sec-animate">
+        <!-- PENGATURAN PRINTER THERMAL BLUETOOTH & USB OTG -->
+        <div class="panel">
+          <div class="panel-head">
+            <span class="panel-title">Printer Struk Thermal (Bluetooth &amp; USB OTG)</span>
+          </div>
+          <div id="settingsPrinterCard" class="printer-status-card">
+            <div>
+              <div style="font-weight:800; font-size:13.5px;" id="setPrinterName">Belum Terhubung ke Printer Bluetooth</div>
+              <div style="font-size:11.5px; color:var(--text-sub);" id="setPrinterSub">Mendukung ESC/POS 58mm/80mm &amp; Kabel USB OTG</div>
+            </div>
+            <button class="btn btn-accent btn-sm" onclick="openPrinterModal()">Atur Printer</button>
+          </div>
+          <div class="grid-2">
+            <div>
+              <label class="label">Lebar Kertas Thermal</label>
+              <select id="edPaperWidth" class="select" onchange="savePrinterPrefs()">
+                <option value="58">58mm (32 Karakter)</option>
+                <option value="80">80mm (48 Karakter)</option>
+              </select>
+            </div>
+            <div>
+              <label class="label">Auto-Cetak Setelah Bayar</label>
+              <select id="edAutoPrint" class="select" onchange="savePrinterPrefs()">
+                <option value="0">Mati (Manual)</option>
+                <option value="1">Aktif (Otomatis Cetak)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
         <div class="panel">
           <div class="panel-head">
             <span class="panel-title" data-i18n="set_store_head">Pengaturan Toko, Pajak &amp; Keamanan</span>
@@ -976,6 +1067,39 @@
         <span data-i18n="nav_set">Pengaturan</span>
       </button>
     </nav>
+  </div>
+
+  <!-- MODAL MANAJEMEN PRINTER THERMAL BLUETOOTH & USB OTG -->
+  <div id="modalPrinter" class="modal-overlay hidden" onclick="if(event.target===this) closeModal('modalPrinter')">
+    <div class="modal-box">
+      <div class="panel-head">
+        <span class="panel-title">Koneksi Printer Thermal (ESC/POS)</span>
+        <button class="btn btn-outline btn-xs" onclick="closeModal('modalPrinter')">Tutup</button>
+      </div>
+
+      <div id="modalPrinterStatusCard" class="printer-status-card">
+        <div>
+          <div style="font-weight:800; font-size:13.5px;" id="modalPrinterStatusTitle">Status: Tidak Terhubung</div>
+          <div style="font-size:11.5px; color:var(--text-sub);" id="modalPrinterStatusDesc">Pastikan Bluetooth HP aktif &amp; printer sudah di-Pair di Pengaturan Android.</div>
+        </div>
+        <button id="btnDisconnectBt" class="btn btn-danger btn-xs hidden" onclick="disconnectBluetoothPrinter()">Putus</button>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:12px;">
+        <button class="btn btn-accent" onclick="scanPairedBluetoothPrinters()">🔍 Cari Printer Bluetooth</button>
+        <button class="btn btn-emerald" onclick="testPrintThermal()">🧾 Tes Cetak Struk</button>
+      </div>
+
+      <div class="label">Daftar Perangkat Bluetooth Terpasang (Paired):</div>
+      <div id="btDevicesList" style="max-height:200px; overflow-y:auto; border:1px solid var(--border); border-radius:12px; padding:6px 12px; margin-bottom:12px; background:var(--bg-subtle);">
+        <p style="font-size:12px; color:var(--text-muted); text-align:center; padding:14px 0;">Tekan "Cari Printer Bluetooth" untuk menampilkan daftar printer thermal.</p>
+      </div>
+
+      <div style="background:var(--amber-soft); border:1px solid #fcd34d; border-radius:12px; padding:10px 12px; font-size:11.5px; color:#92400e;">
+        <strong>Menggunakan Printer Kabel USB OTG?</strong><br>
+        Colokkan kabel OTG ke HP/Tablet, lalu pada jendela struk tekan tombol <strong>"Cetak USB / Sistem"</strong> (mendukung RawBT / Android Print Service).
+      </div>
+    </div>
   </div>
 
   <!-- MODAL CHECKOUT -->
@@ -1182,7 +1306,7 @@
     </div>
   </div>
 
-  <!-- MODAL DOKUMEN CETAK & UNDUH PDF LANGSUNG -->
+  <!-- MODAL DOKUMEN CETAK BLUETOOTH, USB OTG, PDF & WHATSAPP -->
   <div id="modalReceipt" class="modal-overlay hidden" onclick="if(event.target===this) closeModal('modalReceipt')">
     <div class="modal-box" style="max-width:660px;">
       <div class="panel-head">
@@ -1199,6 +1323,12 @@
       </div>
 
       <div id="printTarget"></div>
+
+      <!-- Tombol Cetak Langsung ke Printer Thermal Bluetooth & USB OTG -->
+      <div id="directPrintButtons" class="grid-2" style="margin-bottom:8px;">
+        <button class="btn btn-primary" onclick="printCurrentTxBluetooth()">🖨️ Cetak Bluetooth</button>
+        <button class="btn btn-outline" onclick="printUsbOrSystem()">🔌 Cetak USB / Sistem</button>
+      </div>
 
       <div class="grid-2" id="docActionButtons">
         <button class="btn btn-emerald" onclick="sendWhatsAppReceipt()" data-i18n="btn_wa_receipt">Kirim ke WhatsApp</button>
@@ -1440,6 +1570,8 @@
       transactions: JSON.parse(localStorage.getItem('kp_transactions') || '[]'),
       heldOrders: JSON.parse(localStorage.getItem('kp_held') || '[]'),
       shift: JSON.parse(localStorage.getItem('kp_shift') || '{"opening":0,"cashSales":0}'),
+      printer: JSON.parse(localStorage.getItem('kp_printer') || '{"mac":"","name":"","paperWidth":58,"autoPrint":false}'),
+      btConnected: false,
       autoReopen: localStorage.getItem('kp_autoreopen') === '1',
       soundOn: localStorage.getItem('kp_sound') !== '0',
       cart: [],
@@ -1475,6 +1607,276 @@
 
     function tr(key) {
       return (I18N[AppState.lang] && I18N[AppState.lang][key]) || I18N.id[key] || key;
+    }
+
+    /* =========================================================
+       ENGINE PRINTER THERMAL BLUETOOTH ESC/POS & USB OTG
+       ========================================================= */
+    function savePrinterPrefs() {
+      AppState.printer.paperWidth = Number(document.getElementById('edPaperWidth').value || 58);
+      AppState.printer.autoPrint = document.getElementById('edAutoPrint').value === '1';
+      saveStore('kp_printer', AppState.printer);
+      showNotify('Pengaturan Printer Disimpan', `Kertas ${AppState.printer.paperWidth}mm, Auto-Cetak: ${AppState.printer.autoPrint ? 'Aktif' : 'Mati'}.`);
+    }
+
+    function updatePrinterUI() {
+      const hdrBtn = document.getElementById('btnPrinterHeader');
+      const hdrLbl = document.getElementById('lblBtHeader');
+      const pill = document.getElementById('posPrinterPill');
+      const setCard = document.getElementById('settingsPrinterCard');
+      const setName = document.getElementById('setPrinterName');
+      const modalTitle = document.getElementById('modalPrinterStatusTitle');
+      const modalCard = document.getElementById('modalPrinterStatusCard');
+      const btnDisc = document.getElementById('btnDisconnectBt');
+
+      if (AppState.btConnected && AppState.printer.name) {
+        if (hdrBtn) hdrBtn.classList.add('bt-connected');
+        if (hdrLbl) hdrLbl.textContent = 'BT OK';
+        if (pill) {
+          pill.textContent = `🖨️ BT: ${AppState.printer.name}`;
+          pill.classList.add('bt-ready');
+        }
+        if (setCard) setCard.classList.add('connected');
+        if (setName) setName.textContent = `Terhubung: ${AppState.printer.name} (${AppState.printer.mac})`;
+        if (modalCard) modalCard.classList.add('connected');
+        if (modalTitle) modalTitle.textContent = `Terhubung: ${AppState.printer.name}`;
+        if (btnDisc) btnDisc.classList.remove('hidden');
+      } else {
+        if (hdrBtn) hdrBtn.classList.remove('bt-connected');
+        if (hdrLbl) hdrLbl.textContent = 'Printer';
+        if (pill) {
+          pill.textContent = AppState.printer.name ? `🖨️ Printer: ${AppState.printer.name} (Siaga)` : '🖨️ Printer: Belum Terhubung';
+          pill.classList.remove('bt-ready');
+        }
+        if (setCard) setCard.classList.remove('connected');
+        if (setName) setName.textContent = AppState.printer.name ? `Tersimpan: ${AppState.printer.name} (Klik untuk sambung)` : 'Belum Terhubung ke Printer Bluetooth';
+        if (modalCard) modalCard.classList.remove('connected');
+        if (modalTitle) modalTitle.textContent = 'Status: Tidak Terhubung';
+        if (btnDisc) btnDisc.classList.add('hidden');
+      }
+    }
+
+    function openPrinterModal() {
+      updatePrinterUI();
+      openModal('modalPrinter');
+      if (window.bluetoothSerial) {
+        scanPairedBluetoothPrinters(true);
+      }
+    }
+
+    function scanPairedBluetoothPrinters(silent = false) {
+      const listEl = document.getElementById('btDevicesList');
+      if (!window.bluetoothSerial) {
+        listEl.innerHTML = `<p style="font-size:12px; color:var(--rose); text-align:center; padding:12px 0;">Plugin Bluetooth Native hanya aktif di aplikasi Android APK. Pada browser, gunakan tombol "Cetak USB / Sistem".</p>`;
+        if (!silent) showNotify('Mode Browser Web', 'Koneksi Bluetooth Serial langsung berjalan di APK Android. Anda tetap dapat mencetak lewat USB / Sistem Print.', 'warning');
+        return;
+      }
+
+      listEl.innerHTML = `<p style="font-size:12px; color:var(--text-sub); text-align:center; padding:12px 0;">Memindai perangkat Bluetooth terpasang...</p>`;
+      window.bluetoothSerial.list(
+        devices => {
+          if (!devices || devices.length === 0) {
+            listEl.innerHTML = `<p style="font-size:12px; color:var(--text-muted); text-align:center; padding:12px 0;">Tidak ditemukan perangkat Bluetooth. Lakukan Pairing printer di Pengaturan Bluetooth HP terlebih dahulu.</p>`;
+            return;
+          }
+          listEl.innerHTML = devices.map(d => {
+            const addr = d.address || d.id;
+            const isCurrent = AppState.btConnected && AppState.printer.mac === addr;
+            return `
+              <div class="cart-line">
+                <div>
+                  <div style="font-weight:800; font-size:13px;">${d.name || 'Printer Thermal'}</div>
+                  <div style="font-size:11px; color:var(--text-sub);">${addr}</div>
+                </div>
+                <button class="btn ${isCurrent ? 'btn-emerald' : 'btn-primary'} btn-xs" onclick="connectBluetoothPrinter('${addr}', '${(d.name || 'Printer Thermal').replace(/'/g, '')}')">
+                  ${isCurrent ? 'Terhubung' : 'Hubungkan'}
+                </button>
+              </div>
+            `;
+          }).join('');
+        },
+        err => {
+          listEl.innerHTML = `<p style="font-size:12px; color:var(--rose); text-align:center; padding:12px 0;">Gagal mengakses Bluetooth: ${err}</p>`;
+          if (!silent) showNotify('Bluetooth Nonaktif', 'Aktifkan Bluetooth dan izinkan akses perangkat di sekitar pada pengaturan HP.', 'error');
+        }
+      );
+    }
+
+    function connectBluetoothPrinter(mac, name, silent = false) {
+      if (!window.bluetoothSerial) return;
+      if (!silent) showNotify('Menghubungkan Printer...', `Sedang menyambungkan ke ${name}...`);
+
+      window.bluetoothSerial.connect(
+        mac,
+        () => {
+          AppState.btConnected = true;
+          AppState.printer.mac = mac;
+          AppState.printer.name = name;
+          saveStore('kp_printer', AppState.printer);
+          updatePrinterUI();
+          scanPairedBluetoothPrinters(true);
+          playTone('cash');
+          if (!silent) showNotify('Printer Terhubung', `Berhasil terhubung ke ${name}. Siap cetak struk!`);
+        },
+        err => {
+          AppState.btConnected = false;
+          updatePrinterUI();
+          if (!silent) showNotify('Koneksi Gagal', `Tidak dapat terhubung ke ${name}. Pastikan printer menyala & kertas terpasang.`, 'error');
+        }
+      );
+    }
+
+    function disconnectBluetoothPrinter() {
+      if (window.bluetoothSerial) {
+        window.bluetoothSerial.disconnect(() => {}, () => {});
+      }
+      AppState.btConnected = false;
+      updatePrinterUI();
+      scanPairedBluetoothPrinters(true);
+      showNotify('Koneksi Diputus', 'Koneksi ke printer Bluetooth telah diputus.');
+    }
+
+    function cleanAscii(str) {
+      return String(str || '').replace(/[^\x20-\x7E]/g, ' ');
+    }
+
+    function formatEscPosLine(left, right, width) {
+      const l = cleanAscii(left);
+      const r = cleanAscii(right);
+      const spaceCount = Math.max(1, width - l.length - r.length);
+      return l + ' '.repeat(spaceCount) + r + '\n';
+    }
+
+    function buildEscPosReceiptText(tx) {
+      const w = AppState.printer.paperWidth === 80 ? 48 : 32;
+      const lineDash = '-'.repeat(w) + '\n';
+      const ESC = '\x1B';
+      const GS = '\x1D';
+
+      let out = ESC + '@'; // Initialize printer
+      out += ESC + 'a\x01'; // Center align
+      out += ESC + 'E\x01'; // Bold ON
+      out += cleanAscii(AppState.config.name).toUpperCase() + '\n';
+      out += ESC + 'E\x00'; // Bold OFF
+      if (AppState.config.address) {
+        out += cleanAscii(AppState.config.address) + '\n';
+      }
+      if (tx.isVoid) {
+        out += '*** TRANSAKSI DIBATALKAN ***\n';
+      }
+      out += lineDash;
+
+      out += ESC + 'a\x00'; // Left align
+      out += formatEscPosLine(tx.id, tx.method + (tx.isVoid ? ' (VOID)' : ''), w);
+      out += formatEscPosLine('Kasir: ' + AppState.config.username, tx.customerName.slice(0, 14), w);
+      out += cleanAscii(tx.dateStr) + '\n';
+      out += lineDash;
+
+      (tx.items || []).forEach(item => {
+        out += cleanAscii(item.name) + '\n';
+        out += formatEscPosLine(`  ${item.qty} x ${fmt(item.price)}`, fmt(item.qty * item.price), w);
+      });
+
+      out += lineDash;
+      if (tx.disc > 0) out += formatEscPosLine('Diskon', '-' + fmt(tx.disc), w);
+      if (tx.tax > 0) out += formatEscPosLine('Pajak', fmt(tx.tax), w);
+
+      out += ESC + 'E\x01';
+      out += formatEscPosLine('TOTAL', fmt(tx.total), w);
+      out += ESC + 'E\x00';
+      out += formatEscPosLine('Bayar', fmt(tx.paid), w);
+      out += formatEscPosLine('Kembali', fmt(tx.change), w);
+      out += lineDash;
+
+      out += ESC + 'a\x01'; // Center align
+      if (AppState.config.footerNote) {
+        out += cleanAscii(AppState.config.footerNote) + '\n';
+      }
+      out += '\n\n\n';
+      out += GS + 'V\x41\x03'; // Auto cut jika didukung printer
+      return out;
+    }
+
+    function sendRawToBluetooth(escPosString, successMsg = 'Struk berhasil dicetak ke printer thermal.') {
+      if (!window.bluetoothSerial) {
+        showNotify('Bluetooth Tidak Tersedia', 'Gunakan APK Android untuk mencetak langsung ke Bluetooth, atau klik "Cetak USB / Sistem".', 'warning');
+        return;
+      }
+
+      const executeWrite = () => {
+        window.bluetoothSerial.write(
+          escPosString,
+          () => {
+            playTone('beep');
+            showNotify('Cetak Berhasil', successMsg);
+          },
+          err => {
+            AppState.btConnected = false;
+            updatePrinterUI();
+            showNotify('Gagal Mencetak', 'Koneksi printer terputus. Silakan hubungkan ulang printer Bluetooth.', 'error');
+          }
+        );
+      };
+
+      window.bluetoothSerial.isConnected(
+        () => {
+          AppState.btConnected = true;
+          updatePrinterUI();
+          executeWrite();
+        },
+        () => {
+          if (AppState.printer.mac) {
+            window.bluetoothSerial.connect(
+              AppState.printer.mac,
+              () => {
+                AppState.btConnected = true;
+                updatePrinterUI();
+                executeWrite();
+              },
+              () => {
+                openPrinterModal();
+                showNotify('Printer Belum Terhubung', 'Pilih printer thermal Bluetooth Anda terlebih dahulu.', 'warning');
+              }
+            );
+          } else {
+            openPrinterModal();
+            showNotify('Pilih Printer', 'Pilih perangkat printer thermal Bluetooth Anda terlebih dahulu.', 'warning');
+          }
+        }
+      );
+    }
+
+    function printCurrentTxBluetooth() {
+      if (!AppState.currentDocTx) {
+        showNotify('Bukan Struk Kasir', 'Cetak Bluetooth ESC/POS khusus untuk struk transaksi kasir.', 'warning');
+        return;
+      }
+      const raw = buildEscPosReceiptText(AppState.currentDocTx);
+      sendRawToBluetooth(raw, `Struk ${AppState.currentDocTx.id} selesai dicetak.`);
+    }
+
+    function testPrintThermal() {
+      const dummyTx = {
+        id: 'TEST-001',
+        method: 'CASH',
+        isVoid: false,
+        customerName: 'Tes Printer',
+        dateStr: new Date().toLocaleString('id-ID'),
+        items: [
+          { name: 'Tes Koneksi Printer Thermal', qty: 1, price: 10000 }
+        ],
+        disc: 0,
+        tax: 0,
+        total: 10000,
+        paid: 10000,
+        change: 0
+      };
+      const raw = buildEscPosReceiptText(dummyTx);
+      sendRawToBluetooth(raw, 'Struk uji coba berhasil dicetak!');
+    }
+
+    function printUsbOrSystem() {
+      window.print();
     }
 
     /* =========================================================
@@ -1651,6 +2053,12 @@
       syncTranslations();
       document.getElementById('btnSoundToggle').textContent = AppState.soundOn ? '🔊' : '🔇';
 
+      document.addEventListener('deviceready', () => {
+        if (window.bluetoothSerial && AppState.printer.mac) {
+          connectBluetoothPrinter(AppState.printer.mac, AppState.printer.name, true);
+        }
+      }, false);
+
       setTimeout(() => {
         const splash = document.getElementById('splashScreen');
         splash.classList.add('fade-out');
@@ -1792,6 +2200,10 @@
 
       document.getElementById('chkAutoReopen').checked = AppState.autoReopen;
       document.getElementById('lblAutoReopenState').textContent = AppState.autoReopen ? 'ON' : 'OFF';
+
+      document.getElementById('edPaperWidth').value = String(AppState.printer.paperWidth || 58);
+      document.getElementById('edAutoPrint').value = AppState.printer.autoPrint ? '1' : '0';
+      updatePrinterUI();
 
       AppState.tempLogo = AppState.config.logo || FALLBACK_LOGO;
       document.getElementById('imgLogoEdit').src = AppState.tempLogo;
@@ -2275,6 +2687,11 @@
       renderCatalog();
       playTone('cash');
 
+      // Auto-Cetak Bluetooth jika diaktifkan di Pengaturan
+      if (AppState.printer.autoPrint && window.bluetoothSerial) {
+        sendRawToBluetooth(buildEscPosReceiptText(tx), `Struk ${tx.id} otomatis dicetak.`);
+      }
+
       if (AppState.autoReopen) {
         showNotify('Transaksi Selesai', `${tx.id} sebesar ${fmt(tx.total)} tercatat. Layar siap untuk pembeli berikutnya.`);
         document.getElementById('posSearch').focus();
@@ -2298,7 +2715,6 @@
           tx.isVoid = true;
           tx.isPaid = false;
 
-          // Kembalikan stok barang non-unlimited
           (tx.items || []).forEach(item => {
             const p = AppState.products.find(x => x.id === item.id);
             if (p && !p.unlimited) {
@@ -2307,7 +2723,6 @@
           });
           saveStore('kp_products', AppState.products);
 
-          // Koreksi kas tunai shift jika sebelumnya tunai
           if ((tx.method || '').startsWith('CASH')) {
             AppState.shift.cashSales = Math.max(0, AppState.shift.cashSales - tx.total);
             saveStore('kp_shift', AppState.shift);
@@ -2483,6 +2898,7 @@
       AppState.currentDocMode = 'tx';
       AppState.currentDocTx = tx;
       document.getElementById('docFormatSwitcher').classList.remove('hidden');
+      document.getElementById('directPrintButtons').classList.remove('hidden');
       document.getElementById('docActionButtons').classList.remove('hidden');
       document.getElementById('docModalTitle').textContent = tx.id + (tx.isVoid ? ' (BATAL)' : '');
       document.getElementById('btnVoidInsideModal').classList.toggle('hidden', !!tx.isVoid);
@@ -2621,6 +3037,7 @@
       AppState.currentDocMode = 'report';
       AppState.currentDocTx = null;
       document.getElementById('docFormatSwitcher').classList.add('hidden');
+      document.getElementById('directPrintButtons').classList.add('hidden');
       document.getElementById('btnVoidInsideModal').classList.add('hidden');
       document.getElementById('docModalTitle').textContent = tr('btn_report_a4');
 
