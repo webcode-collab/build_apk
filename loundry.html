@@ -1,0 +1,1536 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="author" content="U.Heri Mukti, S.Tr.Kom" />
+  <meta name="copyright" content="Copyright © 2026 U.Heri Mukti, S.Tr.Kom - Factory Tools & Apps" />
+  <title>LaundryPro Enterprise</title>
+  <style>
+    :root {
+      --bg-app: #f0f9ff;
+      --bg-card: #ffffff;
+      --bg-subtle: #f8fafc;
+      --primary: #0f172a;
+      --accent: #0284c7;
+      --accent-soft: #e0f2fe;
+      --emerald: #059669;
+      --emerald-soft: #d1fae5;
+      --amber: #d97706;
+      --amber-soft: #fef3c7;
+      --purple: #7c3aed;
+      --purple-soft: #ede9fe;
+      --rose: #e11d48;
+      --rose-soft: #ffe4e6;
+      --text-main: #0f172a;
+      --text-sub: #475569;
+      --text-muted: #94a3b8;
+      --border: #e2e8f0;
+      --shadow-xs: 0 2px 6px rgba(15, 23, 42, 0.04);
+      --shadow-sm: 0 8px 20px -4px rgba(15, 23, 42, 0.08);
+      --shadow-md: 0 12px 28px -6px rgba(15, 23, 42, 0.14);
+      --shadow-lg: 0 24px 48px -12px rgba(15, 23, 42, 0.32);
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Roboto", "Segoe UI", Helvetica, Arial, sans-serif !important;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background: var(--bg-app);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      font-size: 14px;
+      line-height: 1.45;
+      overflow-x: hidden;
+    }
+
+    .hidden { display: none !important; }
+
+    /* SPLASH SCREEN */
+    .splash-screen {
+      position: fixed; inset: 0;
+      background: radial-gradient(circle at 80% 15%, #0284c7 0%, #0f172a 58%, #060911 100%);
+      color: #fff; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; z-index: 9999;
+      transition: opacity 0.35s ease, visibility 0.35s ease;
+    }
+    .splash-screen.fade-out { opacity: 0; visibility: hidden; }
+    .splash-badge {
+      width: 86px; height: 86px; border-radius: 26px;
+      background: linear-gradient(135deg, #38bdf8 0%, #0284c7 100%);
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 20px 40px rgba(2, 132, 199, 0.45);
+      margin-bottom: 18px; animation: floatLogo 1.6s infinite ease-in-out;
+    }
+    @keyframes floatLogo {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-6px) scale(1.04); }
+    }
+    .splash-title { font-size: 26px; font-weight: 800; letter-spacing: -0.5px; }
+    .splash-sub { font-size: 11px; color: #7dd3fc; margin-top: 4px; letter-spacing: 1.2px; font-weight: 700; }
+    .splash-bar-wrap { width: 210px; height: 5px; background: rgba(255,255,255,0.14); border-radius: 99px; overflow: hidden; margin-top: 28px; }
+    .splash-bar-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #38bdf8, #34d399); border-radius: 99px; animation: loadProgress 1.95s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    @keyframes loadProgress { 0% { width: 0%; } 100% { width: 100%; } }
+
+    /* NOTIFY & CONFIRM */
+    .notify-overlay {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65); backdrop-filter: blur(5px);
+      display: flex; align-items: center; justify-content: center; padding: 20px; z-index: 9500;
+    }
+    .notify-card {
+      width: 100%; max-width: 345px; background: #fff; border-radius: 24px;
+      padding: 26px 22px 22px; text-align: center; box-shadow: var(--shadow-lg);
+      animation: popScale 0.22s ease;
+    }
+    @keyframes popScale { from { transform: scale(0.85); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    .notify-icon { width: 62px; height: 62px; border-radius: 50%; margin: 0 auto 14px; display: flex; align-items: center; justify-content: center; }
+    .notify-icon.success { background: var(--emerald-soft); color: var(--emerald); }
+    .notify-icon.warning { background: var(--amber-soft); color: var(--amber); }
+    .notify-icon.error { background: var(--rose-soft); color: var(--rose); }
+    .notify-title { font-size: 18px; font-weight: 800; margin-bottom: 6px; }
+    .notify-desc { font-size: 13px; color: var(--text-sub); margin-bottom: 18px; line-height: 1.5; }
+
+    /* FORM & BUTTONS */
+    .label { display: block; font-size: 12px; font-weight: 700; color: var(--text-sub); margin-bottom: 5px; }
+    .input, .select {
+      width: 100%; height: 43px; padding: 0 12px; border-radius: 12px;
+      border: 1.5px solid var(--border); background: var(--bg-card);
+      color: var(--text-main); font-size: 13.5px; font-weight: 500;
+    }
+    .input:disabled { background: #e2e8f0; color: #475569; font-weight: 700; }
+    .input:focus, .select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.14); }
+    .form-group { margin-bottom: 11px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+
+    .btn {
+      height: 43px; padding: 0 14px; border-radius: 12px; border: 1px solid transparent;
+      font-size: 13px; font-weight: 700; cursor: pointer; display: inline-flex;
+      align-items: center; justify-content: center; gap: 6px; transition: transform 0.1s;
+    }
+    .btn:active { transform: scale(0.96); }
+    .btn-block { width: 100%; }
+    .btn-sm { height: 36px; padding: 0 12px; font-size: 12px; border-radius: 10px; }
+    .btn-xs { height: 30px; padding: 0 9px; font-size: 11px; border-radius: 8px; }
+    .btn-primary { background: linear-gradient(135deg, #0f172a, #1e293b); color: #fff; }
+    .btn-accent { background: linear-gradient(135deg, #0284c7, #0ea5e9); color: #fff; }
+    .btn-emerald { background: linear-gradient(135deg, #059669, #10b981); color: #fff; }
+    .btn-amber { background: var(--amber-soft); color: #b45309; border-color: #fde68a; }
+    .btn-danger { background: var(--rose-soft); color: var(--rose); border-color: #fecdd3; }
+    .btn-outline { background: var(--bg-card); color: var(--text-main); border-color: var(--border); }
+
+    .lang-pill { display: inline-flex; background: var(--bg-app); border: 1px solid var(--border); border-radius: 10px; padding: 2px; }
+    .lang-pill button { border: none; background: transparent; padding: 4px 8px; font-size: 10.5px; font-weight: 800; color: var(--text-sub); border-radius: 7px; cursor: pointer; }
+    .lang-pill button.active { background: var(--primary); color: #fff; }
+
+    /* AUTH SCREENS */
+    .auth-wrapper { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 18px; background: linear-gradient(155deg, #0f172a 0%, #0284c7 46%, #e0f2fe 46.2%, #f0f9ff 100%); }
+    .auth-box { width: 100%; max-width: 440px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 24px; padding: 24px; box-shadow: var(--shadow-lg); }
+    .auth-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .brand-tag { font-size: 10.5px; font-weight: 800; letter-spacing: 0.6px; color: var(--accent); background: var(--accent-soft); padding: 4px 10px; border-radius: 99px; text-transform: uppercase; }
+    .avatar-upload {
+      width: 82px; height: 82px; border-radius: 20px; border: 2px dashed #cbd5e1;
+      background: var(--bg-subtle); margin: 0 auto 14px; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; cursor: pointer; overflow: hidden; text-align: center;
+    }
+    .avatar-upload img { width: 100%; height: 100%; object-fit: cover; }
+    .avatar-upload span { font-size: 10.5px; color: var(--text-sub); font-weight: 700; padding: 6px; }
+    .recovery-banner {
+      background: var(--amber-soft); border: 1px solid #fcd34d; border-radius: 12px;
+      padding: 10px 12px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center;
+    }
+
+    /* HEADER */
+    .app-header {
+      background: linear-gradient(135deg, #0f172a 0%, #0c4a6e 100%);
+      color: #fff; height: 64px; padding: 0 12px;
+      display: flex; align-items: center; justify-content: space-between;
+      position: sticky; top: 0; z-index: 30; box-shadow: 0 6px 18px rgba(15, 23, 42, 0.2);
+    }
+    .header-left { display: flex; align-items: center; gap: 9px; min-width: 0; }
+    .header-logo { width: 38px; height: 38px; border-radius: 11px; background: #0284c7; border: 2px solid rgba(255,255,255,0.28); object-fit: cover; flex-shrink: 0; }
+    .header-title { font-size: 15px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .header-sub { font-size: 10.5px; color: #7dd3fc; font-weight: 600; }
+    .header-right { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+    .header-btn {
+      background: rgba(255,255,255,0.12); color: #fff; border: 1px solid rgba(255,255,255,0.2);
+      height: 32px; padding: 0 8px; border-radius: 9px; font-size: 11px; font-weight: 700; cursor: pointer;
+    }
+    .header-btn.bt-connected { background: rgba(16,185,129,0.25); border-color: #34d399; color: #a7f3d0; }
+
+    /* WORKSPACE */
+    .workspace { flex: 1; max-width: 1080px; width: 100%; margin: 0 auto; padding: 13px 13px 100px; }
+    .hero-card {
+      background: linear-gradient(135deg, #0c4a6e 0%, #0284c7 100%);
+      color: #fff; border-radius: 18px; padding: 14px 16px; margin-bottom: 12px;
+      box-shadow: var(--shadow-md);
+    }
+    .hero-top { display: flex; justify-content: space-between; align-items: flex-start; }
+    .hero-lbl { font-size: 10.5px; color: #bae6fd; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
+    .hero-val { font-size: 21px; font-weight: 800; margin-top: 2px; }
+    .hero-pills { display: flex; gap: 6px; margin-top: 9px; flex-wrap: wrap; }
+    .hero-pill { background: rgba(255,255,255,0.16); padding: 4px 9px; border-radius: 8px; font-size: 11px; font-weight: 700; }
+
+    .chip-strip { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 6px; scrollbar-width: none; }
+    .chip-strip::-webkit-scrollbar { display: none; }
+    .chip { padding: 7px 14px; border-radius: 99px; background: var(--bg-card); border: 1px solid var(--border); color: var(--text-sub); font-size: 12px; font-weight: 700; white-space: nowrap; cursor: pointer; }
+    .chip.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+    .panel { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 15px; margin-bottom: 12px; box-shadow: var(--shadow-xs); }
+    .panel-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 11px; padding-bottom: 8px; border-bottom: 1px solid var(--border); gap: 8px; }
+    .panel-title { font-size: 15px; font-weight: 800; }
+
+    .order-card {
+      background: var(--bg-card); border: 1.5px solid var(--border); border-radius: 16px;
+      padding: 13px; margin-bottom: 10px; box-shadow: var(--shadow-xs);
+    }
+    .order-card.overdue { border-color: var(--rose); background: #fff1f2; }
+    .order-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 5px; }
+    .order-id { font-size: 12px; font-weight: 800; color: var(--accent); }
+    .order-cust { font-size: 14.5px; font-weight: 800; color: var(--text-main); }
+    .order-meta { font-size: 12px; color: var(--text-sub); margin-bottom: 7px; line-height: 1.5; }
+    .order-actions { display: flex; gap: 5px; flex-wrap: wrap; border-top: 1px dashed var(--border); padding-top: 8px; margin-top: 7px; }
+
+    .badge { display: inline-block; padding: 3px 7px; border-radius: 6px; font-size: 10px; font-weight: 800; }
+    .st-antrean { background: #e2e8f0; color: #334155; }
+    .st-dicuci { background: #e0f2fe; color: #0369a1; }
+    .st-setrika { background: var(--purple-soft); color: var(--purple); }
+    .st-siap { background: var(--amber-soft); color: #b45309; }
+    .st-selesai { background: var(--emerald-soft); color: var(--emerald); }
+    .pay-lunas { background: var(--emerald-soft); color: var(--emerald); }
+    .pay-belum { background: var(--rose-soft); color: var(--rose); }
+    .pay-dp { background: var(--amber-soft); color: #b45309; }
+
+    .list-row { display: flex; justify-content: space-between; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--border); gap: 8px; }
+    .list-row:last-child { border-bottom: none; }
+
+    /* KPI & CHART */
+    .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; margin-bottom: 12px; }
+    .kpi-card { background: var(--bg-card); border: 1px solid var(--border); border-left: 4px solid var(--accent); border-radius: 14px; padding: 12px; box-shadow: var(--shadow-xs); }
+    .kpi-card.k-green { border-left-color: var(--emerald); }
+    .kpi-card.k-red { border-left-color: var(--rose); }
+    .kpi-card.k-amber { border-left-color: var(--amber); }
+    .kpi-lbl { font-size: 11px; color: var(--text-sub); font-weight: 700; }
+    .kpi-val { font-size: 17px; font-weight: 800; margin-top: 2px; }
+
+    .chart-wrap { display: flex; align-items: flex-end; justify-content: space-between; height: 130px; gap: 7px; padding-top: 14px; }
+    .chart-col { flex: 1; display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end; }
+    .chart-bar { width: 100%; max-width: 32px; background: linear-gradient(180deg, #0ea5e9, #0c4a6e); border-radius: 6px 6px 0 0; min-height: 6px; }
+    .chart-day { font-size: 10.5px; color: var(--text-sub); margin-top: 5px; font-weight: 700; }
+
+    /* BOTTOM NAV & FAB */
+    .bottom-bar {
+      position: fixed; bottom: 0; left: 0; right: 0; height: 64px; background: var(--bg-card);
+      border-top: 1px solid var(--border); display: flex; z-index: 35; box-shadow: 0 -6px 18px rgba(15,23,42,0.06);
+    }
+    .nav-btn {
+      flex: 1; border: none; background: transparent; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 2px; color: var(--text-muted);
+      font-size: 10.5px; font-weight: 700; cursor: pointer; position: relative;
+    }
+    .nav-btn.active { color: var(--accent); font-weight: 800; }
+    .nav-btn.active::after { content: ""; position: absolute; top: 0; width: 30px; height: 3px; background: var(--accent); border-radius: 0 0 4px 4px; }
+    .nav-btn svg { width: 21px; height: 21px; }
+
+    .fab-add {
+      position: fixed; bottom: 76px; right: 16px; height: 50px; padding: 0 18px;
+      background: linear-gradient(135deg, #0284c7, #0369a1); color: #fff; border: none;
+      border-radius: 99px; font-size: 13.5px; font-weight: 800; box-shadow: 0 10px 24px rgba(2,132,199,0.4);
+      cursor: pointer; z-index: 32; display: flex; align-items: center; gap: 6px;
+    }
+
+    /* FOOTER COPYRIGHT */
+    .app-footer { text-align: center; font-size: 11px; color: var(--text-muted); padding: 12px 0 6px; }
+
+    /* MODAL */
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(15,23,42,0.65); backdrop-filter: blur(4px);
+      display: flex; align-items: flex-end; justify-content: center; z-index: 60;
+    }
+    @media (min-width: 640px) { .modal-overlay { align-items: center; padding: 20px; } }
+    .modal-box {
+      width: 100%; max-width: 580px; background: var(--bg-card); border-radius: 22px 22px 0 0;
+      padding: 18px; max-height: 92vh; overflow-y: auto; box-shadow: var(--shadow-lg);
+    }
+    @media (min-width: 640px) { .modal-box { border-radius: 18px; } }
+
+    .cart-box { background: var(--bg-subtle); border: 1px solid var(--border); border-radius: 12px; padding: 10px; margin-bottom: 10px; }
+    .printer-status-card {
+      background: var(--bg-subtle); border: 1.5px solid var(--border); border-radius: 12px;
+      padding: 11px 13px; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .printer-status-card.connected { background: var(--emerald-soft); border-color: #6ee7b7; }
+
+    .doc-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: var(--bg-app); padding: 4px; border-radius: 10px; margin-bottom: 12px; }
+    .doc-tab { border: none; background: transparent; padding: 8px; font-size: 12px; font-weight: 800; border-radius: 8px; cursor: pointer; color: var(--text-sub); }
+    .doc-tab.active { background: var(--bg-card); color: var(--primary); box-shadow: var(--shadow-xs); }
+
+    .thermal-sheet {
+      max-width: 300px; margin: 0 auto 12px; background: #fff; border: 1px solid #cbd5e1;
+      padding: 14px; border-radius: 8px; font-family: "Courier New", Courier, monospace !important;
+      font-size: 12px; line-height: 1.45;
+    }
+    .thermal-sheet * { font-family: "Courier New", Courier, monospace !important; }
+    .t-center { text-align: center; }
+    .t-dash { border-top: 1px dashed #64748b; margin: 7px 0; }
+    .t-row { display: flex; justify-content: space-between; gap: 6px; }
+
+    .a4-sheet { background: #fff; border: 1px solid #cbd5e1; padding: 18px; border-radius: 8px; font-size: 12px; margin-bottom: 12px; overflow-x: auto; }
+    .a4-header { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #0f172a; padding-bottom: 10px; margin-bottom: 12px; gap: 10px; }
+    .a4-table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 11.5px; }
+    .a4-table th { background: #f1f5f9; border: 1px solid #cbd5e1; padding: 6px 7px; text-align: left; }
+    .a4-table td { border: 1px solid #cbd5e1; padding: 6px 7px; }
+    .a4-signs { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 22px; text-align: center; }
+    .sign-line { border-bottom: 1px solid #334155; height: 46px; margin-bottom: 5px; }
+
+    @media print {
+      body * { visibility: hidden !important; }
+      #printTarget, #printTarget * { visibility: visible !important; }
+      #printTarget { position: fixed !important; left: 0; top: 0; width: 100%; background: #fff; }
+      .thermal-sheet { max-width: 58mm !important; border: none !important; padding: 2mm !important; }
+      .a4-sheet { border: none !important; padding: 6mm !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- SPLASH SCREEN -->
+  <div id="splashScreen" class="splash-screen">
+    <div class="splash-badge">
+      <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="2" width="18" height="20" rx="3"></rect>
+        <line x1="3" y1="7" x2="21" y2="7"></line>
+        <circle cx="12" cy="14" r="4.5"></circle>
+        <path d="M9.5 14.5c1-1 2.5-1 3.5 0s2 1 1.5 0"></path>
+      </svg>
+    </div>
+    <div class="splash-title">LaundryPro</div>
+    <div class="splash-sub">ENTERPRISE LAUNDRY SYSTEM</div>
+    <div class="splash-bar-wrap"><div class="splash-bar-fill"></div></div>
+  </div>
+
+  <!-- NOTIFY & CONFIRM -->
+  <div id="notifyModal" class="notify-overlay hidden" onclick="if(event.target===this) closeModal('notifyModal')">
+    <div class="notify-card">
+      <div id="notifyIconBox" class="notify-icon success">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><polyline points="20 6 9 17 4 12"></polyline></svg>
+      </div>
+      <div id="notifyTitle" class="notify-title">Berhasil</div>
+      <div id="notifyDesc" class="notify-desc">Selesai.</div>
+      <button class="btn btn-primary btn-block" onclick="closeModal('notifyModal')">OK</button>
+    </div>
+  </div>
+
+  <div id="confirmModal" class="notify-overlay hidden" onclick="if(event.target===this) closeModal('confirmModal')">
+    <div class="notify-card">
+      <div class="notify-icon warning">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+      </div>
+      <div id="confirmTitle" class="notify-title">Konfirmasi</div>
+      <div id="confirmDesc" class="notify-desc">Lanjutkan?</div>
+      <div class="grid-2">
+        <button class="btn btn-outline" onclick="closeModal('confirmModal')">Batal</button>
+        <button class="btn btn-danger" id="confirmYesBtn">Ya</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 1. SETUP AWAL TOKO -->
+  <div id="viewSetup" class="auth-wrapper hidden">
+    <div class="auth-box">
+      <div class="auth-header">
+        <span class="brand-tag">LaundryPro • Setup</span>
+        <div class="lang-pill">
+          <button id="langIdSetup" onclick="setLang('id')">ID</button>
+          <button id="langEnSetup" onclick="setLang('en')">EN</button>
+        </div>
+      </div>
+      <h2 style="font-size:19px;font-weight:800;margin-bottom:4px;" data-i18n="setup_head">Registrasi Identitas Laundry</h2>
+      <p style="font-size:12px;color:var(--text-sub);margin-bottom:14px;" data-i18n="setup_desc">Atur profil, logo struk, dan akun keamanan sebelum mulai.</p>
+
+      <div class="avatar-upload" onclick="document.getElementById('fileLogoSetup').click()">
+        <img id="imgLogoSetup" class="hidden" alt="Logo" />
+        <span id="txtLogoSetup" data-i18n="upload_logo">Upload Logo</span>
+      </div>
+      <input type="file" id="fileLogoSetup" accept="image/*" class="hidden" onchange="processLogo(event, 'setup')" />
+
+      <div class="form-group">
+        <label class="label" data-i18n="lbl_store_name">Nama Laundry *</label>
+        <input type="text" id="inStoreName" class="input" placeholder="Berkah Express Laundry" />
+      </div>
+      <div class="form-group">
+        <label class="label" data-i18n="lbl_store_addr">Alamat &amp; No. WA Toko</label>
+        <input type="text" id="inStoreAddr" class="input" placeholder="Jl. Merdeka No. 10 • 0812xxxx" />
+      </div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label class="label" data-i18n="lbl_user">Username Admin *</label>
+          <input type="text" id="inUser" class="input" placeholder="admin" />
+        </div>
+        <div class="form-group">
+          <label class="label" data-i18n="lbl_pass">Password *</label>
+          <input type="password" id="inPass" class="input" placeholder="Min. 4 karakter" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="label" data-i18n="lbl_open_cash">Modal Awal Laci Kas (Rp)</label>
+        <input type="number" id="inOpenCash" class="input" value="0" />
+      </div>
+      <div class="recovery-banner">
+        <div>
+          <div style="font-size:10.5px;font-weight:800;color:#b45309;" data-i18n="rec_lbl">KODE PEMULIHAN (CATAT):</div>
+          <div style="font-size:10.5px;color:var(--text-sub);" data-i18n="rec_hint">Untuk reset jika lupa password.</div>
+        </div>
+        <strong id="outRecoveryCode" style="font-size:17px;letter-spacing:2px;">000000</strong>
+      </div>
+      <button class="btn btn-accent btn-block" onclick="completeSetup()" data-i18n="btn_start">Simpan &amp; Buka Aplikasi</button>
+      <div class="app-footer">© 2026 U.Heri Mukti, S.Tr.Kom • Factory Tools &amp; Apps</div>
+    </div>
+  </div>
+
+  <!-- 2. LOGIN -->
+  <div id="viewLogin" class="auth-wrapper hidden">
+    <div class="auth-box">
+      <div class="auth-header">
+        <span class="brand-tag">LaundryPro Security</span>
+        <div class="lang-pill">
+          <button id="langIdLogin" onclick="setLang('id')">ID</button>
+          <button id="langEnLogin" onclick="setLang('en')">EN</button>
+        </div>
+      </div>
+      <div class="avatar-upload" style="border-style:solid;cursor:default;">
+        <img id="imgLogoLogin" alt="Logo" />
+      </div>
+      <h2 id="titleStoreLogin" style="text-align:center;font-size:18px;font-weight:800;margin-bottom:4px;">LaundryPro</h2>
+      <p style="text-align:center;font-size:12px;color:var(--text-sub);margin-bottom:16px;" data-i18n="login_desc">Masuk untuk mengelola kasir &amp; pesanan laundry</p>
+      <div class="form-group">
+        <label class="label">Username</label>
+        <input type="text" id="loginUser" class="input" />
+      </div>
+      <div class="form-group">
+        <label class="label">Password</label>
+        <input type="password" id="loginPass" class="input" onkeyup="if(event.key==='Enter') handleLogin()" />
+      </div>
+      <button class="btn btn-accent btn-block" onclick="handleLogin()" data-i18n="btn_login">Masuk</button>
+      <button class="btn btn-outline btn-block" style="margin-top:8px;" onclick="openModal('modalReset')" data-i18n="btn_forgot">Lupa Password?</button>
+    </div>
+  </div>
+
+  <!-- 3. WORKSPACE UTAMA -->
+  <div id="viewApp" class="hidden">
+    <header class="app-header">
+      <div class="header-left">
+        <img id="hdrLogo" class="header-logo" alt="Logo" />
+        <div style="min-width:0;">
+          <div id="hdrStoreName" class="header-title">LaundryPro</div>
+          <div class="header-sub" id="hdrMeta">Kasir: admin</div>
+        </div>
+      </div>
+      <div class="header-right">
+        <button class="header-btn" id="btnPrinterHeader" onclick="openPrinterModal()">🖨️ <span id="lblBtHeader">BT</span></button>
+        <button class="header-btn" onclick="openShiftModal()">Shift</button>
+        <div class="lang-pill" style="background:rgba(255,255,255,0.12);border-color:rgba(255,255,255,0.2);">
+          <button id="langIdApp" style="color:#fff;" onclick="setLang('id')">ID</button>
+          <button id="langEnApp" style="color:#fff;" onclick="setLang('en')">EN</button>
+        </div>
+        <button class="header-btn" onclick="lockSession()" data-i18n="btn_lock">Kunci</button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <!-- TAB 1: ORDER -->
+      <section id="secOrders">
+        <div class="hero-card">
+          <div class="hero-top">
+            <div>
+              <div class="hero-lbl" data-i18n="rev_today">Omzet Lunas Hari Ini</div>
+              <div class="hero-val" id="heroRevToday">Rp0</div>
+            </div>
+            <div style="text-align:right;">
+              <div class="hero-lbl" data-i18n="unpaid_lbl">Belum Lunas</div>
+              <div style="font-size:16px;font-weight:800;color:#fde68a;margin-top:2px;" id="heroUnpaid">Rp0</div>
+            </div>
+          </div>
+          <div class="hero-pills">
+            <span class="hero-pill" id="pillAntrean">0 Antrean</span>
+            <span class="hero-pill" id="pillProses">0 Proses</span>
+            <span class="hero-pill" id="pillSiap">0 Siap Ambil</span>
+            <span class="hero-pill" id="pillLate" style="background:rgba(225,29,72,0.45);">0 Terlambat</span>
+          </div>
+        </div>
+
+        <input type="text" id="orderSearch" class="input" style="margin-bottom:9px;" placeholder="Cari no. nota, nama, WA, atau rak..." oninput="renderOrders()" />
+
+        <div class="chip-strip" id="statusFilterStrip">
+          <button class="chip active" onclick="setOrderFilter('ALL', this)">Semua</button>
+          <button class="chip" onclick="setOrderFilter('Antrean', this)">Antrean</button>
+          <button class="chip" onclick="setOrderFilter('Dicuci', this)">Dicuci</button>
+          <button class="chip" onclick="setOrderFilter('Setrika', this)">Setrika</button>
+          <button class="chip" onclick="setOrderFilter('Siap Ambil', this)">Siap Ambil</button>
+          <button class="chip" onclick="setOrderFilter('Selesai', this)">Selesai</button>
+        </div>
+
+        <div id="ordersList"></div>
+      </section>
+
+      <!-- TAB 2: LAYANAN -->
+      <section id="secServices" class="hidden">
+        <div class="panel">
+          <div class="panel-head">
+            <span class="panel-title" data-i18n="srv_title">Daftar Layanan &amp; Tarif</span>
+            <button class="btn btn-accent btn-sm" onclick="openServiceModal()">+ Layanan</button>
+          </div>
+          <div id="servicesList"></div>
+        </div>
+      </section>
+
+      <!-- TAB 3: PELANGGAN -->
+      <section id="secCustomers" class="hidden">
+        <div class="panel">
+          <div class="panel-head">
+            <span class="panel-title" data-i18n="cust_title">Database Pelanggan</span>
+            <button class="btn btn-accent btn-sm" onclick="openCustomerModal()">+ Pelanggan</button>
+          </div>
+          <input type="text" id="custSearch" class="input" style="margin-bottom:10px;" placeholder="Cari nama atau WA..." oninput="renderCustomers()" />
+          <div id="customersList"></div>
+        </div>
+      </section>
+
+      <!-- TAB 4: LAPORAN & PENGELUARAN -->
+      <section id="secReports" class="hidden">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:6px;flex-wrap:wrap;">
+          <select id="repPeriod" class="select" style="width:auto;height:36px;" onchange="renderReports()">
+            <option value="today">Hari Ini</option>
+            <option value="month">Bulan Ini</option>
+            <option value="all">Semua Waktu</option>
+          </select>
+          <div style="display:flex;gap:5px;flex-wrap:wrap;">
+            <button class="btn btn-danger btn-sm" onclick="openExpenseModal()">+ Biaya</button>
+            <button class="btn btn-emerald btn-sm" onclick="openReportPdfModal()">Laporan PDF</button>
+            <button class="btn btn-primary btn-sm" onclick="exportCsv()">CSV Excel</button>
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card"><div class="kpi-lbl">Omzet Lunas</div><div class="kpi-val" id="kpiRev">Rp0</div></div>
+          <div class="kpi-card k-red"><div class="kpi-lbl">Pengeluaran</div><div class="kpi-val" id="kpiExp" style="color:var(--rose);">Rp0</div></div>
+          <div class="kpi-card k-green"><div class="kpi-lbl">Laba Bersih</div><div class="kpi-val" id="kpiProfit" style="color:var(--emerald);">Rp0</div></div>
+          <div class="kpi-card k-amber"><div class="kpi-lbl">Piutang</div><div class="kpi-val" id="kpiDebt" style="color:var(--amber);">Rp0</div></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><span class="panel-title">Grafik Omzet 7 Hari Terakhir</span></div>
+          <div id="salesChart" class="chart-wrap"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><span class="panel-title">Riwayat Pengeluaran Operasional</span></div>
+          <div id="expensesList"></div>
+        </div>
+      </section>
+
+      <!-- TAB 5: SETELAN -->
+      <section id="secSettings" class="hidden">
+        <div class="panel">
+          <div class="panel-head"><span class="panel-title">Printer Thermal (Bluetooth &amp; USB OTG)</span></div>
+          <div id="settingsPrinterCard" class="printer-status-card">
+            <div>
+              <div style="font-weight:800;font-size:13px;" id="setPrinterName">Belum Terhubung</div>
+              <div style="font-size:11px;color:var(--text-sub);">ESC/POS 58mm / 80mm</div>
+            </div>
+            <button class="btn btn-accent btn-sm" onclick="openPrinterModal()">Atur Printer</button>
+          </div>
+          <div class="grid-2">
+            <div>
+              <label class="label">Lebar Kertas</label>
+              <select id="edPaperWidth" class="select" onchange="savePrinterPrefs()">
+                <option value="58">58mm (32 Karakter)</option>
+                <option value="80">80mm (48 Karakter)</option>
+              </select>
+            </div>
+            <div>
+              <label class="label">Auto-Cetak Nota</label>
+              <select id="edAutoPrint" class="select" onchange="savePrinterPrefs()">
+                <option value="0">Mati</option>
+                <option value="1">Aktif</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><span class="panel-title">Profil Usaha &amp; Keamanan</span></div>
+          <div class="avatar-upload" onclick="document.getElementById('fileLogoEdit').click()">
+            <img id="imgLogoEdit" alt="Logo" />
+          </div>
+          <input type="file" id="fileLogoEdit" accept="image/*" class="hidden" onchange="processLogo(event, 'edit')" />
+          <div class="form-group">
+            <label class="label">Nama Laundry *</label>
+            <input type="text" id="edStoreName" class="input" />
+          </div>
+          <div class="form-group">
+            <label class="label">Alamat &amp; No. WA Toko</label>
+            <input type="text" id="edStoreAddr" class="input" />
+          </div>
+          <div class="form-group">
+            <label class="label">Catatan Footer Struk</label>
+            <input type="text" id="edFooterNote" class="input" />
+          </div>
+          <div class="grid-2">
+            <div class="form-group"><label class="label">Username</label><input type="text" id="edUser" class="input" /></div>
+            <div class="form-group"><label class="label">Password Baru (Opsional)</label><input type="password" id="edPass" class="input" placeholder="••••" /></div>
+          </div>
+          <button class="btn btn-primary btn-block" onclick="saveStoreSettings()">Simpan Pengaturan</button>
+          <div class="recovery-banner" style="margin-top:12px;margin-bottom:0;">
+            <span style="font-size:11.5px;font-weight:700;">Kode Pemulihan Akun:</span>
+            <strong id="edRecoveryCode" style="letter-spacing:2px;">------</strong>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><span class="panel-title">Backup &amp; Restore Database (JSON)</span></div>
+          <div class="grid-2">
+            <button class="btn btn-outline" onclick="exportBackup()">Ekspor JSON</button>
+            <button class="btn btn-outline" onclick="document.getElementById('inRestoreFile').click()">Impor JSON</button>
+            <input type="file" id="inRestoreFile" accept=".json" class="hidden" onchange="importBackup(event)" />
+          </div>
+        </div>
+
+        <div class="app-footer">
+          <strong>LaundryPro Enterprise</strong> v2.0 (100% Offline)<br>
+          Copyright © 2026 U.Heri Mukti, S.Tr.Kom • Factory Tools &amp; Apps
+        </div>
+      </section>
+    </main>
+
+    <button class="fab-add" id="fabNewOrder" onclick="openOrderModal()">+ Order Baru</button>
+
+    <nav class="bottom-bar">
+      <button class="nav-btn active" id="navOrders" onclick="switchTab('orders')">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-2 10H7v-2h10v2zm0-4H7V7h10v2zm-4 8H7v-2h6v2z"/></svg>
+        <span data-i18n="nav_order">Order</span>
+      </button>
+      <button class="nav-btn" id="navServices" onclick="switchTab('services')">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M21.41 11.58l-9-9C12.05 2.22 11.55 2 11 2H4c-1.1 0-2 .9-2 2v7c0 .55.22 1.05.59 1.42l9 9c.36.36.86.58 1.41.58s1.05-.22 1.41-.59l7-7c.37-.36.59-.86.59-1.41s-.23-1.06-.59-1.42z"/></svg>
+        <span data-i18n="nav_srv">Layanan</span>
+      </button>
+      <button class="nav-btn" id="navCustomers" onclick="switchTab('customers')">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5s-3 1.34-3 3 1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+        <span data-i18n="nav_cust">Pelanggan</span>
+      </button>
+      <button class="nav-btn" id="navReports" onclick="switchTab('reports')">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM9 17H7v-7h2v7zm4 0h-2V7h2v10zm4 0h-2v-4h2v4z"/></svg>
+        <span data-i18n="nav_rep">Laporan</span>
+      </button>
+      <button class="nav-btn" id="navSettings" onclick="switchTab('settings')">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.14 12.94c.04-.3.06-.61.06-.94s-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.488.488 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>
+        <span data-i18n="nav_set">Setelan</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- MODAL MULTI-LAYANAN ORDER -->
+  <div id="modalOrder" class="modal-overlay hidden" onclick="if(event.target===this) closeModal('modalOrder')">
+    <div class="modal-box">
+      <div class="panel-head">
+        <span class="panel-title" id="orderModalTitle">Order Laundry Baru</span>
+        <button class="btn btn-outline btn-xs" onclick="closeModal('modalOrder')">Tutup</button>
+      </div>
+      <input type="hidden" id="oEditId" />
+      <div class="grid-2">
+        <div class="form-group">
+          <label class="label">Nama Pelanggan *</label>
+          <input type="text" id="oCustName" class="input" list="custDatalist" placeholder="Nama..." oninput="autoFillPhone()" />
+          <datalist id="custDatalist"></datalist>
+        </div>
+        <div class="form-group">
+          <label class="label">No. WA (628xxx)</label>
+          <input type="tel" id="oCustPhone" class="input" placeholder="62812xxxx" />
+        </div>
+      </div>
+
+      <!-- MULTI-LAYANAN BUILDER -->
+      <div class="cart-box">
+        <label class="label">Tambah Layanan ke Nota (Bisa lebih dari 1)</label>
+        <div style="display:flex;gap:6px;margin-bottom:8px;">
+          <select id="oPickService" class="select" style="flex:1;"></select>
+          <input type="number" step="0.1" id="oPickQty" class="input" value="1" style="width:74px;" placeholder="Qty" />
+          <button type="button" class="btn btn-accent btn-sm" style="height:43px;" onclick="addOrderCartItem()">+</button>
+        </div>
+        <div id="oCartItemsList"></div>
+      </div>
+
+      <div class="grid-3">
+        <div class="form-group"><label class="label">Diskon (Rp)</label><input type="number" id="oDisc" class="input" value="0" oninput="recalcOrderCart()" /></div>
+        <div class="form-group"><label class="label">No. Rak</label><input type="text" id="oRack" class="input" placeholder="A1" /></div>
+        <div class="form-group"><label class="label">Parfum</label>
+          <select id="oPerfume" class="select"><option>Sakura</option><option>Ocean Fresh</option><option>Snappy</option><option>Akasia</option><option>Tanpa Parfum</option></select>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="form-group"><label class="label">Status Cucian</label>
+          <select id="oStatus" class="select"><option>Antrean</option><option>Dicuci</option><option>Setrika</option><option>Siap Ambil</option><option>Selesai</option></select>
+        </div>
+        <div class="form-group"><label class="label">Metode Bayar</label>
+          <select id="oPayMethod" class="select"><option value="Tunai">Tunai</option><option value="QRIS">QRIS</option><option value="Transfer">Transfer</option></select>
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <div class="form-group"><label class="label">Status Bayar</label>
+          <select id="oPayStatus" class="select" onchange="recalcOrderCart()"><option value="Lunas">Lunas</option><option value="Belum Lunas">Belum Lunas</option><option value="DP">DP</option></select>
+        </div>
+        <div class="form-group"><label class="label">Uang Diterima</label><input type="number" id="oCashRecv" class="input" value="0" oninput="recalcOrderCart()" /></div>
+        <div class="form-group"><label class="label">Kembalian</label><input type="text" id="oChangeOut" class="input" value="Rp0" disabled /></div>
+      </div>
+
+      <div class="form-group"><label class="label">Catatan Khusus</label><input type="text" id="oNote" class="input" placeholder="Opsional..." /></div>
+
+      <div style="background:var(--accent-soft);border-radius:12px;padding:10px 13px;margin-bottom:11px;display:flex;justify-content:space-between;align-items:center;">
+        <div>
+          <div style="font-size:11px;font-weight:700;color:#0369a1;">Total Tagihan</div>
+          <div id="oDuePreview" style="font-size:10.5px;color:#0c4a6e;">Estimasi selesai: -</div>
+        </div>
+        <strong id="oTotalPreview" style="font-size:18px;color:var(--primary);">Rp0</strong>
+      </div>
+      <button class="btn btn-accent btn-block" onclick="saveOrder()">Simpan Order Laundry</button>
+    </div>
+  </div>
+
+  <!-- MODAL LAYANAN -->
+  <div id="modalService" class="modal-overlay hidden" onclick="if(event.target===this) closeModal('modalService')">
+    <div class="modal-box">
+      <div class="panel-head"><span class="panel-title" id="srvModalTitle">Tambah Layanan</span><button class="btn btn-outline btn-xs" onclick="closeModal('modalService')">Batal</button></div>
+      <input type="hidden" id="sEditId" />
+      <div class="form-group"><label class="label">Nama Layanan *</label><input type="text" id="sName" class="input" placeholder="Cuci Komplit Reguler" /></div>
+      <div class="grid-3">
+        <div class="form-group"><label class="label">Satuan</label><select id="sUnit" class="select"><option value="kg">kg</option><option value="pcs">pcs</option><option value="pasang">pasang</option><option value="meter">meter</option></select></div>
+        <div class="form-group"><label class="label">Harga (Rp) *</label><input type="number" id="sPrice" class="input" /></div>
+        <div class="form-group"><label class="label">Durasi (Jam)</label><input type="number" id="sHours" class="input" value="48" /></div>
+      </div>
+      <button class="btn btn-primary btn-block" onclick="saveService()">Simpan Layanan</button>
+    </div>
+  </div>
+
+  <!-- MODAL PELANGGAN -->
+  <div id="modalCustomer" class="modal-overlay hidden" onclick="if(event.target===this) closeModal('modalCustomer')">
+    <div class="modal-box">
+      <div class="panel-head"><span class="panel-title" id="custModalTitle">Tambah Pelanggan</span><button class="btn btn-outline btn-xs" onclick="closeModal('modalCustomer')">Batal</button></div>
+      <input type="hidden" id="cEditId" />
+      <div class="form-group"><label class="label">Nama Lengkap *</label><input type="text" id="cName" class="input" /></div>
+      <div class="form-group"><label class="label">No. WA (628xxx)</label><input type="tel" id="cPhone" class="input" /></div>
+      <div class="form-group"><label class="label">Alamat</label><input type="text" id="cAddr" class="input" /></div>
+      <button class="btn btn-primary btn-block" onclick="saveCustomer()">Simpan Pelanggan</button>
+    </div>
+  </div>
+
+  <!-- MODAL PENGELUARAN -->
+  <div id="modalExpense" class="modal-overlay hidden" onclick="if(event.target===this) closeModal('modalExpense')">
+    <div class="modal-box">
+      <div class="panel-head"><span class="panel-title" id="expModalTitle">Catat Pengeluaran</span><button class="btn btn-outline btn-xs" onclick="closeModal('modalExpense')">Batal</button></div>
+      <input type="hidden" id="eEditId" />
+      <div class="form-group"><label class="label">Keterangan *</label><input type="text" id="eTitle" class="input" placeholder="Beli Deterjen 5L" /></div>
+      <div class="grid-2">
+        <div class="form-group"><label class="label">Kategori</label><select id="eCat" class="select"><option>Deterjen/Parfum</option><option>Plastik/Hanger</option><option>Listrik/Air/Gas</option><option>Gaji</option><option>Lainnya</option></select></div>
+        <div class="form-group"><label class="label">Nominal (Rp) *</label><input type="number" id="eAmt" class="input" /></div>
+      </div>
+      <button class="btn btn-danger btn-block" onclick="saveExpense()">Simpan Biaya</button>
+    </div>
+  </div>
+
+  <!-- MODAL SHIFT LACI KAS -->
+  <div id="modalShift" class="modal-overlay hidden" onclick="if(event.target===this) closeModal('modalShift')">
+    <div class="modal-box">
+      <div class="panel-head"><span class="panel-title">Rekap Laci Kas (Shift)</span><button class="btn btn-outline btn-xs" onclick="closeModal('modalShift')">Tutup</button></div>
+      <div style="background:var(--bg-subtle);border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:12px;">
+        <div class="t-row" style="margin-bottom:6px;"><span>Modal Awal Laci:</span><strong id="shOpenVal">Rp0</strong></div>
+        <div class="t-row" style="margin-bottom:6px;"><span>Uang Masuk Tunai Shift Ini:</span><strong id="shCashVal">Rp0</strong></div>
+        <div class="t-row" style="border-top:1px dashed var(--border);padding-top:6px;"><span>Total Seharusnya di Laci:</span><strong id="shExpectedVal" style="color:var(--accent);">Rp0</strong></div>
+      </div>
+      <div class="form-group"><label class="label">Modal Awal Shift Baru (Rp)</label><input type="number" id="shNewOpen" class="input" placeholder="0" /></div>
+      <button class="btn btn-primary btn-block" onclick="resetShift()">Mulai Shift Baru</button>
+    </div>
+  </div>
+
+  <!-- MODAL PRINTER BLUETOOTH -->
+  <div id="modalPrinter" class="modal-overlay hidden" onclick="if(event.target===this) closeModal('modalPrinter')">
+    <div class="modal-box">
+      <div class="panel-head"><span class="panel-title">Printer Thermal Bluetooth</span><button class="btn btn-outline btn-xs" onclick="closeModal('modalPrinter')">Tutup</button></div>
+      <div id="modalPrinterStatusCard" class="printer-status-card">
+        <div><div style="font-weight:800;font-size:13px;" id="modalPrinterStatusTitle">Status: Tidak Terhubung</div><div style="font-size:11px;color:var(--text-sub);">Pair printer dulu di Pengaturan Bluetooth HP.</div></div>
+        <button id="btnDisconnectBt" class="btn btn-danger btn-xs hidden" onclick="disconnectBluetooth()">Putus</button>
+      </div>
+      <div class="grid-2" style="margin-bottom:10px;">
+        <button class="btn btn-accent" onclick="scanBluetooth()">🔍 Cari Printer</button>
+        <button class="btn btn-emerald" onclick="testPrintBt()">🧾 Tes Cetak</button>
+      </div>
+      <div id="btDevicesList" style="max-height:190px;overflow-y:auto;border:1px solid var(--border);border-radius:12px;padding:6px 12px;background:var(--bg-subtle);">
+        <p style="font-size:12px;color:var(--text-muted);text-align:center;padding:12px 0;">Tekan "Cari Printer".</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DOKUMEN (THERMAL / A4 / PDF / WA) -->
+  <div id="modalReceipt" class="modal-overlay hidden" onclick="if(event.target===this) closeModal('modalReceipt')">
+    <div class="modal-box" style="max-width:650px;">
+      <div class="panel-head"><span class="panel-title" id="docTitle">Dokumen</span><button class="btn btn-outline btn-xs" onclick="closeModal('modalReceipt')">Tutup</button></div>
+      <div id="docFormatTabs" class="doc-tabs">
+        <button class="doc-tab active" id="tabFmtThermal" onclick="switchDocFmt('thermal')">Struk Thermal 58mm</button>
+        <button class="doc-tab" id="tabFmtA4" onclick="switchDocFmt('a4')">Nota A4 + Tanda Tangan</button>
+      </div>
+      <div id="printTarget"></div>
+      <div id="btPrintRow" class="grid-2" style="margin-bottom:8px;">
+        <button class="btn btn-primary" onclick="printCurrentOrderBt()">🖨️ Cetak Bluetooth</button>
+        <button class="btn btn-outline" onclick="window.print()">🔌 USB / Sistem</button>
+      </div>
+      <div class="grid-2">
+        <button class="btn btn-emerald" onclick="sendWaCurrent()">💬 Kirim WhatsApp</button>
+        <button class="btn btn-accent" onclick="exportCurrentPdf()">📄 Simpan File PDF</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL RESET PASSWORD -->
+  <div id="modalReset" class="modal-overlay hidden" onclick="if(event.target===this) closeModal('modalReset')">
+    <div class="modal-box">
+      <div class="panel-head"><span class="panel-title">Reset Password</span><button class="btn btn-outline btn-xs" onclick="closeModal('modalReset')">Batal</button></div>
+      <div class="form-group"><label class="label">Kode Pemulihan 6 Digit</label><input type="text" id="rstCode" class="input" maxlength="6" /></div>
+      <div class="form-group"><label class="label">Password Baru</label><input type="password" id="rstNewPass" class="input" /></div>
+      <button class="btn btn-primary btn-block" onclick="doResetPass()">Perbarui Password</button>
+    </div>
+  </div>
+
+  <script>
+    const FALLBACK_LOGO = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%230284c7'/><rect x='24' y='16' width='52' height='68' rx='8' fill='%23ffffff'/><circle cx='50' cy='56' r='16' fill='%230c4a6e'/></svg>";
+    const FLOW_STATUS = ['Antrean', 'Dicuci', 'Setrika', 'Siap Ambil', 'Selesai'];
+
+    const I18N = {
+      id: {
+        setup_head: 'Registrasi Identitas Laundry', setup_desc: 'Atur profil, logo struk, dan akun keamanan sebelum mulai.',
+        upload_logo: 'Upload Logo', lbl_store_name: 'Nama Laundry *', lbl_store_addr: 'Alamat & No. WA Toko',
+        lbl_user: 'Username Admin *', lbl_pass: 'Password *', lbl_open_cash: 'Modal Awal Laci Kas (Rp)',
+        rec_lbl: 'KODE PEMULIHAN (CATAT):', rec_hint: 'Untuk reset jika lupa password.', btn_start: 'Simpan & Buka Aplikasi',
+        login_desc: 'Masuk untuk mengelola kasir & pesanan laundry', btn_login: 'Masuk', btn_forgot: 'Lupa Password?',
+        btn_lock: 'Kunci', rev_today: 'Omzet Lunas Hari Ini', unpaid_lbl: 'Belum Lunas',
+        srv_title: 'Daftar Layanan & Tarif', cust_title: 'Database Pelanggan',
+        nav_order: 'Order', nav_srv: 'Layanan', nav_cust: 'Pelanggan', nav_rep: 'Laporan', nav_set: 'Setelan'
+      },
+      en: {
+        setup_head: 'Laundry Identity Setup', setup_desc: 'Configure profile, receipt logo, and security credentials.',
+        upload_logo: 'Upload Logo', lbl_store_name: 'Laundry Name *', lbl_store_addr: 'Address & WhatsApp',
+        lbl_user: 'Admin Username *', lbl_pass: 'Password *', lbl_open_cash: 'Opening Cash Drawer',
+        rec_lbl: 'RECOVERY CODE (SAVE):', rec_hint: 'Used to reset password if forgotten.', btn_start: 'Save & Launch App',
+        login_desc: 'Sign in to manage laundry POS & orders', btn_login: 'Sign In', btn_forgot: 'Forgot Password?',
+        btn_lock: 'Lock', rev_today: 'Today Paid Revenue', unpaid_lbl: 'Unpaid',
+        srv_title: 'Services & Pricing', cust_title: 'Customer Database',
+        nav_order: 'Orders', nav_srv: 'Services', nav_cust: 'Customers', nav_rep: 'Reports', nav_set: 'Settings'
+      }
+    };
+
+    const State = {
+      lang: localStorage.getItem('lp_lang') || 'id',
+      config: JSON.parse(localStorage.getItem('lp_config') || 'null'),
+      shift: JSON.parse(localStorage.getItem('lp_shift') || '{"opening":0,"cashIn":0}'),
+      printer: JSON.parse(localStorage.getItem('lp_printer') || '{"mac":"","name":"","paperWidth":58,"autoPrint":false}'),
+      services: JSON.parse(localStorage.getItem('lp_services') || 'null'),
+      customers: JSON.parse(localStorage.getItem('lp_customers') || '[]'),
+      orders: JSON.parse(localStorage.getItem('lp_orders') || '[]'),
+      expenses: JSON.parse(localStorage.getItem('lp_expenses') || '[]'),
+      btConnected: false,
+      tempLogo: FALLBACK_LOGO,
+      draftRecovery: Math.floor(100000 + Math.random() * 900000).toString(),
+      orderFilter: 'ALL',
+      orderCart: [],
+      docMode: 'order',
+      docFmt: 'thermal',
+      currentOrderDoc: null,
+      confirmCb: null
+    };
+
+    if (!State.services) {
+      State.services = [
+        { id: 1, name: 'Cuci Komplit Reguler', unit: 'kg', price: 7000, hours: 48 },
+        { id: 2, name: 'Cuci Komplit Express 6 Jam', unit: 'kg', price: 12000, hours: 6 },
+        { id: 3, name: 'Setrika Saja', unit: 'kg', price: 5000, hours: 24 },
+        { id: 4, name: 'Cuci Bed Cover Besar', unit: 'pcs', price: 25000, hours: 72 },
+        { id: 5, name: 'Cuci Sepatu Deep Clean', unit: 'pasang', price: 30000, hours: 48 }
+      ];
+      save('lp_services', State.services);
+    }
+
+    function save(k, v) { localStorage.setItem(k, JSON.stringify(v)); }
+    function fmt(n) { return 'Rp' + Number(n || 0).toLocaleString('id-ID'); }
+    function cleanAscii(s) { return String(s || '').replace(/[^\x20-\x7E]/g, ' '); }
+    function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+    function setLang(l) {
+      State.lang = l; localStorage.setItem('lp_lang', l);
+      ['Id','En'].forEach(c => {
+        const act = l === c.toLowerCase();
+        ['Setup','Login','App'].forEach(v => { const el = document.getElementById(`lang${c}${v}`); if (el) el.classList.toggle('active', act); });
+      });
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const k = el.getAttribute('data-i18n');
+        if (I18N[l][k]) el.textContent = I18N[l][k];
+      });
+    }
+
+    function showNotify(title, desc, type = 'success') {
+      document.getElementById('notifyIconBox').className = 'notify-icon ' + type;
+      document.getElementById('notifyTitle').textContent = title;
+      document.getElementById('notifyDesc').textContent = desc;
+      openModal('notifyModal');
+    }
+
+    function askConfirm(title, desc, cb) {
+      document.getElementById('confirmTitle').textContent = title;
+      document.getElementById('confirmDesc').textContent = desc;
+      State.confirmCb = cb;
+      document.getElementById('confirmYesBtn').onclick = () => { closeModal('confirmModal'); if (State.confirmCb) State.confirmCb(); };
+      openModal('confirmModal');
+    }
+
+    function processLogo(ev, target) {
+      const f = ev.target.files[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = e => {
+        const img = new Image();
+        img.onload = () => {
+          const cv = document.createElement('canvas'); cv.width = 200; cv.height = 200;
+          cv.getContext('2d').drawImage(img, 0, 0, 200, 200);
+          State.tempLogo = cv.toDataURL('image/png', 0.85);
+          if (target === 'setup') {
+            const p = document.getElementById('imgLogoSetup'); p.src = State.tempLogo; p.classList.remove('hidden');
+            document.getElementById('txtLogoSetup').classList.add('hidden');
+          } else {
+            document.getElementById('imgLogoEdit').src = State.tempLogo;
+          }
+        };
+        img.src = e.target.result;
+      };
+      r.readAsDataURL(f);
+    }
+
+    function completeSetup() {
+      const name = document.getElementById('inStoreName').value.trim();
+      const address = document.getElementById('inStoreAddr').value.trim();
+      const username = document.getElementById('inUser').value.trim();
+      const password = document.getElementById('inPass').value.trim();
+      const opening = Number(document.getElementById('inOpenCash').value || 0);
+      if (!name || !username || password.length < 4) { showNotify('Belum Lengkap', 'Nama toko, username, & password (min 4 huruf) wajib diisi.', 'warning'); return; }
+      State.config = { name, address, username, password, logo: State.tempLogo, recoveryCode: State.draftRecovery, footerNote: 'Terima kasih telah mencuci di tempat kami!' };
+      State.shift = { opening, cashIn: 0 };
+      save('lp_config', State.config); save('lp_shift', State.shift);
+      sessionStorage.setItem('lp_auth', '1');
+      document.getElementById('viewSetup').classList.add('hidden');
+      openWorkspace();
+    }
+
+    function openLogin() {
+      document.getElementById('viewApp').classList.add('hidden');
+      document.getElementById('viewLogin').classList.remove('hidden');
+      document.getElementById('imgLogoLogin').src = State.config.logo || FALLBACK_LOGO;
+      document.getElementById('titleStoreLogin').textContent = State.config.name;
+    }
+
+    function handleLogin() {
+      const u = document.getElementById('loginUser').value.trim();
+      const p = document.getElementById('loginPass').value.trim();
+      if (u === State.config.username && p === State.config.password) {
+        sessionStorage.setItem('lp_auth', '1');
+        document.getElementById('viewLogin').classList.add('hidden');
+        openWorkspace();
+      } else showNotify('Gagal Masuk', 'Username atau password salah.', 'error');
+    }
+
+    function lockSession() { sessionStorage.removeItem('lp_auth'); openLogin(); }
+
+    function doResetPass() {
+      if (document.getElementById('rstCode').value.trim() !== State.config.recoveryCode) { showNotify('Kode Salah', 'Kode pemulihan tidak cocok.', 'error'); return; }
+      const np = document.getElementById('rstNewPass').value.trim();
+      if (np.length < 4) { showNotify('Terlalu Pendek', 'Minimal 4 karakter.', 'warning'); return; }
+      State.config.password = np; save('lp_config', State.config); closeModal('modalReset');
+      showNotify('Berhasil', 'Password baru telah disimpan.');
+    }
+
+    function openWorkspace() {
+      document.getElementById('viewApp').classList.remove('hidden');
+      document.getElementById('hdrLogo').src = State.config.logo || FALLBACK_LOGO;
+      document.getElementById('hdrStoreName').textContent = State.config.name;
+      document.getElementById('hdrMeta').textContent = `Kasir: ${State.config.username}`;
+      State.tempLogo = State.config.logo || FALLBACK_LOGO;
+      document.getElementById('imgLogoEdit').src = State.tempLogo;
+      document.getElementById('edStoreName').value = State.config.name;
+      document.getElementById('edStoreAddr').value = State.config.address || '';
+      document.getElementById('edFooterNote').value = State.config.footerNote || '';
+      document.getElementById('edUser').value = State.config.username;
+      document.getElementById('edRecoveryCode').textContent = State.config.recoveryCode;
+      document.getElementById('edPaperWidth').value = String(State.printer.paperWidth || 58);
+      document.getElementById('edAutoPrint').value = State.printer.autoPrint ? '1' : '0';
+      updatePrinterUI();
+      renderOrders();
+    }
+
+    function switchTab(tab) {
+      ['secOrders','secServices','secCustomers','secReports','secSettings'].forEach(id => document.getElementById(id).classList.add('hidden'));
+      ['navOrders','navServices','navCustomers','navReports','navSettings'].forEach(id => document.getElementById(id).classList.remove('active'));
+      const m = { orders:['secOrders','navOrders'], services:['secServices','navServices'], customers:['secCustomers','navCustomers'], reports:['secReports','navReports'], settings:['secSettings','navSettings'] };
+      document.getElementById(m[tab][0]).classList.remove('hidden');
+      document.getElementById(m[tab][1]).classList.add('active');
+      document.getElementById('fabNewOrder').classList.toggle('hidden', tab !== 'orders');
+      if (tab === 'orders') renderOrders();
+      if (tab === 'services') renderServices();
+      if (tab === 'customers') renderCustomers();
+      if (tab === 'reports') renderReports();
+    }
+
+    /* SHIFT LACI KAS */
+    function openShiftModal() {
+      document.getElementById('shOpenVal').textContent = fmt(State.shift.opening);
+      document.getElementById('shCashVal').textContent = fmt(State.shift.cashIn);
+      document.getElementById('shExpectedVal').textContent = fmt(State.shift.opening + State.shift.cashIn);
+      openModal('modalShift');
+    }
+    function resetShift() {
+      State.shift = { opening: Number(document.getElementById('shNewOpen').value || 0), cashIn: 0 };
+      save('lp_shift', State.shift); closeModal('modalShift');
+      showNotify('Shift Baru', `Modal awal disetel ke ${fmt(State.shift.opening)}.`);
+    }
+
+    /* MULTI-ITEM ORDER CRUD */
+    function setOrderFilter(st, el) {
+      State.orderFilter = st;
+      document.querySelectorAll('#statusFilterStrip .chip').forEach(c => c.classList.remove('active'));
+      if (el) el.classList.add('active');
+      renderOrders();
+    }
+
+    function openOrderModal(editId = '') {
+      document.getElementById('oPickService').innerHTML = State.services.map(s => `<option value="${s.id}">${s.name} (${fmt(s.price)}/${s.unit})</option>`).join('');
+      document.getElementById('custDatalist').innerHTML = State.customers.map(c => `<option value="${c.name}">`).join('');
+      document.getElementById('oEditId').value = editId;
+
+      if (editId) {
+        const o = State.orders.find(x => x.id === editId);
+        document.getElementById('orderModalTitle').textContent = 'Edit ' + o.id;
+        document.getElementById('oCustName').value = o.custName;
+        document.getElementById('oCustPhone').value = o.custPhone || '';
+        document.getElementById('oDisc').value = o.disc || 0;
+        document.getElementById('oRack').value = o.rack || '';
+        document.getElementById('oPerfume').value = o.perfume || 'Sakura';
+        document.getElementById('oStatus').value = o.status;
+        document.getElementById('oPayMethod').value = o.payMethod || 'Tunai';
+        document.getElementById('oPayStatus').value = o.payStatus;
+        document.getElementById('oCashRecv').value = o.paid || 0;
+        document.getElementById('oNote').value = o.note || '';
+        State.orderCart = [...(o.items || [])];
+      } else {
+        document.getElementById('orderModalTitle').textContent = 'Order Laundry Baru';
+        document.getElementById('oCustName').value = '';
+        document.getElementById('oCustPhone').value = '';
+        document.getElementById('oDisc').value = 0;
+        document.getElementById('oRack').value = '';
+        document.getElementById('oPerfume').value = 'Sakura';
+        document.getElementById('oStatus').value = 'Antrean';
+        document.getElementById('oPayMethod').value = 'Tunai';
+        document.getElementById('oPayStatus').value = 'Lunas';
+        document.getElementById('oCashRecv').value = 0;
+        document.getElementById('oNote').value = '';
+        State.orderCart = [];
+      }
+      renderOrderCart();
+      openModal('modalOrder');
+    }
+
+    function autoFillPhone() {
+      const nm = document.getElementById('oCustName').value.trim().toLowerCase();
+      const f = State.customers.find(c => c.name.toLowerCase() === nm);
+      if (f && f.phone) document.getElementById('oCustPhone').value = f.phone;
+    }
+
+    function addOrderCartItem() {
+      const srv = State.services.find(s => String(s.id) === String(document.getElementById('oPickService').value));
+      const qty = Math.max(0.1, Number(document.getElementById('oPickQty').value || 1));
+      if (!srv) return;
+      State.orderCart.push({ id: srv.id, name: srv.name, unit: srv.unit, price: srv.price, hours: srv.hours || 48, qty });
+      renderOrderCart();
+    }
+
+    function removeOrderCartItem(idx) {
+      State.orderCart.splice(idx, 1);
+      renderOrderCart();
+    }
+
+    function renderOrderCart() {
+      const el = document.getElementById('oCartItemsList');
+      if (!State.orderCart.length) {
+        el.innerHTML = `<div style="font-size:11.5px;color:var(--text-muted);text-align:center;padding:8px 0;">Belum ada layanan dipilih. Tekan tombol <strong>+</strong> di atas.</div>`;
+      } else {
+        el.innerHTML = State.orderCart.map((it, i) => `
+          <div class="list-row" style="padding:5px 0;">
+            <div style="font-size:12px;"><strong>${it.name}</strong><br><span style="color:var(--text-sub);">${it.qty} ${it.unit} x ${fmt(it.price)} = <strong>${fmt(Math.round(it.qty * it.price))}</strong></span></div>
+            <button type="button" class="btn btn-danger btn-xs" onclick="removeOrderCartItem(${i})">×</button>
+          </div>
+        `).join('');
+      }
+      recalcOrderCart();
+    }
+
+    function recalcOrderCart() {
+      const sub = Math.round(State.orderCart.reduce((s, it) => s + (it.qty * it.price), 0));
+      const disc = Math.max(0, Number(document.getElementById('oDisc').value || 0));
+      const total = Math.max(0, sub - disc);
+      const maxHrs = State.orderCart.reduce((m, it) => Math.max(m, it.hours || 48), 48);
+      const dueDate = new Date(Date.now() + maxHrs * 3600000);
+
+      document.getElementById('oTotalPreview').textContent = fmt(total);
+      document.getElementById('oDuePreview').textContent = `Estimasi selesai: ${dueDate.toLocaleString('id-ID', { day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit' })}`;
+
+      const paySt = document.getElementById('oPayStatus').value;
+      const recv = Number(document.getElementById('oCashRecv').value || 0);
+      const chg = paySt === 'Lunas' ? Math.max(0, recv - total) : 0;
+      document.getElementById('oChangeOut').value = fmt(chg);
+      return { sub, disc, total, maxHrs, dueIso: dueDate.toISOString(), dueStr: dueDate.toLocaleString('id-ID', { day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit' }) };
+    }
+
+    function saveOrder() {
+      const editId = document.getElementById('oEditId').value;
+      const custName = document.getElementById('oCustName').value.trim();
+      if (!custName) { showNotify('Nama Wajib', 'Isi nama pelanggan.', 'warning'); return; }
+      if (!State.orderCart.length) { showNotify('Layanan Kosong', 'Tambahkan minimal 1 layanan dengan tombol +.', 'warning'); return; }
+
+      const { sub, disc, total, dueIso, dueStr } = recalcOrderCart();
+      const payStatus = document.getElementById('oPayStatus').value;
+      const payMethod = document.getElementById('oPayMethod').value;
+      const cashRecv = Number(document.getElementById('oCashRecv').value || 0);
+      const paid = payStatus === 'Lunas' ? total : (payStatus === 'Belum Lunas' ? 0 : Math.min(total, cashRecv));
+      const change = payStatus === 'Lunas' && cashRecv > total ? (cashRecv - total) : 0;
+
+      if (!State.customers.some(c => c.name.toLowerCase() === custName.toLowerCase())) {
+        State.customers.push({ id: Date.now(), name: custName, phone: document.getElementById('oCustPhone').value.trim(), addr: '' });
+        save('lp_customers', State.customers);
+      }
+
+      const prev = editId ? State.orders.find(x => x.id === editId) : null;
+      const obj = {
+        id: editId || ('LND-' + Date.now().toString().slice(-6)),
+        isoDate: prev ? prev.isoDate : new Date().toISOString(),
+        dateStr: prev ? prev.dateStr : new Date().toLocaleString('id-ID'),
+        dueIso: prev ? prev.dueIso : dueIso,
+        dueStr: prev ? prev.dueStr : dueStr,
+        custName,
+        custPhone: document.getElementById('oCustPhone').value.trim(),
+        items: [...State.orderCart],
+        sub, disc, total, paid, cashRecv: cashRecv || paid, change,
+        payStatus, payMethod,
+        rack: document.getElementById('oRack').value.trim(),
+        perfume: document.getElementById('oPerfume').value,
+        status: document.getElementById('oStatus').value,
+        note: document.getElementById('oNote').value.trim()
+      };
+
+      if (!prev && payMethod === 'Tunai' && paid > 0) {
+        State.shift.cashIn += paid;
+        save('lp_shift', State.shift);
+      }
+
+      if (prev) {
+        const idx = State.orders.findIndex(x => x.id === editId);
+        State.orders[idx] = obj;
+      } else State.orders.unshift(obj);
+
+      save('lp_orders', State.orders);
+      closeModal('modalOrder');
+      renderOrders();
+      if (!prev && State.printer.autoPrint && window.bluetoothSerial) sendRawBt(buildEscPos(obj));
+      showNotify(prev ? 'Order Diperbarui' : 'Order Tersimpan', `Nota ${obj.id} (${fmt(obj.total)}) berhasil disimpan.`);
+    }
+
+    function renderOrders() {
+      const todayKey = new Date().toISOString().slice(0, 10);
+      const revToday = State.orders.filter(o => (o.isoDate || '').startsWith(todayKey)).reduce((s, o) => s + Number(o.paid || 0), 0);
+      const unpaid = State.orders.reduce((s, o) => s + Math.max(0, o.total - (o.paid || 0)), 0);
+      const nowMs = Date.now();
+      const lateCount = State.orders.filter(o => o.status !== 'Selesai' && o.dueIso && new Date(o.dueIso).getTime() < nowMs).length;
+
+      document.getElementById('heroRevToday').textContent = fmt(revToday);
+      document.getElementById('heroUnpaid').textContent = fmt(unpaid);
+      document.getElementById('pillAntrean').textContent = `${State.orders.filter(o => o.status === 'Antrean').length} Antrean`;
+      document.getElementById('pillProses').textContent = `${State.orders.filter(o => o.status === 'Dicuci' || o.status === 'Setrika').length} Proses`;
+      document.getElementById('pillSiap').textContent = `${State.orders.filter(o => o.status === 'Siap Ambil').length} Siap`;
+      document.getElementById('pillLate').textContent = `${lateCount} Terlambat`;
+
+      const q = document.getElementById('orderSearch').value.toLowerCase();
+      const filtered = State.orders.filter(o => {
+        const matchSt = State.orderFilter === 'ALL' || o.status === State.orderFilter;
+        const matchQ = (o.id + ' ' + o.custName + ' ' + (o.custPhone || '') + ' ' + (o.rack || '')).toLowerCase().includes(q);
+        return matchSt && matchQ;
+      });
+
+      const el = document.getElementById('ordersList');
+      if (!filtered.length) { el.innerHTML = `<div class="panel" style="text-align:center;color:var(--text-muted);padding:30px 10px;">Belum ada order. Ketuk <strong>+ Order Baru</strong>.</div>`; return; }
+
+      el.innerHTML = filtered.map(o => {
+        const isLate = o.status !== 'Selesai' && o.dueIso && new Date(o.dueIso).getTime() < nowMs;
+        const nextSt = FLOW_STATUS[FLOW_STATUS.indexOf(o.status) + 1] || null;
+        const stCls = { Antrean:'st-antrean', Dicuci:'st-dicuci', Setrika:'st-setrika', 'Siap Ambil':'st-siap', Selesai:'st-selesai' }[o.status] || 'st-antrean';
+        const payCls = o.payStatus === 'Lunas' ? 'pay-lunas' : (o.payStatus === 'DP' ? 'pay-dp' : 'pay-belum');
+        const sisa = Math.max(0, o.total - (o.paid || 0));
+        const itemSummary = (o.items || []).map(i => `${i.name} (${i.qty} ${i.unit})`).join(', ');
+        return `
+          <div class="order-card ${isLate ? 'overdue' : ''}">
+            <div class="order-top">
+              <div>
+                <div class="order-id">${o.id} ${o.rack ? '• Rak ' + o.rack : ''} ${isLate ? '<span style="color:var(--rose);">• TERLAMBAT</span>' : ''}</div>
+                <div class="order-cust">${o.custName}</div>
+              </div>
+              <div style="text-align:right;">
+                <span class="badge ${stCls}">${o.status}</span>
+                <div style="margin-top:3px;"><span class="badge ${payCls}">${o.payStatus}</span></div>
+              </div>
+            </div>
+            <div class="order-meta">
+              ${itemSummary}<br>
+              Parfum: ${o.perfume || '-'} • Selesai: <strong>${o.dueStr || '-'}</strong><br>
+              Total: <strong>${fmt(o.total)}</strong> (${o.payMethod || 'Tunai'}) ${sisa > 0 ? `• <span style="color:var(--rose);font-weight:700;">Sisa ${fmt(sisa)}</span>` : ''}
+            </div>
+            <div class="order-actions">
+              ${nextSt ? `<button class="btn btn-accent btn-xs" onclick="advanceStatus('${o.id}','${nextSt}')">→ ${nextSt}</button>` : ''}
+              ${sisa > 0 ? `<button class="btn btn-emerald btn-xs" onclick="markPaid('${o.id}')">Lunasi</button>` : ''}
+              <button class="btn btn-outline btn-xs" onclick="openOrderDoc('${o.id}')">Struk/A4</button>
+              <button class="btn btn-outline btn-xs" onclick="sendWaById('${o.id}')">WA</button>
+              <button class="btn btn-amber btn-xs" onclick="openOrderModal('${o.id}')">Edit</button>
+              <button class="btn btn-danger btn-xs" onclick="deleteOrder('${o.id}')">Hapus</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function advanceStatus(id, st) { const o = State.orders.find(x => x.id === id); if (o) { o.status = st; save('lp_orders', State.orders); renderOrders(); } }
+    function markPaid(id) {
+      const o = State.orders.find(x => x.id === id); if (!o) return;
+      const sisa = Math.max(0, o.total - (o.paid || 0));
+      o.paid = o.total; o.payStatus = 'Lunas';
+      if ((o.payMethod || 'Tunai') === 'Tunai') { State.shift.cashIn += sisa; save('lp_shift', State.shift); }
+      save('lp_orders', State.orders); renderOrders();
+      showNotify('Lunas', `Order ${o.id} sudah dilunasi.`);
+    }
+    function deleteOrder(id) { askConfirm('Hapus Order?', `Nota ${id} akan dihapus permanen.`, () => { State.orders = State.orders.filter(x => x.id !== id); save('lp_orders', State.orders); renderOrders(); }); }
+
+    /* SERVICES, CUSTOMERS, EXPENSES */
+    function renderServices() {
+      document.getElementById('servicesList').innerHTML = State.services.map(s => `
+        <div class="list-row"><div><strong>${s.name}</strong><div style="font-size:12px;color:var(--text-sub);">${fmt(s.price)} / ${s.unit} • ${s.hours} jam</div></div>
+        <div style="display:flex;gap:5px;"><button class="btn btn-amber btn-xs" onclick="openServiceModal(${s.id})">Edit</button><button class="btn btn-danger btn-xs" onclick="delService(${s.id})">Hapus</button></div></div>`).join('');
+    }
+    function openServiceModal(id = '') {
+      document.getElementById('sEditId').value = id;
+      if (id) { const s = State.services.find(x => x.id === id); document.getElementById('sName').value = s.name; document.getElementById('sUnit').value = s.unit; document.getElementById('sPrice').value = s.price; document.getElementById('sHours').value = s.hours; }
+      else { document.getElementById('sName').value = ''; document.getElementById('sPrice').value = ''; document.getElementById('sHours').value = 48; }
+      openModal('modalService');
+    }
+    function saveService() {
+      const id = document.getElementById('sEditId').value;
+      const obj = { id: id ? Number(id) : Date.now(), name: document.getElementById('sName').value.trim(), unit: document.getElementById('sUnit').value, price: Number(document.getElementById('sPrice').value || 0), hours: Number(document.getElementById('sHours').value || 48) };
+      if (!obj.name || obj.price <= 0) return;
+      if (id) State.services[State.services.findIndex(x => String(x.id) === String(id))] = obj; else State.services.push(obj);
+      save('lp_services', State.services); closeModal('modalService'); renderServices();
+    }
+    function delService(id) { askConfirm('Hapus Layanan?', 'Hapus layanan ini?', () => { State.services = State.services.filter(x => x.id !== id); save('lp_services', State.services); renderServices(); }); }
+
+    function renderCustomers() {
+      const q = document.getElementById('custSearch').value.toLowerCase();
+      const list = State.customers.filter(c => (c.name + ' ' + (c.phone || '')).toLowerCase().includes(q));
+      document.getElementById('customersList').innerHTML = list.length ? list.map(c => `
+        <div class="list-row"><div><strong>${c.name}</strong><div style="font-size:12px;color:var(--text-sub);">WA: ${c.phone || '-'} ${c.addr ? '• ' + c.addr : ''}</div></div>
+        <div style="display:flex;gap:5px;"><button class="btn btn-amber btn-xs" onclick="openCustomerModal(${c.id})">Edit</button><button class="btn btn-danger btn-xs" onclick="delCustomer(${c.id})">Hapus</button></div></div>`).join('') : '<p style="text-align:center;color:var(--text-muted);padding:16px 0;">Belum ada pelanggan.</p>';
+    }
+    function openCustomerModal(id = '') {
+      document.getElementById('cEditId').value = id;
+      if (id) { const c = State.customers.find(x => x.id === id); document.getElementById('cName').value = c.name; document.getElementById('cPhone').value = c.phone || ''; document.getElementById('cAddr').value = c.addr || ''; }
+      else { document.getElementById('cName').value = ''; document.getElementById('cPhone').value = ''; document.getElementById('cAddr').value = ''; }
+      openModal('modalCustomer');
+    }
+    function saveCustomer() {
+      const id = document.getElementById('cEditId').value;
+      const obj = { id: id ? Number(id) : Date.now(), name: document.getElementById('cName').value.trim(), phone: document.getElementById('cPhone').value.trim(), addr: document.getElementById('cAddr').value.trim() };
+      if (!obj.name) return;
+      if (id) State.customers[State.customers.findIndex(x => String(x.id) === String(id))] = obj; else State.customers.push(obj);
+      save('lp_customers', State.customers); closeModal('modalCustomer'); renderCustomers();
+    }
+    function delCustomer(id) { askConfirm('Hapus Pelanggan?', 'Hapus data ini?', () => { State.customers = State.customers.filter(x => x.id !== id); save('lp_customers', State.customers); renderCustomers(); }); }
+
+    function renderReports() {
+      const p = document.getElementById('repPeriod').value;
+      const now = new Date(), tk = now.toISOString().slice(0,10), mk = now.toISOString().slice(0,7);
+      const ok = iso => p === 'all' ? true : (iso || '').startsWith(p === 'today' ? tk : mk);
+      const ords = State.orders.filter(o => ok(o.isoDate)), exps = State.expenses.filter(e => ok(e.isoDate));
+      const rev = ords.reduce((s, o) => s + Number(o.paid || 0), 0);
+      const expT = exps.reduce((s, e) => s + Number(e.amount || 0), 0);
+      const debt = State.orders.reduce((s, o) => s + Math.max(0, o.total - (o.paid || 0)), 0);
+      document.getElementById('kpiRev').textContent = fmt(rev);
+      document.getElementById('kpiExp').textContent = fmt(expT);
+      document.getElementById('kpiProfit').textContent = fmt(rev - expT);
+      document.getElementById('kpiDebt').textContent = fmt(debt);
+
+      const days = [];
+      for (let i = 6; i >= 0; i--) {
+        const d = new Date(now); d.setDate(now.getDate() - i);
+        const k = d.toISOString().slice(0,10);
+        days.push({ l: d.toLocaleDateString('id-ID', { weekday:'short' }), t: State.orders.filter(o => (o.isoDate||'').startsWith(k)).reduce((s,o)=>s+Number(o.paid||0),0) });
+      }
+      const mv = Math.max(1, ...days.map(x => x.t));
+      document.getElementById('salesChart').innerHTML = days.map(d => `<div class="chart-col"><div class="chart-bar" style="height:${Math.max(6,Math.round((d.t/mv)*100))}%;"></div><div class="chart-day">${d.l}</div></div>`).join('');
+      document.getElementById('expensesList').innerHTML = exps.length ? exps.map(e => `
+        <div class="list-row"><div><strong>${e.title}</strong><div style="font-size:11.5px;color:var(--text-sub);">${e.cat} • ${e.dateStr}</div></div>
+        <div style="display:flex;align-items:center;gap:5px;"><strong style="color:var(--rose);">${fmt(e.amount)}</strong><button class="btn btn-amber btn-xs" onclick="openExpenseModal(${e.id})">Edit</button><button class="btn btn-danger btn-xs" onclick="delExpense(${e.id})">Hapus</button></div></div>`).join('') : '<p style="text-align:center;color:var(--text-muted);padding:12px 0;">Belum ada pengeluaran.</p>';
+    }
+    function openExpenseModal(id = '') {
+      document.getElementById('eEditId').value = id;
+      if (id) { const e = State.expenses.find(x => x.id === id); document.getElementById('eTitle').value = e.title; document.getElementById('eCat').value = e.cat; document.getElementById('eAmt').value = e.amount; }
+      else { document.getElementById('eTitle').value = ''; document.getElementById('eAmt').value = ''; }
+      openModal('modalExpense');
+    }
+    function saveExpense() {
+      const id = document.getElementById('eEditId').value;
+      const obj = { id: id ? Number(id) : Date.now(), isoDate: id ? State.expenses.find(x=>x.id===Number(id)).isoDate : new Date().toISOString(), dateStr: id ? State.expenses.find(x=>x.id===Number(id)).dateStr : new Date().toLocaleDateString('id-ID'), title: document.getElementById('eTitle').value.trim(), cat: document.getElementById('eCat').value, amount: Number(document.getElementById('eAmt').value || 0) };
+      if (!obj.title || obj.amount <= 0) return;
+      if (id) State.expenses[State.expenses.findIndex(x=>String(x.id)===String(id))] = obj; else State.expenses.unshift(obj);
+      save('lp_expenses', State.expenses); closeModal('modalExpense'); renderReports();
+    }
+    function delExpense(id) { askConfirm('Hapus Biaya?', 'Hapus pengeluaran ini?', () => { State.expenses = State.expenses.filter(x => x.id !== id); save('lp_expenses', State.expenses); renderReports(); }); }
+
+    /* RECEIPT, A4, BLUETOOTH & PURE OFFLINE PDF EXPORT */
+    function openOrderDoc(id) {
+      const o = State.orders.find(x => x.id === id); if (!o) return;
+      State.docMode = 'order'; State.currentOrderDoc = o;
+      document.getElementById('docFormatTabs').classList.remove('hidden');
+      document.getElementById('btPrintRow').classList.remove('hidden');
+      document.getElementById('docTitle').textContent = 'Nota ' + o.id;
+      switchDocFmt('thermal');
+      openModal('modalReceipt');
+    }
+
+    function switchDocFmt(f) {
+      State.docFmt = f;
+      document.getElementById('tabFmtThermal').classList.toggle('active', f === 'thermal');
+      document.getElementById('tabFmtA4').classList.toggle('active', f === 'a4');
+      const o = State.currentOrderDoc; if (!o) return;
+
+      if (f === 'thermal') {
+        const rows = (o.items || []).map(i => `<div>${i.name}</div><div class="t-row"><span>${i.qty} ${i.unit} x ${fmt(i.price)}</span><span>${fmt(Math.round(i.qty*i.price))}</span></div>`).join('');
+        document.getElementById('printTarget').innerHTML = `
+          <div class="thermal-sheet">
+            <div class="t-center"><img src="${State.config.logo||FALLBACK_LOGO}" style="width:44px;height:44px;border-radius:8px;margin:0 auto 4px;display:block;object-fit:cover;"><strong>${State.config.name}</strong><br>${State.config.address||''}</div>
+            <div class="t-dash"></div>
+            <div class="t-row"><span>${o.id}</span><span>${o.status}</span></div>
+            <div class="t-row"><span>${o.custName}</span><span>${o.rack ? 'Rak '+o.rack : ''}</span></div>
+            <div>Est. Selesai: ${o.dueStr||'-'}</div>
+            <div class="t-dash"></div>${rows}<div class="t-dash"></div>
+            ${o.disc>0 ? `<div class="t-row"><span>Diskon</span><span>-${fmt(o.disc)}</span></div>` : ''}
+            <div class="t-row" style="font-size:13.5px;"><strong>TOTAL</strong><strong>${fmt(o.total)}</strong></div>
+            <div class="t-row"><span>${o.payMethod} (${o.payStatus})</span><span>${fmt(o.paid)}</span></div>
+            ${o.change>0 ? `<div class="t-row"><span>Kembali</span><span>${fmt(o.change)}</span></div>` : ''}
+            <div class="t-dash"></div><div class="t-center">${State.config.footerNote||''}</div>
+          </div>`;
+      } else {
+        const rows = (o.items || []).map((i,idx) => `<tr><td>${idx+1}</td><td>${i.name}</td><td style="text-align:center;">${i.qty} ${i.unit}</td><td style="text-align:right;">${fmt(i.price)}</td><td style="text-align:right;">${fmt(Math.round(i.qty*i.price))}</td></tr>`).join('');
+        document.getElementById('printTarget').innerHTML = `
+          <div class="a4-sheet">
+            <div class="a4-header"><div><strong>${State.config.name}</strong><br>${State.config.address||''}</div><div style="text-align:right;"><strong>NOTA LAUNDRY</strong><br>${o.id}<br>${o.dateStr}</div></div>
+            <div>Pelanggan: <strong>${o.custName}</strong> • Rak: <strong>${o.rack||'-'}</strong> • Est. Selesai: <strong>${o.dueStr||'-'}</strong></div>
+            <table class="a4-table"><thead><tr><th>No</th><th>Layanan</th><th>Qty</th><th>Harga</th><th>Subtotal</th></tr></thead><tbody>${rows}</tbody></table>
+            <div style="text-align:right;">Diskon: -${fmt(o.disc||0)}<br><strong>TOTAL: ${fmt(o.total)}</strong> (${o.payStatus} - ${o.payMethod})</div>
+            <div class="a4-signs"><div>Pelanggan,<div class="sign-line"></div>( ${o.custName} )</div><div>Petugas Kasir,<div class="sign-line"></div>( ${State.config.username} )</div></div>
+          </div>`;
+      }
+    }
+
+    function openReportPdfModal() {
+      State.docMode = 'report'; State.currentOrderDoc = null;
+      document.getElementById('docFormatTabs').classList.add('hidden');
+      document.getElementById('btPrintRow').classList.add('hidden');
+      document.getElementById('docTitle').textContent = 'Laporan Keuangan Laundry';
+      const rev = State.orders.reduce((s, o) => s + Number(o.paid || 0), 0);
+      const exp = State.expenses.reduce((s, e) => s + Number(e.amount || 0), 0);
+      const debt = State.orders.reduce((s, o) => s + Math.max(0, o.total - (o.paid || 0)), 0);
+      document.getElementById('printTarget').innerHTML = `
+        <div class="a4-sheet">
+          <div class="a4-header"><div><strong>${State.config.name}</strong><br>${State.config.address||''}</div><div style="text-align:right;"><strong>LAPORAN KEUANGAN</strong><br>${new Date().toLocaleString('id-ID')}</div></div>
+          <table class="a4-table"><tbody>
+            <tr><td>Total Omzet Lunas</td><td style="text-align:right;"><strong>${fmt(rev)}</strong></td></tr>
+            <tr><td>Total Pengeluaran</td><td style="text-align:right;color:var(--rose);"><strong>${fmt(exp)}</strong></td></tr>
+            <tr><td>Laba Bersih</td><td style="text-align:right;color:var(--emerald);"><strong>${fmt(rev - exp)}</strong></td></tr>
+            <tr><td>Total Piutang (Belum Lunas)</td><td style="text-align:right;"><strong>${fmt(debt)}</strong></td></tr>
+          </tbody></table>
+        </div>`;
+      openModal('modalReceipt');
+    }
+
+    function buildPdfBlob(lines, isThermal) {
+      const pw = isThermal ? 226 : 595, ph = isThermal ? Math.max(360, 110 + lines.length * 13) : 842;
+      let y = ph - (isThermal ? 22 : 42), stream = `BT\n/F1 ${isThermal ? 8.5 : 10} Tf\n`;
+      lines.forEach(l => { if (y > 26) { stream += `1 0 0 1 ${isThermal ? 14 : 40} ${y} Tm (${cleanAscii(l).replace(/[()\\]/g,'')}) Tj\n`; y -= (isThermal ? 12.5 : 15); } });
+      stream += 'ET\n';
+      const objs = [
+        '1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj\n',
+        '2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj\n',
+        `3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pw} ${ph}] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >> endobj\n`,
+        `4 0 obj << /Length ${stream.length} >> stream\n${stream}endstream endobj\n`,
+        '5 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Courier >> endobj\n'
+      ];
+      let pdf = '%PDF-1.4\n', offs = [0];
+      objs.forEach(o => { offs.push(pdf.length); pdf += o; });
+      const xp = pdf.length; pdf += `xref\n0 ${objs.length+1}\n0000000000 65535 f \n`;
+      for (let i = 1; i < offs.length; i++) pdf += String(offs[i]).padStart(10,'0') + ' 00000 n \n';
+      pdf += `trailer << /Size ${objs.length+1} /Root 1 0 R >>\nstartxref\n${xp}\n%%EOF`;
+      return new Blob([pdf], { type: 'application/pdf' });
+    }
+
+    function exportCurrentPdf() {
+      let lines = [], fn = 'LaundryPro.pdf', isTh = false;
+      if (State.docMode === 'order' && State.currentOrderDoc) {
+        const o = State.currentOrderDoc; isTh = State.docFmt === 'thermal';
+        fn = `Nota_${o.id}.pdf`;
+        lines.push(State.config.name.toUpperCase(), State.config.address || '', '--------------------------------');
+        lines.push(`Nota: ${o.id} (${o.status})`, `Plg : ${o.custName}`, `Sls : ${o.dueStr || '-'}`, '--------------------------------');
+        (o.items || []).forEach(i => lines.push(`${i.name} (${i.qty}${i.unit}) = ${fmt(Math.round(i.qty*i.price))}`));
+        lines.push('--------------------------------', `TOTAL: ${fmt(o.total)}`, `Bayar: ${fmt(o.paid)} (${o.payStatus})`);
+      } else {
+        fn = `Laporan_Laundry_${new Date().toISOString().slice(0,10)}.pdf`;
+        const rev = State.orders.reduce((s,o)=>s+Number(o.paid||0),0), exp = State.expenses.reduce((s,e)=>s+Number(e.amount||0),0);
+        lines.push(`${State.config.name.toUpperCase()} - LAPORAN KEUANGAN`, '==========================================', `Total Omzet Lunas : ${fmt(rev)}`, `Total Pengeluaran : ${fmt(exp)}`, `Laba Bersih       : ${fmt(rev-exp)}`);
+      }
+      saveUniversalFile(buildPdfBlob(lines, isTh), fn);
+    }
+
+    async function saveUniversalFile(blob, filename) {
+      if (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) {
+        const r = new FileReader();
+        r.onloadend = async () => {
+          try {
+            const { Filesystem, Share } = window.Capacitor.Plugins;
+            const sv = await Filesystem.writeFile({ path: filename, data: r.result.split(',')[1], directory: 'DOCUMENTS' });
+            showNotify('Tersimpan', `File disimpan di Documents/${filename}`);
+            if (Share) Share.share({ title: filename, url: sv.uri }).catch(() => {});
+          } catch (e) { showNotify('Gagal', e.message, 'error'); }
+        };
+        r.readAsDataURL(blob); return;
+      }
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = filename; a.click();
+    }
+
+    function sendWaById(id) {
+      const o = State.orders.find(x => x.id === id); if (!o) return;
+      const ph = (o.custPhone || '').replace(/[^0-9]/g, '');
+      const listTxt = (o.items || []).map(i => `- ${i.name} (${i.qty} ${i.unit})`).join('\n');
+      const msg = `*${State.config.name.toUpperCase()}*\nNota: ${o.id}\nNama: ${o.custName}\nStatus: *${o.status}*\nEst. Selesai: ${o.dueStr||'-'}\n${listTxt}\nTotal: *${fmt(o.total)}* (${o.payStatus})\n\n${State.config.footerNote||''}`;
+      window.open((ph ? `https://wa.me/${ph}?text=` : `https://wa.me/?text=`) + encodeURIComponent(msg), '_blank');
+    }
+    function sendWaCurrent() { if (State.currentOrderDoc) sendWaById(State.currentOrderDoc.id); }
+
+    /* BLUETOOTH PRINTER */
+    function updatePrinterUI() {
+      const b = document.getElementById('btnPrinterHeader'), l = document.getElementById('lblBtHeader');
+      const sc = document.getElementById('settingsPrinterCard'), sn = document.getElementById('setPrinterName');
+      const mc = document.getElementById('modalPrinterStatusCard'), mt = document.getElementById('modalPrinterStatusTitle'), bd = document.getElementById('btnDisconnectBt');
+      if (State.btConnected && State.printer.name) {
+        b.classList.add('bt-connected'); l.textContent = 'BT OK';
+        sc.classList.add('connected'); sn.textContent = `Terhubung: ${State.printer.name}`;
+        mc.classList.add('connected'); mt.textContent = `Terhubung: ${State.printer.name}`; bd.classList.remove('hidden');
+      } else {
+        b.classList.remove('bt-connected'); l.textContent = 'BT';
+        sc.classList.remove('connected'); sn.textContent = State.printer.name ? `Tersimpan: ${State.printer.name}` : 'Belum Terhubung';
+        mc.classList.remove('connected'); mt.textContent = 'Status: Tidak Terhubung'; bd.classList.add('hidden');
+      }
+    }
+    function openPrinterModal() { updatePrinterUI(); openModal('modalPrinter'); if (window.bluetoothSerial) scanBluetooth(true); }
+    function savePrinterPrefs() { State.printer.paperWidth = Number(document.getElementById('edPaperWidth').value); State.printer.autoPrint = document.getElementById('edAutoPrint').value === '1'; save('lp_printer', State.printer); }
+    function scanBluetooth() {
+      const el = document.getElementById('btDevicesList');
+      if (!window.bluetoothSerial) { el.innerHTML = '<p style="font-size:12px;color:var(--rose);text-align:center;padding:12px 0;">Aktif di APK Android.</p>'; return; }
+      window.bluetoothSerial.list(ds => {
+        el.innerHTML = ds.map(d => `<div class="list-row"><div><strong>${d.name||'Printer'}</strong><div style="font-size:11px;">${d.address||d.id}</div></div><button class="btn btn-primary btn-xs" onclick="connectBt('${d.address||d.id}','${(d.name||'Printer').replace(/'/g,'')}')">Sambung</button></div>`).join('');
+      });
+    }
+    function connectBt(mac, name) { window.bluetoothSerial.connect(mac, () => { State.btConnected = true; State.printer.mac = mac; State.printer.name = name; save('lp_printer', State.printer); updatePrinterUI(); }); }
+    function disconnectBluetooth() { if (window.bluetoothSerial) window.bluetoothSerial.disconnect(()=>{},()=>{}); State.btConnected = false; updatePrinterUI(); }
+    function buildEscPos(o) {
+      const w = State.printer.paperWidth === 80 ? 48 : 32, d = '-'.repeat(w) + '\n';
+      let t = '\x1B@\x1Ba\x01\x1BE\x01' + cleanAscii(State.config.name).toUpperCase() + '\n\x1BE\x00' + d + '\x1Ba\x00';
+      t += `${o.id} | ${o.status}\nPlg: ${cleanAscii(o.custName)}\n`;
+      (o.items || []).forEach(i => t += `${cleanAscii(i.name)} ${i.qty}${i.unit} = ${fmt(Math.round(i.qty*i.price))}\n`);
+      t += d + `TOTAL: ${fmt(o.total)} (${o.payStatus})\n` + d + '\x1Ba\x01' + cleanAscii(State.config.footerNote) + '\n\n\n\x1DV\x41\x03';
+      return t;
+    }
+    function sendRawBt(raw) {
+      if (!window.bluetoothSerial) { showNotify('Mode Web', 'Gunakan USB / Sistem di browser.', 'warning'); return; }
+      window.bluetoothSerial.isConnected(() => window.bluetoothSerial.write(raw, ()=>showNotify('Berhasil','Struk dicetak.'), ()=>showNotify('Gagal','Cek koneksi.','error')), () => openPrinterModal());
+    }
+    function printCurrentOrderBt() { if (State.currentOrderDoc) sendRawBt(buildEscPos(State.currentOrderDoc)); }
+    function testPrintBt() { sendRawBt(buildEscPos({ id:'TEST', status:'OK', custName:'Tes Printer', items:[{name:'Tes Cetak',qty:1,unit:'kg',price:7000}], total:7000, payStatus:'Lunas' })); }
+
+    function exportCsv() {
+      let csv = 'No Nota,Tanggal,Pelanggan,Status,Total,Dibayar,Status Bayar\n';
+      State.orders.forEach(o => csv += `"${o.id}","${o.dateStr}","${o.custName}","${o.status}",${o.total},${o.paid},"${o.payStatus}"\n`);
+      saveUniversalFile(new Blob([csv], { type:'text/csv' }), 'Laporan_LaundryPro.csv');
+    }
+    function saveStoreSettings() {
+      State.config.name = document.getElementById('edStoreName').value.trim();
+      State.config.address = document.getElementById('edStoreAddr').value.trim();
+      State.config.footerNote = document.getElementById('edFooterNote').value.trim();
+      State.config.username = document.getElementById('edUser').value.trim();
+      State.config.logo = State.tempLogo;
+      const np = document.getElementById('edPass').value.trim();
+      if (np.length >= 4) State.config.password = np;
+      save('lp_config', State.config); openWorkspace();
+      showNotify('Tersimpan', 'Pengaturan diperbarui.');
+    }
+    function exportBackup() { saveUniversalFile(new Blob([JSON.stringify(State, null, 2)], { type:'application/json' }), `LaundryPro_Backup_${new Date().toISOString().slice(0,10)}.json`); }
+    function importBackup(ev) {
+      const f = ev.target.files[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = e => {
+        try {
+          const d = JSON.parse(e.target.result);
+          if (d.config) { State.config = d.config; save('lp_config', d.config); }
+          if (d.services) { State.services = d.services; save('lp_services', d.services); }
+          if (d.customers) { State.customers = d.customers; save('lp_customers', d.customers); }
+          if (d.orders) { State.orders = d.orders; save('lp_orders', d.orders); }
+          if (d.expenses) { State.expenses = d.expenses; save('lp_expenses', d.expenses); }
+          openWorkspace(); showNotify('Berhasil', 'Database dipulihkan.');
+        } catch (err) { showNotify('Error', 'File rusak.', 'error'); }
+      };
+      r.readAsText(f);
+    }
+
+    function boot() {
+      setLang(State.lang);
+      document.addEventListener('deviceready', () => {
+        if (window.bluetoothSerial && State.printer.mac) connectBt(State.printer.mac, State.printer.name);
+      }, false);
+      setTimeout(() => {
+        const sp = document.getElementById('splashScreen');
+        sp.classList.add('fade-out'); setTimeout(() => sp.classList.add('hidden'), 360);
+      }, 2000);
+      if (!State.config) {
+        document.getElementById('outRecoveryCode').textContent = State.draftRecovery;
+        document.getElementById('viewSetup').classList.remove('hidden');
+      } else if (sessionStorage.getItem('lp_auth') === '1') openWorkspace();
+      else openLogin();
+    }
+    boot();
+  </script>
+</body>
+</html>
