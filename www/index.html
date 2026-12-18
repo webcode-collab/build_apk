@@ -524,7 +524,7 @@
     </div>
   </div>
 
-  <script>
+ <script>
     const LOGO_DEF = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23059669'/><path d='M50 22L18 38l32 16 32-16-32-16zM26 45v18c0 6 11 12 24 12s24-6 24-12V45' fill='none' stroke='%23ffffff' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/></svg>";
     const I18N = {
       id: { lock:'Kunci', today_sum:'RINGKASAN HARI INI', nav_att:'Presensi', nav_grd:'Nilai', nav_qst:'Soal', nav_wali:'Wali', nav_set:'Setelan' },
@@ -533,18 +533,23 @@
 
     const State = {
       lang: localStorage.getItem('gp_lang') || 'id',
+      dark: localStorage.getItem('gp_dark') === '1',
       config: JSON.parse(localStorage.getItem('gp_config') || 'null'),
       classes: JSON.parse(localStorage.getItem('gp_classes') || '[{"id":1,"name":"XI RPL 1"}]'),
       students: JSON.parse(localStorage.getItem('gp_students') || '[{"id":1,"classId":1,"name":"Ahmad Fauzan","wa":""},{"id":2,"classId":1,"name":"Siti Aisyah","wa":""}]'),
       attendance: JSON.parse(localStorage.getItem('gp_attendance') || '{}'),
       journals: JSON.parse(localStorage.getItem('gp_journals') || '[]'),
+      schedules: JSON.parse(localStorage.getItem('gp_schedules') || '[]'),
+      seats: JSON.parse(localStorage.getItem('gp_seats') || '{}'),
       grades: JSON.parse(localStorage.getItem('gp_grades') || '{}'),
       questions: JSON.parse(localStorage.getItem('gp_questions') || '[]'),
       savings: JSON.parse(localStorage.getItem('gp_savings') || '[]'),
       points: JSON.parse(localStorage.getItem('gp_points') || '[]'),
+      bks: JSON.parse(localStorage.getItem('gp_bks') || '[]'),
       activeClassId: 1,
       tempLogo: LOGO_DEF,
       draftRec: Math.floor(100000 + Math.random() * 900000).toString(),
+      seatPick: null,
       pdfLines: [],
       pdfName: 'GuruPro.pdf'
     };
@@ -554,43 +559,99 @@
     const cleanAscii = s => String(s || '').replace(/[^\x20-\x7E]/g, ' ');
     const openModal = id => document.getElementById(id).classList.remove('hidden');
     const closeModal = id => document.getElementById(id).classList.add('hidden');
-    const notify = (t, d) => { document.getElementById('notifyTitle').textContent = t; document.getElementById('notifyDesc').textContent = d; openModal('notifyModal'); };
+    const notify = (t, d) => {
+      document.getElementById('notifyTitle').textContent = t;
+      document.getElementById('notifyDesc').textContent = d;
+      openModal('notifyModal');
+    };
+
+    function toggleDark() {
+      State.dark = !State.dark;
+      document.body.classList.toggle('dark', State.dark);
+      localStorage.setItem('gp_dark', State.dark ? '1' : '0');
+    }
 
     function setLang(l) {
-      State.lang = l; localStorage.setItem('gp_lang', l);
+      State.lang = l;
+      localStorage.setItem('gp_lang', l);
       document.getElementById('langId').classList.toggle('active', l === 'id');
       document.getElementById('langEn').classList.toggle('active', l === 'en');
-      document.querySelectorAll('[data-i18n]').forEach(el => { const k = el.getAttribute('data-i18n'); if (I18N[l][k]) el.textContent = I18N[l][k]; });
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const k = el.getAttribute('data-i18n');
+        if (I18N[l][k]) el.textContent = I18N[l][k];
+      });
     }
 
     function processLogo(ev, tgt) {
       const f = ev.target.files[0]; if (!f) return;
-      const r = new FileReader(); r.onload = e => {
+      const r = new FileReader();
+      r.onload = e => {
         State.tempLogo = e.target.result;
-        if (tgt === 'setup') { const i = document.getElementById('imgLogoSetup'); i.src = State.tempLogo; i.classList.remove('hidden'); document.getElementById('txtLogoSetup').classList.add('hidden'); }
-        else document.getElementById('imgLogoEdit').src = State.tempLogo;
-      }; r.readAsDataURL(f);
+        if (tgt === 'setup') {
+          const i = document.getElementById('imgLogoSetup');
+          i.src = State.tempLogo;
+          i.classList.remove('hidden');
+          document.getElementById('txtLogoSetup').classList.add('hidden');
+        } else {
+          document.getElementById('imgLogoEdit').src = State.tempLogo;
+        }
+      };
+      r.readAsDataURL(f);
     }
 
     function completeSetup() {
-      const school = document.getElementById('inSchool').value.trim(), teacher = document.getElementById('inTeacher').value.trim();
-      const username = document.getElementById('inUser').value.trim(), password = document.getElementById('inPass').value.trim();
-      if (!school || !teacher || !username || password.length < 4) return notify('Belum Lengkap', 'Isi semua kolom wajib (password min 4 karakter).');
-      State.config = { school, teacher, nip: document.getElementById('inNip').value.trim(), principal: document.getElementById('inPrincipal').value.trim(), username, password, logo: State.tempLogo, recCode: State.draftRec };
-      save('gp_config', State.config); sessionStorage.setItem('gp_auth', '1');
-      document.getElementById('viewSetup').classList.add('hidden'); openWorkspace();
+      const school = document.getElementById('inSchool').value.trim();
+      const teacher = document.getElementById('inTeacher').value.trim();
+      const username = document.getElementById('inUser').value.trim();
+      const password = document.getElementById('inPass').value.trim();
+      if (!school || !teacher || !username || password.length < 4) {
+        return notify('Belum Lengkap', 'Isi semua kolom wajib (password min 4 karakter).');
+      }
+      State.config = {
+        school, teacher,
+        nip: document.getElementById('inNip').value.trim(),
+        principal: document.getElementById('inPrincipal').value.trim(),
+        username, password,
+        logo: State.tempLogo,
+        recCode: State.draftRec
+      };
+      save('gp_config', State.config);
+      sessionStorage.setItem('gp_auth', '1');
+      document.getElementById('viewSetup').classList.add('hidden');
+      openWorkspace();
     }
 
     function handleLogin() {
-      if (document.getElementById('loginUser').value.trim() === State.config.username && document.getElementById('loginPass').value.trim() === State.config.password) {
-        sessionStorage.setItem('gp_auth', '1'); document.getElementById('viewLogin').classList.add('hidden'); openWorkspace();
-      } else notify('Gagal', 'Username atau password salah.');
+      if (
+        document.getElementById('loginUser').value.trim() === State.config.username &&
+        document.getElementById('loginPass').value.trim() === State.config.password
+      ) {
+        sessionStorage.setItem('gp_auth', '1');
+        document.getElementById('viewLogin').classList.add('hidden');
+        openWorkspace();
+      } else {
+        notify('Gagal', 'Username atau password salah.');
+      }
     }
-    function lockSession() { sessionStorage.removeItem('gp_auth'); document.getElementById('viewApp').classList.add('hidden'); document.getElementById('viewLogin').classList.remove('hidden'); document.getElementById('imgLogoLogin').src = State.config.logo || LOGO_DEF; document.getElementById('titleSchoolLogin').textContent = State.config.school; }
+
+    function lockSession() {
+      sessionStorage.removeItem('gp_auth');
+      document.getElementById('viewApp').classList.add('hidden');
+      document.getElementById('viewLogin').classList.remove('hidden');
+      document.getElementById('imgLogoLogin').src = State.config.logo || LOGO_DEF;
+      document.getElementById('titleSchoolLogin').textContent = State.config.school;
+    }
+
     function doResetPass() {
-      if (document.getElementById('rstCode').value.trim() !== State.config.recCode) return notify('Salah', 'Kode pemulihan tidak cocok.');
-      const np = document.getElementById('rstPass').value.trim(); if (np.length < 4) return notify('Pendek', 'Min 4 karakter.');
-      State.config.password = np; save('gp_config', State.config); closeModal('modalReset'); notify('Berhasil', 'Password diperbarui.');
+      if (document.getElementById('rstCode').value.trim() !== State.config.recCode) {
+        return notify('Salah', 'Kode pemulihan tidak cocok.');
+      }
+      const np = document.getElementById('rstPass').value.trim();
+      if (np.length < 4) return notify('Pendek', 'Min 4 karakter.');
+      State.config.password = np;
+      save('gp_config', State.config);
+      closeModal('modalReset');
+      notify('Berhasil', 'Password diperbarui.');
     }
 
     function openWorkspace() {
@@ -606,284 +667,721 @@
       document.getElementById('edRecCode').textContent = State.config.recCode;
       document.getElementById('attDate').value = new Date().toISOString().slice(0, 10);
       document.getElementById('jurDate').value = new Date().toISOString().slice(0, 10);
-      setLang(State.lang); renderClassDropdown(); renderAttendance();
+      setLang(State.lang);
+      renderClassDropdown();
+      renderAttendance();
     }
 
     function renderClassDropdown() {
       const sel = document.getElementById('selActiveClass');
       sel.innerHTML = State.classes.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
-      if (!State.classes.some(c => c.id === State.activeClassId)) State.activeClassId = State.classes[0]?.id || 1;
+      if (!State.classes.some(c => c.id === State.activeClassId)) {
+        State.activeClassId = State.classes[0]?.id || 1;
+      }
       sel.value = State.activeClassId;
     }
-    function onClassChange() { State.activeClassId = Number(document.getElementById('selActiveClass').value); renderAttendance(); renderJournals(); renderGrades(); renderWali(); }
-    function getClassStudents() { return State.students.filter(s => s.classId === State.activeClassId); }
+
+    function onClassChange() {
+      State.activeClassId = Number(document.getElementById('selActiveClass').value);
+      State.seatPick = null;
+      renderAttendance();
+      renderJournals();
+      renderSchedules();
+      renderSeating();
+      renderGrades();
+      renderWali();
+    }
+
+    function getClassStudents() {
+      return State.students.filter(s => s.classId === State.activeClassId);
+    }
 
     function switchTab(t) {
       ['secPresensi','secNilai','secSoal','secWali','secSettings'].forEach(id => document.getElementById(id).classList.add('hidden'));
       ['navPresensi','navNilai','navSoal','navWali','navSettings'].forEach(id => document.getElementById(id).classList.remove('active'));
-      const map = { presensi:['secPresensi','navPresensi'], nilai:['secNilai','navNilai'], soal:['secSoal','navSoal'], wali:['secWali','navWali'], settings:['secSettings','navSettings'] };
-      const sec = document.getElementById(map[t][0]); sec.classList.remove('hidden'); sec.classList.remove('tab-enter'); void sec.offsetWidth; sec.classList.add('tab-enter');
+      const map = {
+        presensi: ['secPresensi','navPresensi'],
+        nilai: ['secNilai','navNilai'],
+        soal: ['secSoal','navSoal'],
+        wali: ['secWali','navWali'],
+        settings: ['secSettings','navSettings']
+      };
+      const sec = document.getElementById(map[t][0]);
+      sec.classList.remove('hidden');
+      sec.classList.remove('tab-enter');
+      void sec.offsetWidth;
+      sec.classList.add('tab-enter');
       document.getElementById(map[t][1]).classList.add('active');
       document.getElementById('globalClassBar').classList.toggle('hidden', t === 'soal' || t === 'settings');
-      if (t === 'presensi') { renderAttendance(); renderJournals(); }
+      if (t === 'presensi') { renderAttendance(); renderJournals(); renderSchedules(); renderSeating(); }
       if (t === 'nilai') renderGrades();
       if (t === 'soal') renderQuestions();
       if (t === 'wali') renderWali();
     }
-    function switchPresTab(w) { document.getElementById('stAtt').classList.toggle('active', w==='att'); document.getElementById('stJur').classList.toggle('active', w==='jur'); document.getElementById('boxAttendance').classList.toggle('hidden', w!=='att'); document.getElementById('boxJournal').classList.toggle('hidden', w!=='jur'); renderJournals(); }
-    function switchWaliTab(w) { document.getElementById('stTab').classList.toggle('active', w==='tab'); document.getElementById('stPoin').classList.toggle('active', w==='poin'); document.getElementById('boxSavings').classList.toggle('hidden', w!=='tab'); document.getElementById('boxPoints').classList.toggle('hidden', w!=='poin'); }
+
+    function switchPresTab(w) {
+      const m = { att:['stAtt','boxAttendance'], jur:['stJur','boxJournal'], sch:['stSch','boxSchedule'], seat:['stSeat','boxSeating'] };
+      Object.keys(m).forEach(k => {
+        document.getElementById(m[k][0]).classList.toggle('active', k === w);
+        document.getElementById(m[k][1]).classList.toggle('hidden', k !== w);
+      });
+      if (w === 'jur') renderJournals();
+      if (w === 'sch') renderSchedules();
+      if (w === 'seat') renderSeating();
+    }
+
+    function switchWaliTab(w) {
+      const m = { tab:['stTab','boxSavings'], poin:['stPoin','boxPoints'], bk:['stBk','boxBk'] };
+      Object.keys(m).forEach(k => {
+        document.getElementById(m[k][0]).classList.toggle('active', k === w);
+        document.getElementById(m[k][1]).classList.toggle('hidden', k !== w);
+      });
+      renderWali();
+    }
 
     /* KELAS & SISWA */
     function openClassModal(editId = '') {
       document.getElementById('clsEditId').value = editId;
-      document.getElementById('clsName').value = editId ? (State.classes.find(c=>c.id===editId)?.name||'') : '';
+      document.getElementById('clsName').value = editId ? (State.classes.find(c => c.id === editId)?.name || '') : '';
       openModal('modalClass');
     }
+
     function saveClass() {
-      const id = document.getElementById('clsEditId').value, n = document.getElementById('clsName').value.trim(); if (!n) return;
-      if (id) { State.classes.find(c=>String(c.id)===String(id)).name = n; }
-      else { const nid = Date.now(); State.classes.push({ id: nid, name: n }); State.activeClassId = nid; }
-      save('gp_classes', State.classes); renderClassDropdown(); closeModal('modalClass'); onClassChange();
+      const id = document.getElementById('clsEditId').value;
+      const n = document.getElementById('clsName').value.trim();
+      if (!n) return;
+      if (id) {
+        State.classes.find(c => String(c.id) === String(id)).name = n;
+      } else {
+        const nid = Date.now();
+        State.classes.push({ id: nid, name: n });
+        State.activeClassId = nid;
+      }
+      save('gp_classes', State.classes);
+      renderClassDropdown();
+      closeModal('modalClass');
+      onClassChange();
     }
+
     function delActiveClass() {
       if (State.classes.length <= 1) return notify('Info', 'Minimal harus ada 1 kelas.');
       State.classes = State.classes.filter(c => c.id !== State.activeClassId);
       State.students = State.students.filter(s => s.classId !== State.activeClassId);
-      save('gp_classes', State.classes); save('gp_students', State.students);
-      renderClassDropdown(); onClassChange();
+      save('gp_classes', State.classes);
+      save('gp_students', State.students);
+      renderClassDropdown();
+      onClassChange();
     }
+
     function openStudentModal(editId = '') {
       document.getElementById('stuEditId').value = editId;
       document.getElementById('btnDelStu').classList.toggle('hidden', !editId);
-      if (editId) { const s = State.students.find(x => x.id === editId); document.getElementById('stuName').value = s.name; document.getElementById('stuWa').value = s.wa || ''; }
-      else { document.getElementById('stuName').value = ''; document.getElementById('stuWa').value = ''; }
+      if (editId) {
+        const s = State.students.find(x => x.id === editId);
+        document.getElementById('stuName').value = s.name;
+        document.getElementById('stuWa').value = s.wa || '';
+      } else {
+        document.getElementById('stuName').value = '';
+        document.getElementById('stuWa').value = '';
+      }
       openModal('modalStudent');
     }
+
     function saveStudent() {
-      const id = document.getElementById('stuEditId').value, n = document.getElementById('stuName').value.trim(), wa = document.getElementById('stuWa').value.trim();
+      const id = document.getElementById('stuEditId').value;
+      const n = document.getElementById('stuName').value.trim();
+      const wa = document.getElementById('stuWa').value.trim();
       if (!n) return;
-      if (id) { const s = State.students.find(x => String(x.id) === String(id)); s.name = n; s.wa = wa; }
-      else State.students.push({ id: Date.now(), classId: State.activeClassId, name: n, wa });
-      save('gp_students', State.students); closeModal('modalStudent'); renderAttendance();
-    }
-    function delStudent(id) { State.students = State.students.filter(s => s.id !== id); save('gp_students', State.students); renderAttendance(); }
-    function importBulkStudents() {
-      const lines = document.getElementById('bulkNames').value.split('\n').map(x=>x.trim()).filter(Boolean);
-      if (!lines.length) return;
-      lines.forEach((nm, idx) => State.students.push({ id: Date.now()+idx, classId: State.activeClassId, name: nm, wa: '' }));
-      save('gp_students', State.students); document.getElementById('bulkNames').value = '';
-      closeModal('modalBulk'); renderAttendance(); notify('Berhasil', `${lines.length} siswa ditambahkan.`);
+      if (id) {
+        const s = State.students.find(x => String(x.id) === String(id));
+        s.name = n; s.wa = wa;
+      } else {
+        State.students.push({ id: Date.now(), classId: State.activeClassId, name: n, wa });
+      }
+      save('gp_students', State.students);
+      closeModal('modalStudent');
+      renderAttendance();
+      renderSeating();
     }
 
-    /* 1. PRESENSI & JURNAL */
-    function getAttPercent(sid) {
-      const prefix = `${State.activeClassId}_`; let total = 0, hadir = 0;
-      Object.keys(State.attendance).forEach(k => { if (k.startsWith(prefix) && State.attendance[k][sid]) { total++; if (State.attendance[k][sid]==='H') hadir++; } });
-      return total ? Math.round((hadir/total)*100) : 100;
+    function delStudent(id) {
+      State.students = State.students.filter(s => s.id !== id);
+      save('gp_students', State.students);
+      renderAttendance();
+      renderSeating();
     }
+
+    function importBulkStudents() {
+      const lines = document.getElementById('bulkNames').value.split('\n').map(x => x.trim()).filter(Boolean);
+      if (!lines.length) return;
+      lines.forEach((nm, idx) => State.students.push({ id: Date.now() + idx, classId: State.activeClassId, name: nm, wa: '' }));
+      save('gp_students', State.students);
+      document.getElementById('bulkNames').value = '';
+      closeModal('modalBulk');
+      renderAttendance();
+      renderSeating();
+      notify('Berhasil', `${lines.length} siswa ditambahkan.`);
+    }
+
+    /* 1. PRESENSI, JURNAL, JADWAL & DENAH */
+    function getAttPercent(sid) {
+      const prefix = `${State.activeClassId}_`;
+      let total = 0, hadir = 0;
+      Object.keys(State.attendance).forEach(k => {
+        if (k.startsWith(prefix) && State.attendance[k][sid]) {
+          total++;
+          if (State.attendance[k][sid] === 'H') hadir++;
+        }
+      });
+      return total ? Math.round((hadir / total) * 100) : 100;
+    }
+
     function renderAttendance() {
-      const dt = document.getElementById('attDate').value, key = `${State.activeClassId}_${dt}`;
-      const rec = State.attendance[key] || {}, q = (document.getElementById('srchStu').value||'').toLowerCase();
+      const dt = document.getElementById('attDate').value;
+      const key = `${State.activeClassId}_${dt}`;
+      const rec = State.attendance[key] || {};
+      const q = (document.getElementById('srchStu').value || '').toLowerCase();
       const stus = getClassStudents().filter(s => s.name.toLowerCase().includes(q));
       let c = { H:0, S:0, I:0, A:0 };
       document.getElementById('attendanceList').innerHTML = stus.length ? stus.map(s => {
-        const st = rec[s.id] || 'H'; c[st]++;
+        const st = rec[s.id] || 'H';
+        c[st]++;
         const pct = getAttPercent(s.id);
         return `<div class="list-row">
-          <div><strong>${s.name}</strong> <span class="badge ${pct>=80?'b-green':'b-red'}">${pct}%</span><div style="font-size:10.5px;color:var(--text-muted);">${s.wa ? 'WA: '+s.wa : 'No WA'}</div></div>
+          <div>
+            <strong>${s.name}</strong> <span class="badge ${pct >= 80 ? 'b-green' : 'b-red'}">${pct}%</span>
+            <div style="font-size:10.5px;color:var(--text-muted);">${s.wa ? 'WA: ' + s.wa : 'No WA'}</div>
+          </div>
           <div style="display:flex;gap:3px;flex-wrap:wrap;justify-content:flex-end;">
-            ${['H','S','I','A'].map(x => `<button class="att-btn ${st===x?x:''}" onclick="setAtt(${s.id},'${x}')">${x}</button>`).join('')}
-            ${s.wa && st!=='H' ? `<button class="btn btn-outline btn-xs" onclick="waAbsen('${s.name}','${s.wa}','${st}','${dt}')">WA</button>` : ''}
+            ${['H','S','I','A'].map(x => `<button class="att-btn ${st === x ? x : ''}" onclick="setAtt(${s.id},'${x}')">${x}</button>`).join('')}
+            ${s.wa && st !== 'H' ? `<button class="btn btn-outline btn-xs" onclick="waAbsen('${s.name}','${s.wa}','${st}','${dt}')">WA</button>` : ''}
             <button class="btn btn-amber btn-xs" onclick="openStudentModal(${s.id})">Edit</button>
-          </div></div>`;
+          </div>
+        </div>`;
       }).join('') : '<p style="text-align:center;color:var(--text-muted);padding:12px;">Belum ada siswa.</p>';
       document.getElementById('heroAttStats').textContent = `${c.H} H • ${c.S} S • ${c.I} I • ${c.A} A`;
     }
-    function setAtt(sid, st) { const key = `${State.activeClassId}_${document.getElementById('attDate').value}`; if (!State.attendance[key]) State.attendance[key] = {}; State.attendance[key][sid] = st; save('gp_attendance', State.attendance); renderAttendance(); }
-    function markAllPresent() { const key = `${State.activeClassId}_${document.getElementById('attDate').value}`; State.attendance[key] = {}; getClassStudents().forEach(s => State.attendance[key][s.id] = 'H'); save('gp_attendance', State.attendance); renderAttendance(); }
-    function waAbsen(nm, wa, st, dt) { const lbl = {S:'Sakit',I:'Izin',A:'Alpha/Tanpa Keterangan'}[st]; window.open(`https://wa.me/${wa.replace(/[^0-9]/g,'')}?text=` + encodeURIComponent(`Yth. Orang Tua/Wali ${nm},\nKami informasikan pada tanggal ${dt} ananda berstatus *${lbl}* di ${State.config.school}.\nTerima kasih.\n- ${State.config.teacher}`), '_blank'); }
+
+    function setAtt(sid, st) {
+      const key = `${State.activeClassId}_${document.getElementById('attDate').value}`;
+      if (!State.attendance[key]) State.attendance[key] = {};
+      State.attendance[key][sid] = st;
+      save('gp_attendance', State.attendance);
+      renderAttendance();
+    }
+
+    function markAllPresent() {
+      const key = `${State.activeClassId}_${document.getElementById('attDate').value}`;
+      State.attendance[key] = {};
+      getClassStudents().forEach(s => State.attendance[key][s.id] = 'H');
+      save('gp_attendance', State.attendance);
+      renderAttendance();
+    }
+
+    function waAbsen(nm, wa, st, dt) {
+      const lbl = { S:'Sakit', I:'Izin', A:'Alpha/Tanpa Keterangan' }[st];
+      window.open(`https://wa.me/${wa.replace(/[^0-9]/g,'')}?text=` + encodeURIComponent(
+        `Yth. Orang Tua/Wali ${nm},\nKami informasikan pada tanggal ${dt} ananda berstatus *${lbl}* di ${State.config.school}.\nTerima kasih.\n- ${State.config.teacher}`
+      ), '_blank');
+    }
 
     function openJournalModal(editId = '') {
       document.getElementById('jurEditId').value = editId;
-      if (editId) { const j = State.journals.find(x=>x.id===editId); document.getElementById('jurDate').value=j.date; document.getElementById('jurHour').value=j.hour||''; document.getElementById('jurTopic').value=j.topic; document.getElementById('jurMethod').value=j.method||''; document.getElementById('jurNote').value=j.note||''; }
-      else { document.getElementById('jurHour').value=''; document.getElementById('jurTopic').value=''; document.getElementById('jurMethod').value=''; document.getElementById('jurNote').value=''; }
+      if (editId) {
+        const j = State.journals.find(x => x.id === editId);
+        document.getElementById('jurDate').value = j.date;
+        document.getElementById('jurHour').value = j.hour || '';
+        document.getElementById('jurTopic').value = j.topic;
+        document.getElementById('jurMethod').value = j.method || '';
+        document.getElementById('jurNote').value = j.note || '';
+      } else {
+        document.getElementById('jurHour').value = '';
+        document.getElementById('jurTopic').value = '';
+        document.getElementById('jurMethod').value = '';
+        document.getElementById('jurNote').value = '';
+      }
       openModal('modalJournal');
     }
+
     function saveJournal() {
-      const id = document.getElementById('jurEditId').value, t = document.getElementById('jurTopic').value.trim(); if (!t) return;
-      const obj = { id: id ? Number(id) : Date.now(), classId: State.activeClassId, date: document.getElementById('jurDate').value, hour: document.getElementById('jurHour').value, topic: t, method: document.getElementById('jurMethod').value.trim(), note: document.getElementById('jurNote').value.trim() };
-      if (id) State.journals[State.journals.findIndex(x=>String(x.id)===String(id))] = obj; else State.journals.unshift(obj);
-      save('gp_journals', State.journals); closeModal('modalJournal'); renderJournals();
+      const id = document.getElementById('jurEditId').value;
+      const t = document.getElementById('jurTopic').value.trim();
+      if (!t) return;
+      const obj = {
+        id: id ? Number(id) : Date.now(),
+        classId: State.activeClassId,
+        date: document.getElementById('jurDate').value,
+        hour: document.getElementById('jurHour').value,
+        topic: t,
+        method: document.getElementById('jurMethod').value.trim(),
+        note: document.getElementById('jurNote').value.trim()
+      };
+      if (id) State.journals[State.journals.findIndex(x => String(x.id) === String(id))] = obj;
+      else State.journals.unshift(obj);
+      save('gp_journals', State.journals);
+      closeModal('modalJournal');
+      renderJournals();
     }
-    function delJournal(id) { State.journals = State.journals.filter(j => j.id !== id); save('gp_journals', State.journals); renderJournals(); }
+
+    function delJournal(id) {
+      State.journals = State.journals.filter(j => j.id !== id);
+      save('gp_journals', State.journals);
+      renderJournals();
+    }
+
     function renderJournals() {
       const list = State.journals.filter(j => j.classId === State.activeClassId);
-      document.getElementById('journalList').innerHTML = list.length ? list.map(j => `<div class="list-row"><div><strong>${j.topic}</strong><div style="font-size:11px;color:var(--text-sub);">${j.date} • Jam ${j.hour||'-'} • ${j.method||'-'}<br>${j.note||''}</div></div><div style="display:flex;gap:4px;"><button class="btn btn-amber btn-xs" onclick="openJournalModal(${j.id})">Edit</button><button class="btn btn-danger btn-xs" onclick="delJournal(${j.id})">Hapus</button></div></div>`).join('') : '<p style="text-align:center;color:var(--text-muted);padding:12px;">Belum ada jurnal.</p>';
+      document.getElementById('journalList').innerHTML = list.length ? list.map(j => `
+        <div class="list-row">
+          <div>
+            <strong>${j.topic}</strong>
+            <div style="font-size:11px;color:var(--text-sub);">${j.date} • Jam ${j.hour || '-'} • ${j.method || '-'}<br>${j.note || ''}</div>
+          </div>
+          <div style="display:flex;gap:4px;">
+            <button class="btn btn-amber btn-xs" onclick="openJournalModal(${j.id})">Edit</button>
+            <button class="btn btn-danger btn-xs" onclick="delJournal(${j.id})">Hapus</button>
+          </div>
+        </div>
+      `).join('') : '<p style="text-align:center;color:var(--text-muted);padding:12px;">Belum ada jurnal.</p>';
+    }
+
+    function saveSched() {
+      const sub = document.getElementById('schSub').value.trim();
+      if (!sub) return;
+      State.schedules.push({
+        id: Date.now(),
+        day: document.getElementById('schDay').value,
+        time: document.getElementById('schTime').value,
+        sub,
+        cls: document.getElementById('schCls').value,
+        room: document.getElementById('schRoom').value
+      });
+      save('gp_schedules', State.schedules);
+      closeModal('modalSched');
+      renderSchedules();
+    }
+
+    function delSched(id) {
+      State.schedules = State.schedules.filter(x => x.id !== id);
+      save('gp_schedules', State.schedules);
+      renderSchedules();
+    }
+
+    function renderSchedules() {
+      document.getElementById('scheduleList').innerHTML = State.schedules.length ? State.schedules.map(s => `
+        <div class="list-row">
+          <div>
+            <span class="badge b-blue">${s.day}</span> <strong>${s.sub}</strong>
+            <div style="font-size:11px;color:var(--text-sub);">${s.time || '-'} • Kelas ${s.cls || '-'} • ${s.room || '-'}</div>
+          </div>
+          <button class="btn btn-danger btn-xs" onclick="delSched(${s.id})">×</button>
+        </div>
+      `).join('') : '<p style="text-align:center;color:var(--text-muted);padding:12px;">Belum ada jadwal mengajar.</p>';
+    }
+
+    function renderSeating() {
+      const stus = getClassStudents();
+      if (!State.seats[State.activeClassId]) State.seats[State.activeClassId] = stus.map(s => s.id);
+      let order = State.seats[State.activeClassId].filter(id => stus.some(s => s.id === id));
+      stus.forEach(s => { if (!order.includes(s.id)) order.push(s.id); });
+      State.seats[State.activeClassId] = order;
+      save('gp_seats', State.seats);
+      document.getElementById('seatGrid').innerHTML = order.length ? order.map((id, idx) => {
+        const s = stus.find(x => x.id === id);
+        return `<div class="seat-card ${State.seatPick === idx ? 'selected' : ''}" onclick="swapSeat(${idx})">${idx + 1}.<br>${s ? s.name.split(' ')[0] : '-'}</div>`;
+      }).join('') : '<p style="grid-column:1/-1;text-align:center;color:var(--text-muted);padding:12px;">Belum ada siswa di kelas ini.</p>';
+    }
+
+    function swapSeat(idx) {
+      if (State.seatPick === null) {
+        State.seatPick = idx;
+      } else {
+        const arr = State.seats[State.activeClassId];
+        [arr[State.seatPick], arr[idx]] = [arr[idx], arr[State.seatPick]];
+        State.seatPick = null;
+        save('gp_seats', State.seats);
+      }
+      renderSeating();
     }
 
     /* 2. NILAI & RAPOR */
     function renderGrades() {
       const tp = document.getElementById('grTp').value.trim() || 'materi yang diajarkan';
-      const wF = Number(document.getElementById('wF').value || 30) / 100, wLM = Number(document.getElementById('wLM').value || 30) / 100, wSAS = Number(document.getElementById('wSAS').value || 40) / 100;
+      const wF = Number(document.getElementById('wF').value || 30) / 100;
+      const wLM = Number(document.getElementById('wLM').value || 30) / 100;
+      const wSAS = Number(document.getElementById('wSAS').value || 40) / 100;
       const kktp = Number(document.getElementById('kktp').value || 75);
-      const stus = getClassStudents(); let sum = 0, pass = 0, rem = 0;
+      const stus = getClassStudents();
+      let sum = 0, pass = 0, rem = 0;
       document.getElementById('gradesList').innerHTML = stus.map(s => {
         const g = State.grades[s.id] || { f:0, lm:0, sas:0 };
-        const na = Math.round(g.f*wF + g.lm*wLM + g.sas*wSAS);
-        sum += na; if (na >= kktp) pass++; else rem++;
+        const na = Math.round(g.f * wF + g.lm * wLM + g.sas * wSAS);
+        sum += na;
+        if (na >= kktp) pass++; else rem++;
         const pred = na >= 90 ? 'A' : (na >= 80 ? 'B' : (na >= 70 ? 'C' : 'D'));
-        const desc = na >= 85 ? `Sangat baik dalam ${tp}.` : (na >= kktp ? `Baik dalam ${tp}.` : `Perlu bimbingan lebih lanjut dalam ${tp}.`);
+        const desc = na >= 85
+          ? `Sangat baik dalam ${tp}.`
+          : (na >= kktp ? `Baik dalam ${tp}.` : `Perlu bimbingan lebih lanjut dalam ${tp}.`);
         return `<div class="list-row" style="flex-direction:column;align-items:stretch;">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
             <strong>${s.name}</strong>
             <div style="display:flex;gap:5px;align-items:center;">
-              <span class="badge ${na>=kktp?'b-green':'b-red'}">Akhir: ${na} (${pred})</span>
+              <span class="badge ${na >= kktp ? 'b-green' : 'b-red'}">Akhir: ${na} (${pred})</span>
               <button class="btn btn-outline btn-xs" onclick="copyText('${desc.replace(/'/g,'')}')">Copy</button>
             </div>
           </div>
           <div class="grid-3">
-            <input type="number" class="input" style="height:34px;" placeholder="Formatif" value="${g.f||''}" oninput="setGrade(${s.id},'f',this.value)" />
-            <input type="number" class="input" style="height:34px;" placeholder="Sumatif LM" value="${g.lm||''}" oninput="setGrade(${s.id},'lm',this.value)" />
-            <input type="number" class="input" style="height:34px;" placeholder="SAS" value="${g.sas||''}" oninput="setGrade(${s.id},'sas',this.value)" />
+            <input type="number" class="input" style="height:34px;" placeholder="Formatif" value="${g.f || ''}" oninput="setGrade(${s.id},'f',this.value)" />
+            <input type="number" class="input" style="height:34px;" placeholder="Sumatif LM" value="${g.lm || ''}" oninput="setGrade(${s.id},'lm',this.value)" />
+            <input type="number" class="input" style="height:34px;" placeholder="SAS" value="${g.sas || ''}" oninput="setGrade(${s.id},'sas',this.value)" />
           </div>
           <div style="font-size:11px;color:var(--text-sub);margin-top:4px;"><em>${desc}</em></div>
         </div>`;
       }).join('');
-      document.getElementById('kpiAvg').textContent = stus.length ? Math.round(sum/stus.length) : 0;
+      document.getElementById('kpiAvg').textContent = stus.length ? Math.round(sum / stus.length) : 0;
       document.getElementById('kpiPass').textContent = pass;
       document.getElementById('kpiRem').textContent = rem;
     }
-    function setGrade(sid, k, v) { if (!State.grades[sid]) State.grades[sid] = { f:0, lm:0, sas:0 }; State.grades[sid][k] = Number(v || 0); save('gp_grades', State.grades); }
-    function copyText(txt) { navigator.clipboard?.writeText(txt); notify('Tersalin', 'Deskripsi rapor siap di-paste ke e-Rapor.'); }
+
+    function setGrade(sid, k, v) {
+      if (!State.grades[sid]) State.grades[sid] = { f:0, lm:0, sas:0 };
+      State.grades[sid][k] = Number(v || 0);
+      save('gp_grades', State.grades);
+    }
+
+    function copyText(txt) {
+      navigator.clipboard?.writeText(txt);
+      notify('Tersalin', 'Deskripsi rapor siap di-paste ke e-Rapor.');
+    }
 
     /* 3. BANK SOAL */
     function openQuestionModal(editId = '') {
       document.getElementById('qEditId').value = editId;
-      if (editId) { const x = State.questions.find(q=>q.id===editId); document.getElementById('qTag').value=x.tag||''; document.getElementById('qText').value=x.q; document.getElementById('qA').value=x.a; document.getElementById('qB').value=x.b; document.getElementById('qC').value=x.c; document.getElementById('qD').value=x.d; document.getElementById('qKey').value=x.key; }
-      else ['qTag','qText','qA','qB','qC','qD'].forEach(id=>document.getElementById(id).value='');
+      if (editId) {
+        const x = State.questions.find(q => q.id === editId);
+        document.getElementById('qTag').value = x.tag || '';
+        document.getElementById('qText').value = x.q;
+        document.getElementById('qA').value = x.a;
+        document.getElementById('qB').value = x.b;
+        document.getElementById('qC').value = x.c;
+        document.getElementById('qD').value = x.d;
+        document.getElementById('qKey').value = x.key;
+      } else {
+        ['qTag','qText','qA','qB','qC','qD'].forEach(id => document.getElementById(id).value = '');
+      }
       openModal('modalQuestion');
     }
+
     function saveQuestion() {
-      const id = document.getElementById('qEditId').value, q = document.getElementById('qText').value.trim(); if (!q) return;
-      const obj = { id: id ? Number(id) : Date.now(), tag: document.getElementById('qTag').value.trim(), q, a: document.getElementById('qA').value, b: document.getElementById('qB').value, c: document.getElementById('qC').value, d: document.getElementById('qD').value, key: document.getElementById('qKey').value };
-      if (id) State.questions[State.questions.findIndex(x=>String(x.id)===String(id))] = obj; else State.questions.push(obj);
-      save('gp_questions', State.questions); closeModal('modalQuestion'); renderQuestions();
-    }
-    function delQuestion(id) { State.questions = State.questions.filter(q => q.id !== id); save('gp_questions', State.questions); renderQuestions(); }
-    function clearAllQuestions() { State.questions = []; save('gp_questions', State.questions); renderQuestions(); }
-    function renderQuestions() {
-      const f = (document.getElementById('qFilter').value||'').toLowerCase();
-      const list = State.questions.filter(x => (x.tag||'').toLowerCase().includes(f) || x.q.toLowerCase().includes(f));
-      document.getElementById('questionsList').innerHTML = list.length ? list.map((x,i) => `<div class="list-row"><div>${x.tag?`<span class="badge b-purple" style="margin-bottom:3px;">${x.tag}</span><br>`:''}<strong>${i+1}. ${x.q}</strong><div style="font-size:11px;color:var(--text-sub);">A.${x.a} B.${x.b} C.${x.c} D.${x.d} • <span class="badge b-green">Kunci: ${x.key}</span></div></div><div style="display:flex;gap:4px;"><button class="btn btn-amber btn-xs" onclick="openQuestionModal(${x.id})">Edit</button><button class="btn btn-danger btn-xs" onclick="delQuestion(${x.id})">Hapus</button></div></div>`).join('') : '<p style="text-align:center;color:var(--text-muted);padding:12px;">Bank soal kosong.</p>';
+      const id = document.getElementById('qEditId').value;
+      const q = document.getElementById('qText').value.trim();
+      if (!q) return;
+      const obj = {
+        id: id ? Number(id) : Date.now(),
+        tag: document.getElementById('qTag').value.trim(),
+        q,
+        a: document.getElementById('qA').value,
+        b: document.getElementById('qB').value,
+        c: document.getElementById('qC').value,
+        d: document.getElementById('qD').value,
+        key: document.getElementById('qKey').value
+      };
+      if (id) State.questions[State.questions.findIndex(x => String(x.id) === String(id))] = obj;
+      else State.questions.push(obj);
+      save('gp_questions', State.questions);
+      closeModal('modalQuestion');
+      renderQuestions();
     }
 
-    /* 4. WALI KELAS */
-    function openSavingModal() { document.getElementById('savStu').innerHTML = getClassStudents().map(s=>`<option value="${s.id}">${s.name}</option>`).join(''); document.getElementById('savAmt').value=''; openModal('modalSaving'); }
-    function saveSaving() { const sid=Number(document.getElementById('savStu').value), amt=Number(document.getElementById('savAmt').value||0); if(!amt) return; State.savings.unshift({ id:Date.now(), classId:State.activeClassId, sid, type:document.getElementById('savType').value, amt, note:document.getElementById('savNote').value, date:new Date().toLocaleDateString('id-ID') }); save('gp_savings', State.savings); closeModal('modalSaving'); renderWali(); }
-    function delSaving(id) { State.savings = State.savings.filter(x=>x.id!==id); save('gp_savings', State.savings); renderWali(); }
-    function openPointModal() { document.getElementById('ptStu').innerHTML = getClassStudents().map(s=>`<option value="${s.id}">${s.name}</option>`).join(''); document.getElementById('ptNote').value=''; openModal('modalPoint'); }
-    function savePoint() { const sid=Number(document.getElementById('ptStu').value), note=document.getElementById('ptNote').value.trim(); if(!note) return; State.points.unshift({ id:Date.now(), classId:State.activeClassId, sid, type:document.getElementById('ptType').value, val:Number(document.getElementById('ptVal').value||5), note, date:new Date().toLocaleDateString('id-ID') }); save('gp_points', State.points); closeModal('modalPoint'); renderWali(); }
-    function delPoint(id) { State.points = State.points.filter(x=>x.id!==id); save('gp_points', State.points); renderWali(); }
-    function waMsg(wa, txt) { if(!wa) return notify('No WA Kosong', 'Tambahkan No WA Ortu di menu Edit Siswa.'); window.open(`https://wa.me/${wa.replace(/[^0-9]/g,'')}?text=${encodeURIComponent(txt)}`, '_blank'); }
+    function delQuestion(id) {
+      State.questions = State.questions.filter(q => q.id !== id);
+      save('gp_questions', State.questions);
+      renderQuestions();
+    }
+
+    function clearAllQuestions() {
+      State.questions = [];
+      save('gp_questions', State.questions);
+      renderQuestions();
+    }
+
+    function renderQuestions() {
+      const f = (document.getElementById('qFilter').value || '').toLowerCase();
+      const list = State.questions.filter(x => (x.tag || '').toLowerCase().includes(f) || x.q.toLowerCase().includes(f));
+      document.getElementById('questionsList').innerHTML = list.length ? list.map((x, i) => `
+        <div class="list-row">
+          <div>
+            ${x.tag ? `<span class="badge b-purple" style="margin-bottom:3px;">${x.tag}</span><br>` : ''}
+            <strong>${i + 1}. ${x.q}</strong>
+            <div style="font-size:11px;color:var(--text-sub);">A.${x.a} B.${x.b} C.${x.c} D.${x.d} • <span class="badge b-green">Kunci: ${x.key}</span></div>
+          </div>
+          <div style="display:flex;gap:4px;">
+            <button class="btn btn-amber btn-xs" onclick="openQuestionModal(${x.id})">Edit</button>
+            <button class="btn btn-danger btn-xs" onclick="delQuestion(${x.id})">Hapus</button>
+          </div>
+        </div>
+      `).join('') : '<p style="text-align:center;color:var(--text-muted);padding:12px;">Bank soal kosong.</p>';
+    }
+
+    /* 4. WALI KELAS (TABUNGAN, POIN & KONSELING BK) */
+    function openSavingModal() {
+      document.getElementById('savStu').innerHTML = getClassStudents().map(s => `<option value="${s.id}">${s.name}</option>`).join('');
+      document.getElementById('savAmt').value = '';
+      openModal('modalSaving');
+    }
+
+    function saveSaving() {
+      const sid = Number(document.getElementById('savStu').value);
+      const amt = Number(document.getElementById('savAmt').value || 0);
+      if (!amt) return;
+      State.savings.unshift({
+        id: Date.now(),
+        classId: State.activeClassId,
+        sid,
+        type: document.getElementById('savType').value,
+        amt,
+        note: document.getElementById('savNote').value,
+        date: new Date().toLocaleDateString('id-ID')
+      });
+      save('gp_savings', State.savings);
+      closeModal('modalSaving');
+      renderWali();
+    }
+
+    function delSaving(id) {
+      State.savings = State.savings.filter(x => x.id !== id);
+      save('gp_savings', State.savings);
+      renderWali();
+    }
+
+    function openPointModal() {
+      document.getElementById('ptStu').innerHTML = getClassStudents().map(s => `<option value="${s.id}">${s.name}</option>`).join('');
+      document.getElementById('ptNote').value = '';
+      openModal('modalPoint');
+    }
+
+    function savePoint() {
+      const sid = Number(document.getElementById('ptStu').value);
+      const note = document.getElementById('ptNote').value.trim();
+      if (!note) return;
+      State.points.unshift({
+        id: Date.now(),
+        classId: State.activeClassId,
+        sid,
+        type: document.getElementById('ptType').value,
+        val: Number(document.getElementById('ptVal').value || 5),
+        note,
+        date: new Date().toLocaleDateString('id-ID')
+      });
+      save('gp_points', State.points);
+      closeModal('modalPoint');
+      renderWali();
+    }
+
+    function delPoint(id) {
+      State.points = State.points.filter(x => x.id !== id);
+      save('gp_points', State.points);
+      renderWali();
+    }
+
+    function openBkModal() {
+      document.getElementById('bkStu').innerHTML = getClassStudents().map(s => `<option value="${s.id}">${s.name}</option>`).join('');
+      document.getElementById('bkTopic').value = '';
+      document.getElementById('bkNote').value = '';
+      openModal('modalBk');
+    }
+
+    function saveBk() {
+      const topic = document.getElementById('bkTopic').value.trim();
+      if (!topic) return;
+      State.bks.unshift({
+        id: Date.now(),
+        classId: State.activeClassId,
+        sid: Number(document.getElementById('bkStu').value),
+        topic,
+        note: document.getElementById('bkNote').value.trim(),
+        date: new Date().toLocaleDateString('id-ID')
+      });
+      save('gp_bks', State.bks);
+      closeModal('modalBk');
+      renderWali();
+    }
+
+    function delBk(id) {
+      State.bks = State.bks.filter(x => x.id !== id);
+      save('gp_bks', State.bks);
+      renderWali();
+    }
+
+    function waMsg(wa, txt) {
+      if (!wa) return notify('No WA Kosong', 'Tambahkan No WA Ortu di menu Edit Siswa.');
+      window.open(`https://wa.me/${wa.replace(/[^0-9]/g,'')}?text=${encodeURIComponent(txt)}`, '_blank');
+    }
+
     function renderWali() {
       const savs = State.savings.filter(x => x.classId === State.activeClassId);
-      const total = savs.reduce((s,x)=>s+(x.type==='in'?x.amt:-x.amt),0);
+      const total = savs.reduce((s, x) => s + (x.type === 'in' ? x.amt : -x.amt), 0);
       document.getElementById('savingsSummary').innerHTML = `<div style="background:var(--accent-soft);padding:10px 13px;border-radius:12px;display:flex;justify-content:space-between;"><span>Total Saldo Kas/Tabungan:</span><strong style="font-size:16px;">${fmt(total)}</strong></div>`;
       document.getElementById('savingsPerStudent').innerHTML = getClassStudents().map(s => {
-        const bal = savs.filter(x=>x.sid===s.id).reduce((sum,x)=>sum+(x.type==='in'?x.amt:-x.amt),0);
-        return bal !== 0 ? `<div class="list-row" style="padding:5px 0;"><span>${s.name}</span><div style="display:flex;gap:5px;align-items:center;"><strong>${fmt(bal)}</strong><button class="btn btn-outline btn-xs" onclick="waMsg('${s.wa||''}','Yth. Ortu ${s.name}, total saldo tabungan kelas saat ini adalah *${fmt(bal)}*. Terima kasih - ${State.config.teacher}')">WA</button></div></div>` : '';
+        const bal = savs.filter(x => x.sid === s.id).reduce((sum, x) => sum + (x.type === 'in' ? x.amt : -x.amt), 0);
+        return bal !== 0 ? `<div class="list-row" style="padding:5px 0;"><span>${s.name}</span><div style="display:flex;gap:5px;align-items:center;"><strong>${fmt(bal)}</strong><button class="btn btn-outline btn-xs" onclick="waMsg('${s.wa || ''}','Yth. Ortu ${s.name}, total saldo tabungan kelas saat ini adalah *${fmt(bal)}*. Terima kasih - ${State.config.teacher}')">WA</button></div></div>` : '';
       }).join('');
-      document.getElementById('savingsLogList').innerHTML = savs.map(x => { const nm = State.students.find(s=>s.id===x.sid)?.name||'-'; return `<div class="list-row"><div><strong>${nm}</strong><div style="font-size:11px;color:var(--text-sub);">${x.date} • ${x.note||'-'}</div></div><div style="display:flex;gap:5px;align-items:center;"><strong style="color:${x.type==='in'?'var(--accent)':'var(--rose)'};">${x.type==='in'?'+':'-'}${fmt(x.amt)}</strong><button class="btn btn-danger btn-xs" onclick="delSaving(${x.id})">×</button></div></div>`; }).join('');
+      document.getElementById('savingsLogList').innerHTML = savs.map(x => {
+        const nm = State.students.find(s => s.id === x.sid)?.name || '-';
+        return `<div class="list-row"><div><strong>${nm}</strong><div style="font-size:11px;color:var(--text-sub);">${x.date} • ${x.note || '-'}</div></div><div style="display:flex;gap:5px;align-items:center;"><strong style="color:${x.type === 'in' ? 'var(--accent)' : 'var(--rose)'};">${x.type === 'in' ? '+' : '-'}${fmt(x.amt)}</strong><button class="btn btn-danger btn-xs" onclick="delSaving(${x.id})">×</button></div></div>`;
+      }).join('');
+
       const pts = State.points.filter(x => x.classId === State.activeClassId);
-      document.getElementById('pointsList').innerHTML = pts.map(x => { const st = State.students.find(s=>s.id===x.sid); return `<div class="list-row"><div><strong>${st?.name||'-'}</strong><div style="font-size:11px;color:var(--text-sub);">${x.date} • ${x.note}</div></div><div style="display:flex;gap:4px;align-items:center;"><span class="badge ${x.type==='plus'?'b-green':'b-red'}">${x.type==='plus'?'+':'-'}${x.val}</span><button class="btn btn-outline btn-xs" onclick="waMsg('${st?.wa||''}','Yth. Ortu ${st?.name}, catatan poin karakter (${x.date}): *${x.note}* (${x.type==='plus'?'+':'-'}${x.val} poin). - ${State.config.teacher}')">WA</button><button class="btn btn-danger btn-xs" onclick="delPoint(${x.id})">×</button></div></div>`; }).join('');
+      document.getElementById('pointsList').innerHTML = pts.map(x => {
+        const st = State.students.find(s => s.id === x.sid);
+        return `<div class="list-row"><div><strong>${st?.name || '-'}</strong><div style="font-size:11px;color:var(--text-sub);">${x.date} • ${x.note}</div></div><div style="display:flex;gap:4px;align-items:center;"><span class="badge ${x.type === 'plus' ? 'b-green' : 'b-red'}">${x.type === 'plus' ? '+' : '-'}${x.val}</span><button class="btn btn-outline btn-xs" onclick="waMsg('${st?.wa || ''}','Yth. Ortu ${st?.name}, catatan poin karakter (${x.date}): *${x.note}* (${x.type === 'plus' ? '+' : '-'}${x.val} poin). - ${State.config.teacher}')">WA</button><button class="btn btn-danger btn-xs" onclick="delPoint(${x.id})">×</button></div></div>`;
+      }).join('');
+
+      const bks = State.bks.filter(x => x.classId === State.activeClassId);
+      document.getElementById('bkList').innerHTML = bks.length ? bks.map(x => {
+        const st = State.students.find(s => s.id === x.sid);
+        return `<div class="list-row"><div><strong>${st?.name || '-'}</strong> <span class="badge b-purple">${x.date}</span><div style="font-size:11px;color:var(--text-sub);"><b>${x.topic}</b><br>${x.note || ''}</div></div><button class="btn btn-danger btn-xs" onclick="delBk(${x.id})">×</button></div>`;
+      }).join('') : '<p style="text-align:center;color:var(--text-muted);padding:12px;">Belum ada catatan konseling BK.</p>';
     }
 
     /* EXPORT PDF & CSV */
     function buildPdf(lines) {
       let y = 800, st = 'BT\n/F1 10 Tf\n';
-      lines.forEach(l => { if (y > 40) { st += `1 0 0 1 40 ${y} Tm (${cleanAscii(l).replace(/[()\\]/g,'')}) Tj\n`; y -= 14; } });
+      lines.forEach(l => {
+        if (y > 40) {
+          st += `1 0 0 1 40 ${y} Tm (${cleanAscii(l).replace(/[()\\]/g,'')}) Tj\n`;
+          y -= 14;
+        }
+      });
       st += 'ET\n';
-      const o = ['1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj\n','2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj\n','3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >> endobj\n',`4 0 obj << /Length ${st.length} >> stream\n${st}endstream endobj\n`,'5 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Courier >> endobj\n'];
-      let p = '%PDF-1.4\n', off = [0]; o.forEach(x => { off.push(p.length); p += x; });
-      const xp = p.length; p += `xref\n0 ${o.length+1}\n0000000000 65535 f \n`;
-      for (let i=1;i<off.length;i++) p += String(off[i]).padStart(10,'0') + ' 00000 n \n';
-      return new Blob([p + `trailer << /Size ${o.length+1} /Root 1 0 R >>\nstartxref\n${xp}\n%%EOF`], { type:'application/pdf' });
+      const o = [
+        '1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj\n',
+        '2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj\n',
+        '3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >> endobj\n',
+        `4 0 obj << /Length ${st.length} >> stream\n${st}endstream endobj\n`,
+        '5 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Courier >> endobj\n'
+      ];
+      let p = '%PDF-1.4\n', off = [0];
+      o.forEach(x => { off.push(p.length); p += x; });
+      const xp = p.length;
+      p += `xref\n0 ${o.length + 1}\n0000000000 65535 f \n`;
+      for (let i = 1; i < off.length; i++) p += String(off[i]).padStart(10, '0') + ' 00000 n \n';
+      return new Blob([p + `trailer << /Size ${o.length + 1} /Root 1 0 R >>\nstartxref\n${xp}\n%%EOF`], { type:'application/pdf' });
     }
+
     async function saveFile(blob, fn) {
       if (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) {
-        const r = new FileReader(); r.onloadend = async () => {
+        const r = new FileReader();
+        r.onloadend = async () => {
           const { Filesystem, Share } = window.Capacitor.Plugins;
           const sv = await Filesystem.writeFile({ path: fn, data: r.result.split(',')[1], directory: 'DOCUMENTS' });
-          notify('Tersimpan', `Documents/${fn}`); if (Share) Share.share({ title: fn, url: sv.uri }).catch(()=>{});
-        }; r.readAsDataURL(blob); return;
+          notify('Tersimpan', `Documents/${fn}`);
+          if (Share) Share.share({ title: fn, url: sv.uri }).catch(() => {});
+        };
+        r.readAsDataURL(blob);
+        return;
       }
-      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = fn; a.click();
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = fn;
+      a.click();
     }
-    function downloadActivePdf() { saveFile(buildPdf(State.pdfLines), State.pdfName); }
+
+    function downloadActivePdf() {
+      saveFile(buildPdf(State.pdfLines), State.pdfName);
+    }
 
     function exportAttendancePdf() {
-      const dt = document.getElementById('attDate').value, cn = State.classes.find(c=>c.id===State.activeClassId)?.name||'-';
+      const dt = document.getElementById('attDate').value;
+      const cn = State.classes.find(c => c.id === State.activeClassId)?.name || '-';
       const rec = State.attendance[`${State.activeClassId}_${dt}`] || {};
       State.pdfName = `Presensi_${cn}_${dt}.pdf`;
       State.pdfLines = [`REKAP PRESENSI - ${State.config.school.toUpperCase()}`, `Kelas: ${cn} | Tanggal: ${dt}`, `Guru : ${State.config.teacher}`, '--------------------------------------------------'];
-      getClassStudents().forEach((s,i) => State.pdfLines.push(`${i+1}. ${s.name.padEnd(28,' ')} : ${rec[s.id]||'H'} (${getAttPercent(s.id)}%)`));
-      State.pdfLines.push('--------------------------------------------------', `Kepala Sekolah: ${State.config.principal||'-'}`);
+      getClassStudents().forEach((s, i) => State.pdfLines.push(`${i + 1}. ${s.name.padEnd(28, ' ')} : ${rec[s.id] || 'H'} (${getAttPercent(s.id)}%)`));
+      State.pdfLines.push('--------------------------------------------------', `Kepala Sekolah: ${State.config.principal || '-'}`);
       document.getElementById('docTitle').textContent = 'Rekap Presensi';
-      document.getElementById('printTarget').innerHTML = `<div class="a4-sheet"><strong>${State.config.school}</strong><br>Kelas: ${cn} (${dt})<table class="a4-table"><thead><tr><th>No</th><th>Nama</th><th>Status</th><th>% Hadir</th></tr></thead><tbody>${getClassStudents().map((s,i)=>`<tr><td>${i+1}</td><td>${s.name}</td><td>${rec[s.id]||'H'}</td><td>${getAttPercent(s.id)}%</td></tr>`).join('')}</tbody></table><div class="a4-signs"><div>Kepala Sekolah<div class="sign-line"></div>(${State.config.principal||'-'})</div><div>Guru Pengampu<div class="sign-line"></div>(${State.config.teacher})</div></div></div>`;
+      document.getElementById('printTarget').innerHTML = `<div class="a4-sheet"><strong>${State.config.school}</strong><br>Kelas: ${cn} (${dt})<table class="a4-table"><thead><tr><th>No</th><th>Nama</th><th>Status</th><th>% Hadir</th></tr></thead><tbody>${getClassStudents().map((s, i) => `<tr><td>${i + 1}</td><td>${s.name}</td><td>${rec[s.id] || 'H'}</td><td>${getAttPercent(s.id)}%</td></tr>`).join('')}</tbody></table><div class="a4-signs"><div>Kepala Sekolah<div class="sign-line"></div>(${State.config.principal || '-'})</div><div>Guru Pengampu<div class="sign-line"></div>(${State.config.teacher})</div></div></div>`;
       openModal('modalDoc');
     }
+
     function exportJournalPdf() {
-      const cn = State.classes.find(c=>c.id===State.activeClassId)?.name||'-', list = State.journals.filter(j=>j.classId===State.activeClassId);
+      const cn = State.classes.find(c => c.id === State.activeClassId)?.name || '-';
+      const list = State.journals.filter(j => j.classId === State.activeClassId);
       State.pdfName = `Jurnal_${cn}.pdf`;
       State.pdfLines = [`JURNAL MENGAJAR - ${State.config.school.toUpperCase()}`, `Kelas: ${cn} | Guru: ${State.config.teacher}`, '--------------------------------------------------'];
-      list.forEach((j,i) => State.pdfLines.push(`${i+1}. [${j.date} Jam ${j.hour||'-'}] ${j.topic} - ${j.method||''} (${j.note||''})`));
+      list.forEach((j, i) => State.pdfLines.push(`${i + 1}. [${j.date} Jam ${j.hour || '-'}] ${j.topic} - ${j.method || ''} (${j.note || ''})`));
       document.getElementById('docTitle').textContent = 'Jurnal Mengajar';
-      document.getElementById('printTarget').innerHTML = `<div class="a4-sheet"><strong>JURNAL MENGAJAR - ${cn}</strong><table class="a4-table"><thead><tr><th>Tgl</th><th>Jam</th><th>Materi</th><th>Metode</th><th>Refleksi</th></tr></thead><tbody>${list.map(j=>`<tr><td>${j.date}</td><td>${j.hour||'-'}</td><td>${j.topic}</td><td>${j.method||'-'}</td><td>${j.note||'-'}</td></tr>`).join('')}</tbody></table></div>`;
+      document.getElementById('printTarget').innerHTML = `<div class="a4-sheet"><strong>JURNAL MENGAJAR - ${cn}</strong><table class="a4-table"><thead><tr><th>Tgl</th><th>Jam</th><th>Materi</th><th>Metode</th><th>Refleksi</th></tr></thead><tbody>${list.map(j => `<tr><td>${j.date}</td><td>${j.hour || '-'}</td><td>${j.topic}</td><td>${j.method || '-'}</td><td>${j.note || '-'}</td></tr>`).join('')}</tbody></table></div>`;
       openModal('modalDoc');
     }
+
     function exportGradesPdf() {
-      const cn = State.classes.find(c=>c.id===State.activeClassId)?.name||'-';
-      const wF = Number(document.getElementById('wF').value||30)/100, wLM = Number(document.getElementById('wLM').value||30)/100, wSAS = Number(document.getElementById('wSAS').value||40)/100;
+      const cn = State.classes.find(c => c.id === State.activeClassId)?.name || '-';
+      const wF = Number(document.getElementById('wF').value || 30) / 100;
+      const wLM = Number(document.getElementById('wLM').value || 30) / 100;
+      const wSAS = Number(document.getElementById('wSAS').value || 40) / 100;
       State.pdfName = `Leger_Nilai_${cn}.pdf`;
-      State.pdfLines = [`LEGER NILAI - ${State.config.school.toUpperCase()}`, `Kelas: ${cn} | Mapel: ${document.getElementById('grSubject').value||'-'}`, '--------------------------------------------------'];
-      getClassStudents().forEach((s,i)=>{const g=State.grades[s.id]||{f:0,lm:0,sas:0},na=Math.round(g.f*wF+g.lm*wLM+g.sas*wSAS);State.pdfLines.push(`${i+1}. ${s.name} | F:${g.f} LM:${g.lm} SAS:${g.sas} => Akhir:${na}`);});
+      State.pdfLines = [`LEGER NILAI - ${State.config.school.toUpperCase()}`, `Kelas: ${cn} | Mapel: ${document.getElementById('grSubject').value || '-'}`, '--------------------------------------------------'];
+      getClassStudents().forEach((s, i) => {
+        const g = State.grades[s.id] || { f:0, lm:0, sas:0 };
+        const na = Math.round(g.f * wF + g.lm * wLM + g.sas * wSAS);
+        State.pdfLines.push(`${i + 1}. ${s.name} | F:${g.f} LM:${g.lm} SAS:${g.sas} => Akhir:${na}`);
+      });
       document.getElementById('docTitle').textContent = 'Leger Nilai';
-      document.getElementById('printTarget').innerHTML = `<div class="a4-sheet"><strong>LEGER NILAI - ${cn}</strong><table class="a4-table"><thead><tr><th>No</th><th>Nama</th><th>F</th><th>LM</th><th>SAS</th><th>Akhir</th></tr></thead><tbody>${getClassStudents().map((s,i)=>{const g=State.grades[s.id]||{f:0,lm:0,sas:0},na=Math.round(g.f*wF+g.lm*wLM+g.sas*wSAS);return `<tr><td>${i+1}</td><td>${s.name}</td><td>${g.f}</td><td>${g.lm}</td><td>${g.sas}</td><td><strong>${na}</strong></td></tr>`;}).join('')}</tbody></table></div>`;
+      document.getElementById('printTarget').innerHTML = `<div class="a4-sheet"><strong>LEGER NILAI - ${cn}</strong><table class="a4-table"><thead><tr><th>No</th><th>Nama</th><th>F</th><th>LM</th><th>SAS</th><th>Akhir</th></tr></thead><tbody>${getClassStudents().map((s, i) => { const g = State.grades[s.id] || { f:0, lm:0, sas:0 }; const na = Math.round(g.f * wF + g.lm * wLM + g.sas * wSAS); return `<tr><td>${i + 1}</td><td>${s.name}</td><td>${g.f}</td><td>${g.lm}</td><td>${g.sas}</td><td><strong>${na}</strong></td></tr>`; }).join('')}</tbody></table></div>`;
       openModal('modalDoc');
     }
+
     function exportGradesCsv() {
-      const wF = Number(document.getElementById('wF').value||30)/100, wLM = Number(document.getElementById('wLM').value||30)/100, wSAS = Number(document.getElementById('wSAS').value||40)/100;
+      const wF = Number(document.getElementById('wF').value || 30) / 100;
+      const wLM = Number(document.getElementById('wLM').value || 30) / 100;
+      const wSAS = Number(document.getElementById('wSAS').value || 40) / 100;
       let csv = 'No,Nama,Formatif,Sumatif LM,SAS,Nilai Akhir\n';
-      getClassStudents().forEach((s,i)=>{const g=State.grades[s.id]||{f:0,lm:0,sas:0},na=Math.round(g.f*wF+g.lm*wLM+g.sas*wSAS);csv+=`${i+1},"${s.name}",${g.f},${g.lm},${g.sas},${na}\n`;});
-      saveFile(new Blob([csv],{type:'text/csv'}), 'Leger_Nilai.csv');
+      getClassStudents().forEach((s, i) => {
+        const g = State.grades[s.id] || { f:0, lm:0, sas:0 };
+        const na = Math.round(g.f * wF + g.lm * wLM + g.sas * wSAS);
+        csv += `${i + 1},"${s.name}",${g.f},${g.lm},${g.sas},${na}\n`;
+      });
+      saveFile(new Blob([csv], { type:'text/csv' }), 'Leger_Nilai.csv');
     }
+
     function exportSavingsPdf() {
-      const cn = State.classes.find(c=>c.id===State.activeClassId)?.name||'-', savs = State.savings.filter(x=>x.classId===State.activeClassId);
+      const cn = State.classes.find(c => c.id === State.activeClassId)?.name || '-';
+      const savs = State.savings.filter(x => x.classId === State.activeClassId);
       State.pdfName = `Tabungan_${cn}.pdf`;
       State.pdfLines = [`REKAP TABUNGAN/KAS - ${cn}`, '--------------------------------------------------'];
-      savs.forEach((x,i)=>{const nm=State.students.find(s=>s.id===x.sid)?.name||'-';State.pdfLines.push(`${i+1}. [${x.date}] ${nm} ${x.type==='in'?'+':'-'}${fmt(x.amt)} (${x.note||'-'})`);});
+      savs.forEach((x, i) => {
+        const nm = State.students.find(s => s.id === x.sid)?.name || '-';
+        State.pdfLines.push(`${i + 1}. [${x.date}] ${nm} ${x.type === 'in' ? '+' : '-'}${fmt(x.amt)} (${x.note || '-'})`);
+      });
       document.getElementById('docTitle').textContent = 'Rekap Tabungan';
-      document.getElementById('printTarget').innerHTML = `<div class="a4-sheet"><strong>REKAP TABUNGAN - ${cn}</strong><table class="a4-table"><thead><tr><th>Tgl</th><th>Siswa</th><th>Jenis</th><th>Nominal</th></tr></thead><tbody>${savs.map(x=>`<tr><td>${x.date}</td><td>${State.students.find(s=>s.id===x.sid)?.name||'-'}</td><td>${x.type==='in'?'Setor':'Tarik'}</td><td>${fmt(x.amt)}</td></tr>`).join('')}</tbody></table></div>`;
+      document.getElementById('printTarget').innerHTML = `<div class="a4-sheet"><strong>REKAP TABUNGAN - ${cn}</strong><table class="a4-table"><thead><tr><th>Tgl</th><th>Siswa</th><th>Jenis</th><th>Nominal</th></tr></thead><tbody>${savs.map(x => `<tr><td>${x.date}</td><td>${State.students.find(s => s.id === x.sid)?.name || '-'}</td><td>${x.type === 'in' ? 'Setor' : 'Tarik'}</td><td>${fmt(x.amt)}</td></tr>`).join('')}</tbody></table></div>`;
       openModal('modalDoc');
     }
+
     function exportPointsPdf() {
-      const cn = State.classes.find(c=>c.id===State.activeClassId)?.name||'-', pts = State.points.filter(x=>x.classId===State.activeClassId);
+      const cn = State.classes.find(c => c.id === State.activeClassId)?.name || '-';
+      const pts = State.points.filter(x => x.classId === State.activeClassId);
       State.pdfName = `Poin_Karakter_${cn}.pdf`;
       State.pdfLines = [`REKAP POIN KARAKTER - ${cn}`, '--------------------------------------------------'];
-      pts.forEach((x,i)=>{const nm=State.students.find(s=>s.id===x.sid)?.name||'-';State.pdfLines.push(`${i+1}. [${x.date}] ${nm} ${x.type==='plus'?'+':'-'}${x.val} (${x.note})`);});
+      pts.forEach((x, i) => {
+        const nm = State.students.find(s => s.id === x.sid)?.name || '-';
+        State.pdfLines.push(`${i + 1}. [${x.date}] ${nm} ${x.type === 'plus' ? '+' : '-'}${x.val} (${x.note})`);
+      });
       document.getElementById('docTitle').textContent = 'Rekap Poin Karakter';
-      document.getElementById('printTarget').innerHTML = `<div class="a4-sheet"><strong>REKAP POIN KARAKTER - ${cn}</strong><table class="a4-table"><thead><tr><th>Tgl</th><th>Siswa</th><th>Poin</th><th>Keterangan</th></tr></thead><tbody>${pts.map(x=>`<tr><td>${x.date}</td><td>${State.students.find(s=>s.id===x.sid)?.name||'-'}</td><td>${x.type==='plus'?'+':'-'}${x.val}</td><td>${x.note}</td></tr>`).join('')}</tbody></table></div>`;
+      document.getElementById('printTarget').innerHTML = `<div class="a4-sheet"><strong>REKAP POIN KARAKTER - ${cn}</strong><table class="a4-table"><thead><tr><th>Tgl</th><th>Siswa</th><th>Poin</th><th>Keterangan</th></tr></thead><tbody>${pts.map(x => `<tr><td>${x.date}</td><td>${State.students.find(s => s.id === x.sid)?.name || '-'}</td><td>${x.type === 'plus' ? '+' : '-'}${x.val}</td><td>${x.note}</td></tr>`).join('')}</tbody></table></div>`;
       openModal('modalDoc');
     }
+
     function openQuizPdfModal(pkg) {
       let qs = [...State.questions];
       if (pkg !== 'A') qs.sort(() => Math.random() - 0.5);
       State.pdfName = `Naskah_Soal_Paket_${pkg}.pdf`;
       State.pdfLines = [`NASKAH SOAL (PAKET ${pkg}) - ${State.config.school.toUpperCase()}`, '--------------------------------------------------'];
-      qs.forEach((x,i) => State.pdfLines.push(`${i+1}. ${x.q}`, `   A. ${x.a}   B. ${x.b}`, `   C. ${x.c}   D. ${x.d}`));
-      State.pdfLines.push('--------------------------------------------------', 'KUNCI JAWABAN:', qs.map((x,i)=>`${i+1}.${x.key}`).join('  '));
+      qs.forEach((x, i) => State.pdfLines.push(`${i + 1}. ${x.q}`, `   A. ${x.a}   B. ${x.b}`, `   C. ${x.c}   D. ${x.d}`));
+      State.pdfLines.push('--------------------------------------------------', 'KUNCI JAWABAN:', qs.map((x, i) => `${i + 1}.${x.key}`).join('  '));
       document.getElementById('docTitle').textContent = State.pdfName;
-      document.getElementById('printTarget').innerHTML = `<div class="a4-sheet"><strong>${State.pdfName}</strong><hr style="margin:6px 0;">${qs.map((x,i)=>`<p style="margin-bottom:6px;"><strong>${i+1}. ${x.q}</strong><br>A. ${x.a} &nbsp; B. ${x.b} &nbsp; C. ${x.c} &nbsp; D. ${x.d}</p>`).join('')}<hr style="margin:8px 0;"><strong>KUNCI:</strong> ${qs.map((x,i)=>`${i+1}.${x.key}`).join(' ')}</div>`;
+      document.getElementById('printTarget').innerHTML = `<div class="a4-sheet"><strong>${State.pdfName}</strong><hr style="margin:6px 0;">${qs.map((x, i) => `<p style="margin-bottom:6px;"><strong>${i + 1}. ${x.q}</strong><br>A. ${x.a} &nbsp; B. ${x.b} &nbsp; C. ${x.c} &nbsp; D. ${x.d}</p>`).join('')}<hr style="margin:8px 0;"><strong>KUNCI:</strong> ${qs.map((x, i) => `${i + 1}.${x.key}`).join(' ')}</div>`;
       openModal('modalDoc');
     }
 
@@ -893,21 +1391,48 @@
       State.config.nip = document.getElementById('edNip').value.trim();
       State.config.principal = document.getElementById('edPrincipal').value.trim();
       State.config.logo = State.tempLogo;
-      save('gp_config', State.config); openWorkspace(); notify('Tersimpan', 'Profil diperbarui.');
-    }
-    function exportBackup() { saveFile(new Blob([JSON.stringify(State,null,2)],{type:'application/json'}), 'GuruPro_v3_Backup.json'); }
-    function importBackup(ev) {
-      const f = ev.target.files[0]; if (!f) return;
-      const r = new FileReader(); r.onload = e => {
-        try { const d = JSON.parse(e.target.result); ['config','classes','students','attendance','journals','grades','questions','savings','points'].forEach(k => { if (d[k]) { State[k]=d[k]; save('gp_'+k, d[k]); } }); openWorkspace(); notify('Berhasil', 'Database dipulihkan.'); }
-        catch(err) { notify('Error', 'File rusak.'); }
-      }; r.readAsText(f);
+      save('gp_config', State.config);
+      openWorkspace();
+      notify('Tersimpan', 'Profil diperbarui.');
     }
 
-    setTimeout(() => { const s = document.getElementById('splashScreen'); s.classList.add('fade-out'); setTimeout(()=>s.classList.add('hidden'), 350); }, 1850);
-    if (!State.config) { document.getElementById('outRecCode').textContent = State.draftRec; document.getElementById('viewSetup').classList.remove('hidden'); }
-    else if (sessionStorage.getItem('gp_auth') === '1') openWorkspace();
-    else lockSession();
+    function exportBackup() {
+      saveFile(new Blob([JSON.stringify(State, null, 2)], { type:'application/json' }), 'GuruPro_v4_Backup.json');
+    }
+
+    function importBackup(ev) {
+      const f = ev.target.files[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = e => {
+        try {
+          const d = JSON.parse(e.target.result);
+          ['config','classes','students','attendance','journals','schedules','seats','grades','questions','savings','points','bks'].forEach(k => {
+            if (d[k]) { State[k] = d[k]; save('gp_' + k, d[k]); }
+          });
+          openWorkspace();
+          notify('Berhasil', 'Database dipulihkan.');
+        } catch (err) {
+          notify('Error', 'File rusak.');
+        }
+      };
+      r.readAsText(f);
+    }
+
+    if (State.dark) document.body.classList.add('dark');
+    setTimeout(() => {
+      const s = document.getElementById('splashScreen');
+      s.classList.add('fade-out');
+      setTimeout(() => s.classList.add('hidden'), 350);
+    }, 1850);
+
+    if (!State.config) {
+      document.getElementById('outRecCode').textContent = State.draftRec;
+      document.getElementById('viewSetup').classList.remove('hidden');
+    } else if (sessionStorage.getItem('gp_auth') === '1') {
+      openWorkspace();
+    } else {
+      lockSession();
+    }
   </script>
 </body>
 </html>
