@@ -1,4 +1,4 @@
-name: Build LaundryPro Enterprise (Android APK)
+name: Build GuruPro Enterprise v4.0 (Android APK)
 
 on:
   push:
@@ -31,12 +31,12 @@ jobs:
       - name: Bungkus HTML & Plugin Native Android Capacitor 6
         run: |
           npm init -y
-          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/filesystem@6 @capacitor/share@6 cordova-plugin-bluetooth-serial
-          npx cap init "LaundryPro Enterprise" "com.zonanganggur.laundrypro" --web-dir=www
+          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/filesystem@6 @capacitor/share@6
+          npx cap init "GuruPro Enterprise" "com.zonanganggur.gurupro" --web-dir=www
           npx cap add android
           npx cap sync android
 
-      - name: Tambahkan Izin Storage, Bluetooth 12+ & USB OTG pada AndroidManifest.xml
+      - name: Tambahkan Izin Storage pada AndroidManifest.xml
         run: |
           python3 - << 'EOF'
           manifest_path = "android/app/src/main/AndroidManifest.xml"
@@ -46,20 +46,14 @@ jobs:
           perms = """
               <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE"/>
               <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="32"/>
-              <uses-permission android:name="android.permission.BLUETOOTH"/>
-              <uses-permission android:name="android.permission.BLUETOOTH_ADMIN"/>
-              <uses-permission android:name="android.permission.BLUETOOTH_CONNECT"/>
-              <uses-permission android:name="android.permission.BLUETOOTH_SCAN" android:usesPermissionFlags="neverForLocation"/>
-              <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
-              <uses-feature android:name="android.hardware.usb.host" android:required="false"/>
           """
-          if "BLUETOOTH_CONNECT" not in content:
+          if "WRITE_EXTERNAL_STORAGE" not in content:
               content = content.replace("<application", perms + "\n    <application", 1)
           with open(manifest_path, "w") as f:
               f.write(content)
           EOF
 
-      - name: Generate Custom App Icon LaundryPro (Android)
+      - name: Generate Custom App Icon GuruPro (Android)
         run: |
           pip install pillow
           python3 - << 'EOF'
@@ -71,46 +65,50 @@ jobs:
               img = Image.new("RGBA", (size, size), (0, 0, 0, 0) if is_foreground else (15, 23, 42, 255))
               draw = ImageDraw.Draw(img)
 
-              pad = int(size * 0.22) if is_foreground else int(size * 0.14)
-              w = size - (pad * 2)
-
               if not is_foreground:
                   r = int(size * 0.22)
                   draw.rounded_rectangle([0, 0, size, size], radius=r, fill=(15, 23, 42, 255))
 
-              # Bodi Mesin Cuci (Biru Sky / Cyan Cerah)
-              bx1 = pad + int(w * 0.08)
-              bx2 = size - pad - int(w * 0.08)
-              by1 = pad + int(w * 0.02)
-              by2 = size - pad - int(w * 0.02)
-              draw.rounded_rectangle([bx1, by1, bx2, by2], radius=int(size*0.09), fill=(14, 165, 233, 255))
+              pad = int(size * 0.20) if is_foreground else int(size * 0.14)
+              w = size - (pad * 2)
+              cx = size // 2
+              cy = size // 2
 
-              # Panel Atas Mesin Cuci
-              py2 = by1 + int(w * 0.22)
-              draw.rounded_rectangle([bx1, by1, bx2, py2], radius=int(size*0.09), fill=(2, 132, 199, 255))
-              draw.rectangle([bx1, py2 - int(w*0.08), bx2, py2], fill=(2, 132, 199, 255))
+              # Lingkaran Badge Hijau Emerald
+              badge_r = int(w * 0.46)
+              draw.ellipse(
+                  [cx - badge_r, cy - badge_r, cx + badge_r, cy + badge_r],
+                  fill=(5, 150, 105, 255)
+              )
 
-              # Laci Deterjen & Tombol Dial
-              draw.rounded_rectangle([bx1 + int(w*0.08), by1 + int(w*0.07), bx1 + int(w*0.28), by1 + int(w*0.15)], radius=2, fill=(248, 250, 252, 235))
-              dial_r = max(3, int(w * 0.055))
-              dial_cx = bx2 - int(w * 0.15)
-              dial_cy = by1 + int(w * 0.11)
-              draw.ellipse([dial_cx - dial_r, dial_cy - dial_r, dial_cx + dial_r, dial_cy + dial_r], fill=(248, 250, 252, 255))
+              # Topi Toga Wisuda (Putih Bersih)
+              cap_w = int(w * 0.34)
+              cap_h = int(w * 0.17)
+              cap_y = cy - int(w * 0.05)
+              diamond = [
+                  (cx, cap_y - cap_h),
+                  (cx + cap_w, cap_y),
+                  (cx, cap_y + cap_h),
+                  (cx - cap_w, cap_y),
+              ]
+              draw.polygon(diamond, fill=(248, 250, 252, 255))
 
-              # Pintu Kaca Bulat Mesin Cuci
-              cx = (bx1 + bx2) // 2
-              cy = py2 + ((by2 - py2) // 2)
-              r_outer = int(w * 0.26)
-              r_inner = int(w * 0.19)
-              draw.ellipse([cx - r_outer, cy - r_outer, cx + r_outer, cy + r_outer], fill=(248, 250, 252, 255))
-              draw.ellipse([cx - r_inner, cy - r_inner, cx + r_inner, cy + r_inner], fill=(12, 74, 110, 255))
+              # Bagian Bawah Topi Toga
+              base_w = int(w * 0.19)
+              base_top = cap_y + int(w * 0.05)
+              base_bot = cy + int(w * 0.21)
+              draw.rounded_rectangle(
+                  [cx - base_w, base_top, cx + base_w, base_bot],
+                  radius=max(2, int(size * 0.04)),
+                  fill=(209, 250, 229, 255)
+              )
 
-              # Efek Air & Busa di Dalam Kaca
-              draw.pieslice([cx - r_inner, cy - r_inner, cx + r_inner, cy + r_inner], start=15, end=165, fill=(56, 189, 248, 255))
-              b1_r = max(2, int(w * 0.045))
-              draw.ellipse([cx - int(r_inner*0.35) - b1_r, cy + int(r_inner*0.1) - b1_r, cx - int(r_inner*0.35) + b1_r, cy + int(r_inner*0.1) + b1_r], fill=(255, 255, 255, 230))
-              b2_r = max(2, int(w * 0.032))
-              draw.ellipse([cx + int(r_inner*0.25) - b2_r, cy - int(r_inner*0.15) - b2_r, cx + int(r_inner*0.25) + b2_r, cy - int(r_inner*0.15) + b2_r], fill=(255, 255, 255, 210))
+              # Tali Tassel Kanan (Kuning Amber)
+              tx = cx + cap_w - max(1, int(w * 0.03))
+              draw.line([(tx, cap_y), (tx, cap_y + int(w * 0.22))], fill=(251, 191, 36, 255), width=max(2, int(size * 0.025)))
+              tr = max(2, int(w * 0.038))
+              ty = cap_y + int(w * 0.22)
+              draw.ellipse([tx - tr, ty - tr, tx + tr, ty + tr], fill=(251, 191, 36, 255))
 
               return img
 
@@ -161,5 +159,5 @@ jobs:
       - name: Upload Hasil Android APK Siap Unduh
         uses: actions/upload-artifact@v4
         with:
-          name: LaundryPro-Enterprise-APK
+          name: GuruPro-Enterprise-v4-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
