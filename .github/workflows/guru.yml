@@ -1,0 +1,211 @@
+name: Build GuruPro Enterprise v4.0 (Android APK)
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build-android-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repo
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Setup Java JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Cache Gradle Packages
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: ${{ runner.os }}-gradle-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
+          restore-keys: |
+            ${{ runner.os }}-gradle-
+
+      - name: Setup Android SDK 35
+        uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
+
+      - name: Bungkus HTML & Plugin Native Android Capacitor 6
+        run: |
+          npm init -y
+          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/filesystem@6 @capacitor/share@6
+          npx cap init "GuruPro Enterprise" "com.zonanganggur.gurupro" --web-dir=www
+          npx cap add android
+          npx cap sync android
+
+      - name: Tambahkan Izin Storage pada AndroidManifest.xml
+        run: |
+          python3 - << 'EOF'
+          manifest_path = "android/app/src/main/AndroidManifest.xml"
+          with open(manifest_path, "r") as f:
+              content = f.read()
+
+          perms = """
+              <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE"/>
+              <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="32"/>
+          """
+          if "WRITE_EXTERNAL_STORAGE" not in content:
+              content = content.replace("<application", perms + "\n    <application", 1)
+          with open(manifest_path, "w") as f:
+              f.write(content)
+          EOF
+
+      - name: Generate Custom App Icon GuruPro (Android)
+        run: |
+          pip install pillow
+          python3 - << 'EOF'
+          import os
+          from PIL import Image, ImageDraw
+
+          def make_icon(size, is_foreground=False):
+              img = Image.new("RGBA", (size, size), (0, 0, 0, 0) if is_foreground else (15, 23, 42, 255))
+              draw = ImageDraw.Draw(img)
+
+              if not is_foreground:
+                  r = int(size * 0.22)
+                  draw.rounded_rectangle([0, 0, size, size], radius=r, fill=(15, 23, 42, 255))
+
+              pad = int(size * 0.20) if is_foreground else int(size * 0.14)
+              w = size - (pad * 2)
+              cx = size // 2
+              cy = size // 2
+
+              # Lingkaran Badge Hijau Zamrud (Emerald)
+              badge_r = int(w * 0.46)
+              draw.ellipse(
+                  [cx - badge_r, cy - badge_r, cx + badge_r, cy + badge_r],
+                  fill=(5, 150, 105, 255)
+              )
+
+              # Topi Toga (Mortarboard) - Putih Bersih
+              cap_w = int(w * 0.34)
+              cap_h = int(w * 0.16)
+              cap_y = cy - int(w * 0.04)
+              draw.polygon([
+                  (cx, cap_y - cap_h),
+                  (cx + cap_w, cap_y),
+                  (cx, cap_y + cap_h),
+                  (cx - cap_w, cap_y)
+              ], fill=(248, 250, 252, 255))
+
+              # Bagian Bawah Topi Toga
+              bw = int(w * 0.18)
+              bh_top = cap_y + int(cap_h * 0.4)
+              bh_bot = cy + int(w * 0.20)
+              draw.polygon([
+                  (cx - bw, bh_top),
+                  (cx + bw, bh_top),
+                  (cx + bw, bh_bot),
+                  (cx, bh_bot + int(w * 0.06)),
+                  (cx - bw, bh_bot)
+              ], fill=(226, 232, 240, 255))
+
+              # Tali Rumbai Toga (Emas / Amber)
+              tx = cx + int(cap_w * 0.85)
+              draw.line([(cx, cap_y), (tx, cap_y)], fill=(251, 191, 36, 255), width=max(2, int(size * 0.025)))
+              draw.line([(tx, cap_y), (tx, cy + int(w * 0.16))], fill=(251, 191, 36, 255), width=max(2, int(size * 0.025)))
+              tr = max(2, int(size * 0.032))
+              draw.ellipse([tx - tr, cy + int(w * 0.16) - tr, tx + tr, cy + int(w * 0.16) + tr], fill=(251, 191, 36, 255))
+
+              return img
+
+          res_dir = "android/app/src/main/res"
+          densities = {
+              "mipmap-mdpi": (48, 108),
+              "mipmap-hdpi": (72, 162),
+              "mipmap-xhdpi": (96, 216),
+              "mipmap-xxhdpi": (144, 324),
+              "mipmap-xxxhdpi": (192, 432),
+          }
+
+          for folder, (legacy_sz, fg_sz) in densities.items():
+              target = os.path.join(res_dir, folder)
+              os.makedirs(target, exist_ok=True)
+              icon = make_icon(legacy_sz, is_foreground=False)
+              icon.save(os.path.join(target, "ic_launcher.png"))
+              icon.save(os.path.join(target, "ic_launcher_round.png"))
+
+              fg = make_icon(fg_sz, is_foreground=True)
+              fg.save(os.path.join(target, "ic_launcher_foreground.png"))
+
+          val_dir = os.path.join(res_dir, "values")
+          os.makedirs(val_dir, exist_ok=True)
+          with open(os.path.join(val_dir, "ic_launcher_background.xml"), "w") as f:
+              f.write('<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">#0F172A</color>\n</resources>\n')
+          EOF
+
+      - name: Dekode Keystore Tetap & Update VersionCode
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+        run: |
+          echo "$KEYSTORE_BASE64" | base64 --decode > android/app/kasirpro.jks
+          python3 - << 'EOF'
+          import re
+          path = "android/app/build.gradle"
+          with open(path, "r") as f:
+              text = f.read()
+          text = re.sub(r'versionCode\s+\d+', 'versionCode ${{ github.run_number }}', text)
+          text = re.sub(r'versionName\s+".*?"', 'versionName "4.0.${{ github.run_number }}"', text)
+          with open(path, "w") as f:
+              f.write(text)
+          EOF
+
+      - name: Kompilasi APK Signed (Mirror Maven & Bisa Update Menimpa)
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          sed -i 's|mavenCentral()|maven { url "https://maven-central.storage-download.googleapis.com/maven2/" }; mavenCentral()|g' android/build.gradle
+          cat << 'EOF' >> android/app/build.gradle
+
+          android {
+              signingConfigs {
+                  release {
+                      storeFile file("kasirpro.jks")
+                      storePassword System.getenv("KEYSTORE_PASSWORD")
+                      keyAlias System.getenv("KEY_ALIAS")
+                      keyPassword System.getenv("KEY_PASSWORD")
+                  }
+              }
+              buildTypes {
+                  release {
+                      signingConfig signingConfigs.release
+                      minifyEnabled false
+                  }
+              }
+          }
+
+          dependencies {
+              constraints {
+                  implementation("org.jetbrains.kotlin:kotlin-stdlib-jdk7:1.8.22") {
+                      because("kotlin-stdlib-jdk7 is now a part of kotlin-stdlib")
+                  }
+                  implementation("org.jetbrains.kotlin:kotlin-stdlib-jdk8:1.8.22") {
+                      because("kotlin-stdlib-jdk8 is now a part of kotlin-stdlib")
+                  }
+              }
+          }
+          EOF
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleRelease
+
+      - name: Upload Hasil Android APK Siap Unduh
+        uses: actions/upload-artifact@v4
+        with:
+          name: GuruPro-Enterprise-v4-APK
+          path: android/app/build/outputs/apk/release/app-release.apk
