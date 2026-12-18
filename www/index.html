@@ -5,54 +5,125 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="author" content="U.Heri Mukti, S.Tr.Kom" />
   <meta name="copyright" content="Copyright © 2026 U.Heri Mukti, S.Tr.Kom - Factory Tools & Apps" />
-  <title>GuruPro Enterprise v3.0</title>
+  <title>GuruPro Enterprise v4.0</title>
   <style>
     :root {
-      --bg-app: #f0fdf4; --bg-card: #ffffff; --bg-subtle: #f8fafc;
-      --primary: #0f172a; --accent: #059669; --accent-dark: #047857; --accent-soft: #d1fae5;
-      --blue: #0284c7; --blue-soft: #e0f2fe; --amber: #d97706; --amber-soft: #fef3c7;
-      --purple: #7c3aed; --purple-soft: #ede9fe; --rose: #e11d48; --rose-soft: #ffe4e6;
-      --text-main: #0f172a; --text-sub: #475569; --text-muted: #94a3b8; --border: #e2e8f0;
-      --shadow-xs: 0 2px 6px rgba(15,23,42,0.04); --shadow-md: 0 12px 28px -6px rgba(5,150,105,0.18);
-      --shadow-lg: 0 24px 48px -12px rgba(15,23,42,0.34); --radius: 16px;
+      --bg-app: #f0fdf4;
+      --bg-card: #ffffff;
+      --bg-subtle: #f8fafc;
+      --primary: #0f172a;
+      --accent: #059669;
+      --accent-dark: #047857;
+      --accent-soft: #d1fae5;
+      --blue: #0284c7;
+      --blue-soft: #e0f2fe;
+      --amber: #d97706;
+      --amber-soft: #fef3c7;
+      --purple: #7c3aed;
+      --purple-soft: #ede9fe;
+      --rose: #e11d48;
+      --rose-soft: #ffe4e6;
+      --text-main: #0f172a;
+      --text-sub: #475569;
+      --text-muted: #94a3b8;
+      --border: #e2e8f0;
+      --shadow-xs: 0 2px 8px rgba(15,23,42,0.05);
+      --shadow-md: 0 14px 30px -6px rgba(5,150,105,0.2);
+      --shadow-lg: 0 24px 50px -12px rgba(15,23,42,0.38);
+      --radius: 18px;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Roboto", "Segoe UI", Helvetica, Arial, sans-serif !important; -webkit-tap-highlight-color: transparent; }
-    body { background: var(--bg-app); color: var(--text-main); min-height: 100vh; display: flex; flex-direction: column; font-size: 14px; line-height: 1.45; overflow-x: hidden; }
+
+    body.dark {
+      --bg-app: #0b1120;
+      --bg-card: #131c31;
+      --bg-subtle: #1e293b;
+      --text-main: #f8fafc;
+      --text-sub: #cbd5e1;
+      --text-muted: #64748b;
+      --border: #26334d;
+      --accent-soft: rgba(16,185,129,0.18);
+      --blue-soft: rgba(14,165,233,0.18);
+      --amber-soft: rgba(245,158,11,0.18);
+      --purple-soft: rgba(139,92,246,0.18);
+      --rose-soft: rgba(244,63,94,0.18);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Roboto", "Segoe UI", Helvetica, Arial, sans-serif !important;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background: var(--bg-app);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      font-size: 14px;
+      line-height: 1.45;
+      overflow-x: hidden;
+      transition: background 0.3s ease, color 0.3s ease;
+    }
+
     .hidden { display: none !important; }
 
     @keyframes floatSoft { 0%,100%{transform:translateY(0);} 50%{transform:translateY(-6px);} }
-    @keyframes pulseRing { 0%{transform:scale(0.92);opacity:0.7;} 50%{transform:scale(1.14);opacity:0.22;} 100%{transform:scale(0.92);opacity:0.7;} }
-    @keyframes bouncePop { 0%{transform:scale(0.85);} 55%{transform:scale(1.16);} 100%{transform:scale(1.05);} }
-    @keyframes fadeSlideUp { from{opacity:0;transform:translateY(10px);} to{opacity:1;transform:translateY(0);} }
+    @keyframes pulseRing { 0%{transform:scale(0.92);opacity:0.75;} 50%{transform:scale(1.16);opacity:0.18;} 100%{transform:scale(0.92);opacity:0.75;} }
+    @keyframes bouncePop { 0%{transform:scale(0.8);} 55%{transform:scale(1.18);} 100%{transform:scale(1.06);} }
+    @keyframes springIn { from{opacity:0;transform:translateY(14px) scale(0.985);} to{opacity:1;transform:translateY(0) scale(1);} }
     @keyframes shimmerBar { 0%{width:0%;} 100%{width:100%;} }
+    @keyframes glowPulse { 0%,100%{box-shadow:0 4px 14px rgba(5,150,105,0.28);} 50%{box-shadow:0 6px 22px rgba(16,185,129,0.52);} }
 
     .anim-float { animation: floatSoft 2.8s ease-in-out infinite; }
-    .tab-enter { animation: fadeSlideUp 0.24s cubic-bezier(0.22,1,0.36,1); }
+    .anim-glow { animation: glowPulse 2.4s ease-in-out infinite; }
+    .tab-enter { animation: springIn 0.3s cubic-bezier(0.22,1,0.36,1); }
 
     /* SPLASH */
-    .splash-screen { position: fixed; inset: 0; background: radial-gradient(circle at 80% 15%, #059669 0%, #0f172a 58%, #050a14 100%); color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 9999; transition: opacity 0.35s ease, visibility 0.35s ease; }
+    .splash-screen {
+      position: fixed; inset: 0;
+      background: radial-gradient(circle at 80% 15%, #059669 0%, #0f172a 58%, #040812 100%);
+      color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      z-index: 9999; transition: opacity 0.4s ease, visibility 0.4s ease;
+    }
     .splash-screen.fade-out { opacity: 0; visibility: hidden; }
-    .splash-ring-wrap { position: relative; display: flex; align-items: center; justify-content: center; margin-bottom: 20px; }
-    .splash-ring { position: absolute; width: 118px; height: 118px; border-radius: 34px; border: 2px solid #34d399; animation: pulseRing 1.8s infinite ease-in-out; }
-    .splash-badge { width: 88px; height: 88px; border-radius: 26px; background: linear-gradient(135deg,#34d399,#059669); display: flex; align-items: center; justify-content: center; box-shadow: 0 20px 40px rgba(5,150,105,0.5); animation: floatSoft 2s infinite ease-in-out; }
-    .splash-title { font-size: 27px; font-weight: 800; letter-spacing: -0.5px; }
-    .splash-sub { font-size: 11px; color: #a7f3d0; margin-top: 4px; letter-spacing: 1.4px; font-weight: 700; }
-    .splash-bar-wrap { width: 200px; height: 5px; background: rgba(255,255,255,0.16); border-radius: 99px; overflow: hidden; margin-top: 26px; }
-    .splash-bar-fill { height: 100%; background: linear-gradient(90deg,#34d399,#38bdf8); border-radius: 99px; animation: shimmerBar 1.8s cubic-bezier(0.22,1,0.36,1) forwards; }
+    .splash-ring-wrap { position: relative; display: flex; align-items: center; justify-content: center; margin-bottom: 22px; }
+    .splash-ring { position: absolute; width: 122px; height: 122px; border-radius: 36px; border: 2px solid #34d399; animation: pulseRing 1.7s infinite ease-in-out; }
+    .splash-badge {
+      width: 90px; height: 90px; border-radius: 26px;
+      background: linear-gradient(135deg,#34d399,#059669);
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 22px 44px rgba(5,150,105,0.55); animation: floatSoft 2s infinite ease-in-out;
+    }
+    .splash-title { font-size: 28px; font-weight: 800; letter-spacing: -0.6px; }
+    .splash-sub { font-size: 11px; color: #a7f3d0; margin-top: 4px; letter-spacing: 1.5px; font-weight: 700; }
+    .splash-bar-wrap { width: 210px; height: 5px; background: rgba(255,255,255,0.16); border-radius: 99px; overflow: hidden; margin-top: 26px; }
+    .splash-bar-fill { height: 100%; background: linear-gradient(90deg,#34d399,#38bdf8,#a78bfa); border-radius: 99px; animation: shimmerBar 1.8s cubic-bezier(0.22,1,0.36,1) forwards; }
 
     /* FORM & BUTTON */
     .label { display: block; font-size: 11.5px; font-weight: 700; color: var(--text-sub); margin-bottom: 4px; }
-    .input, .select, .textarea { width: 100%; padding: 9px 11px; border-radius: 12px; border: 1.5px solid var(--border); background: var(--bg-card); color: var(--text-main); font-size: 13.5px; font-weight: 500; transition: border-color 0.2s, box-shadow 0.2s; }
+    .input, .select, .textarea {
+      width: 100%; padding: 9px 11px; border-radius: 12px;
+      border: 1.5px solid var(--border); background: var(--bg-card); color: var(--text-main);
+      font-size: 13.5px; font-weight: 500; transition: all 0.2s ease;
+    }
     .input, .select { height: 40px; padding: 0 11px; }
     .textarea { min-height: 70px; resize: vertical; }
-    .input:focus, .select:focus, .textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(5,150,105,0.14); }
+    .input:focus, .select:focus, .textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(5,150,105,0.16); }
     .form-group { margin-bottom: 10px; }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .grid-3 { display: grid; grid-template-columns: repeat(3,1fr); gap: 6px; }
     .grid-4 { display: grid; grid-template-columns: repeat(4,1fr); gap: 5px; }
 
-    .btn { height: 40px; padding: 0 13px; border-radius: 11px; border: 1px solid transparent; font-size: 12.5px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 5px; transition: transform 0.1s; }
-    .btn:active { transform: scale(0.95); }
+    .btn {
+      height: 40px; padding: 0 13px; border-radius: 12px; border: 1px solid transparent;
+      font-size: 12.5px; font-weight: 700; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      transition: transform 0.14s cubic-bezier(0.22,1,0.36,1), box-shadow 0.2s;
+    }
+    .btn:active { transform: scale(0.93); }
     .btn-block { width: 100%; }
     .btn-sm { height: 34px; padding: 0 10px; font-size: 11.5px; border-radius: 9px; }
     .btn-xs { height: 28px; padding: 0 8px; font-size: 10.5px; border-radius: 8px; }
@@ -60,49 +131,123 @@
     .btn-accent { background: linear-gradient(135deg,#059669,#10b981); color: #fff; box-shadow: 0 4px 12px rgba(5,150,105,0.25); }
     .btn-blue { background: linear-gradient(135deg,#0284c7,#0ea5e9); color: #fff; }
     .btn-purple { background: linear-gradient(135deg,#6d28d9,#8b5cf6); color: #fff; }
-    .btn-amber { background: var(--amber-soft); color: #b45309; border-color: #fde68a; }
-    .btn-danger { background: var(--rose-soft); color: var(--rose); border-color: #fecdd3; }
+    .btn-amber { background: var(--amber-soft); color: #b45309; border-color: rgba(217,119,6,0.3); }
+    .btn-danger { background: var(--rose-soft); color: var(--rose); border-color: rgba(225,29,72,0.28); }
     .btn-outline { background: var(--bg-card); color: var(--text-main); border-color: var(--border); }
 
     .lang-pill { display: inline-flex; background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.22); border-radius: 9px; padding: 2px; }
-    .lang-pill button { border: none; background: transparent; padding: 3px 7px; font-size: 10px; font-weight: 800; color: #fff; border-radius: 6px; cursor: pointer; }
+    .lang-pill button { border: none; background: transparent; padding: 3px 6px; font-size: 10px; font-weight: 800; color: #fff; border-radius: 6px; cursor: pointer; }
     .lang-pill button.active { background: #fff; color: var(--primary); }
 
     /* AUTH */
     .auth-wrapper { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 18px; background: linear-gradient(155deg,#0f172a 0%,#059669 46%,#d1fae5 46.2%,#f0fdf4 100%); }
-    .auth-box { width: 100%; max-width: 440px; background: var(--bg-card); border-radius: 24px; padding: 24px; box-shadow: var(--shadow-lg); animation: fadeSlideUp 0.3s ease; }
-    .avatar-upload { width: 76px; height: 76px; border-radius: 20px; border: 2px dashed #cbd5e1; background: var(--bg-subtle); margin: 0 auto 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; overflow: hidden; text-align: center; }
+    .auth-box { width: 100%; max-width: 440px; background: var(--bg-card); border-radius: 26px; padding: 24px; box-shadow: var(--shadow-lg); animation: springIn 0.35s ease; }
+    .avatar-upload { width: 78px; height: 78px; border-radius: 22px; border: 2px dashed #cbd5e1; background: var(--bg-subtle); margin: 0 auto 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; overflow: hidden; text-align: center; }
     .avatar-upload img { width: 100%; height: 100%; object-fit: cover; }
 
-    /* HEADER & WORKSPACE */
-    .app-header { background: linear-gradient(135deg,#0f172a 0%,#065f46 100%); color: #fff; height: 64px; padding: 0 12px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 30; box-shadow: 0 6px 18px rgba(15,23,42,0.22); }
+    /* HEADER MELENGKUNG ALA M-BANKING / SHOPEE */
+    .app-header {
+      background: linear-gradient(135deg,#0f172a 0%,#065f46 100%); color: #fff;
+      height: 76px; padding: 0 14px 16px; display: flex; align-items: center; justify-content: space-between;
+      position: sticky; top: 0; z-index: 30;
+      border-radius: 0 0 24px 24px;
+      box-shadow: 0 10px 26px rgba(6,95,70,0.25);
+    }
     .header-left { display: flex; align-items: center; gap: 9px; min-width: 0; }
-    .header-logo { width: 38px; height: 38px; border-radius: 10px; background: #10b981; object-fit: cover; flex-shrink: 0; border: 2px solid rgba(255,255,255,0.28); }
+    .header-logo { width: 38px; height: 38px; border-radius: 11px; background: #10b981; object-fit: cover; flex-shrink: 0; border: 2px solid rgba(255,255,255,0.28); }
     .header-title { font-size: 14.5px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .header-sub { font-size: 10.5px; color: #a7f3d0; font-weight: 600; }
     .header-right { display: flex; align-items: center; gap: 5px; }
-    .header-btn { background: rgba(255,255,255,0.14); color: #fff; border: 1px solid rgba(255,255,255,0.22); height: 32px; padding: 0 9px; border-radius: 9px; font-size: 11px; font-weight: 700; cursor: pointer; }
+    .header-btn { background: rgba(255,255,255,0.14); color: #fff; border: 1px solid rgba(255,255,255,0.22); height: 32px; padding: 0 8px; border-radius: 9px; font-size: 11px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
 
-    .workspace { flex: 1; max-width: 1040px; width: 100%; margin: 0 auto; padding: 12px 12px 96px; }
-    .hero-card { background: linear-gradient(135deg,#065f46 0%,#059669 65%,#10b981 100%); color: #fff; border-radius: 20px; padding: 15px; margin-bottom: 11px; box-shadow: var(--shadow-md); position: relative; overflow: hidden; }
-    .hero-bg-ico { position: absolute; right: -8px; bottom: -10px; opacity: 0.16; pointer-events: none; }
-    .panel { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 13px; margin-bottom: 11px; box-shadow: var(--shadow-xs); }
-    .panel-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 9px; padding-bottom: 8px; border-bottom: 1px solid var(--border); gap: 6px; flex-wrap: wrap; }
+    .workspace { flex: 1; max-width: 1060px; width: 100%; margin: 0 auto; padding: 12px 12px 96px; }
+
+    /* FLOATING WALLET CARD */
+    .hero-card {
+      margin-top: -10px;
+      background: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 15px 16px;
+      margin-bottom: 12px;
+      box-shadow: 0 12px 28px rgba(15,23,42,0.12);
+      position: relative;
+      z-index: 5;
+    }
+    .hero-lbl { font-size: 10.5px; font-weight: 800; color: var(--text-muted); letter-spacing: 0.6px; text-transform: uppercase; }
+    #heroAttStats { color: var(--accent); font-size: 20px; font-weight: 800; margin-top: 2px; }
+
+    /* GRID MENU 4 KOLOM ALA M-BANKING */
+    .mb-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px 6px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px 8px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow-xs);
+    }
+    .mb-item {
+      border: none;
+      background: transparent;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      color: var(--text-main);
+      font-size: 10.5px;
+      font-weight: 700;
+      transition: transform 0.12s ease;
+    }
+    .mb-item:active { transform: scale(0.92); }
+    .mb-ico {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+    }
+    .mb-green  { background: #d1fae5; color: #059669; }
+    .mb-blue   { background: #e0f2fe; color: #0284c7; }
+    .mb-amber  { background: #fef3c7; color: #d97706; }
+    .mb-purple { background: #ede9fe; color: #7c3aed; }
+    .mb-rose   { background: #ffe4e6; color: #e11d48; }
+    .mb-teal   { background: #ccfbf1; color: #0f766e; }
+    .mb-indigo { background: #e0e7ff; color: #4338ca; }
+    .mb-slate  { background: #f1f5f9; color: #334155; }
+
+    body.dark .mb-green  { background: rgba(16,185,129,0.2); color: #34d399; }
+    body.dark .mb-blue   { background: rgba(14,165,233,0.2); color: #38bdf8; }
+    body.dark .mb-amber  { background: rgba(245,158,11,0.2); color: #fbbf24; }
+    body.dark .mb-purple { background: rgba(139,92,246,0.2); color: #a78bfa; }
+    body.dark .mb-rose   { background: rgba(244,63,94,0.2);  color: #fb7185; }
+    body.dark .mb-teal   { background: rgba(20,184,166,0.2); color: #2dd4bf; }
+    body.dark .mb-indigo { background: rgba(99,102,241,0.2); color: #818cf8; }
+    body.dark .mb-slate  { background: rgba(148,163,184,0.2); color: #cbd5e1; }
+
+    .panel { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; margin-bottom: 12px; box-shadow: var(--shadow-xs); transition: background 0.3s, border-color 0.3s; }
+    .panel-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--border); gap: 6px; flex-wrap: wrap; }
     .panel-title { font-size: 14px; font-weight: 800; display: flex; align-items: center; gap: 6px; }
 
     .kpi-row { display: grid; grid-template-columns: repeat(3,1fr); gap: 7px; margin-bottom: 10px; }
-    .kpi-box { background: var(--bg-subtle); border: 1px solid var(--border); border-radius: 12px; padding: 8px; text-align: center; }
+    .kpi-box { background: var(--bg-subtle); border: 1px solid var(--border); border-radius: 14px; padding: 9px; text-align: center; }
     .kpi-lbl { font-size: 10px; color: var(--text-muted); font-weight: 700; text-transform: uppercase; }
-    .kpi-val { font-size: 16px; font-weight: 800; margin-top: 2px; }
+    .kpi-val { font-size: 17px; font-weight: 800; margin-top: 2px; }
 
     .list-row { display: flex; justify-content: space-between; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--border); gap: 7px; }
     .list-row:last-child { border-bottom: none; }
 
-    .att-btn { border: 1.5px solid var(--border); background: #fff; padding: 5px 8px; border-radius: 8px; font-size: 11px; font-weight: 800; cursor: pointer; color: var(--text-sub); transition: all 0.14s; }
-    .att-btn.H { background: var(--accent); color: #fff; border-color: var(--accent); }
-    .att-btn.S { background: var(--blue); color: #fff; border-color: var(--blue); }
-    .att-btn.I { background: var(--amber); color: #fff; border-color: var(--amber); }
-    .att-btn.A { background: var(--rose); color: #fff; border-color: var(--rose); }
+    .att-btn { border: 1.5px solid var(--border); background: var(--bg-card); padding: 5px 8px; border-radius: 8px; font-size: 11px; font-weight: 800; cursor: pointer; color: var(--text-sub); transition: all 0.16s ease; }
+    .att-btn.H { background: var(--accent); color: #fff; border-color: var(--accent); transform: scale(1.06); }
+    .att-btn.S { background: var(--blue); color: #fff; border-color: var(--blue); transform: scale(1.06); }
+    .att-btn.I { background: var(--amber); color: #fff; border-color: var(--amber); transform: scale(1.06); }
+    .att-btn.A { background: var(--rose); color: #fff; border-color: var(--rose); transform: scale(1.06); }
 
     .badge { display: inline-block; padding: 2px 7px; border-radius: 6px; font-size: 10px; font-weight: 800; }
     .b-green { background: var(--accent-soft); color: var(--accent-dark); }
@@ -111,25 +256,30 @@
     .b-purple { background: var(--purple-soft); color: var(--purple); }
     .b-red { background: var(--rose-soft); color: var(--rose); }
 
-    .sub-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: #e2e8f0; padding: 4px; border-radius: 12px; margin-bottom: 10px; }
-    .sub-tab { border: none; background: transparent; padding: 8px; font-size: 12px; font-weight: 800; border-radius: 9px; cursor: pointer; color: var(--text-sub); transition: all 0.18s; }
-    .sub-tab.active { background: #fff; color: var(--primary); box-shadow: var(--shadow-xs); }
+    .sub-tabs { display: grid; grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); gap: 5px; background: var(--bg-subtle); border: 1px solid var(--border); padding: 4px; border-radius: 13px; margin-bottom: 11px; }
+    .sub-tab { border: none; background: transparent; padding: 8px 6px; font-size: 11.5px; font-weight: 800; border-radius: 9px; cursor: pointer; color: var(--text-sub); transition: all 0.2s ease; }
+    .sub-tab.active { background: var(--bg-card); color: var(--accent); box-shadow: var(--shadow-xs); }
 
-    /* BOTTOM NAV */
-    .bottom-bar { position: fixed; bottom: 0; left: 0; right: 0; height: 68px; background: rgba(255,255,255,0.97); backdrop-filter: blur(8px); border-top: 1px solid var(--border); display: flex; z-index: 35; box-shadow: 0 -8px 24px rgba(15,23,42,0.08); }
-    .nav-btn { flex: 1; border: none; background: transparent; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: var(--text-muted); font-size: 10.5px; font-weight: 700; cursor: pointer; position: relative; }
-    .nav-btn svg { width: 22px; height: 22px; }
+    /* DENAH TEMPAT DUDUK */
+    .seat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 8px; }
+    .seat-card { background: var(--bg-subtle); border: 1.5px solid var(--border); border-radius: 12px; padding: 10px 6px; text-align: center; font-size: 11px; font-weight: 700; cursor: pointer; transition: all 0.18s ease; }
+    .seat-card.selected { border-color: var(--accent); background: var(--accent-soft); transform: scale(1.06); }
+
+    /* BOTTOM NAV SVG */
+    .bottom-bar { position: fixed; bottom: 0; left: 0; right: 0; height: 68px; background: var(--bg-card); border-top: 1px solid var(--border); display: flex; z-index: 35; box-shadow: 0 -8px 26px rgba(15,23,42,0.09); transition: background 0.3s; }
+    .nav-btn { flex: 1; border: none; background: transparent; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: var(--text-muted); font-size: 10px; font-weight: 700; cursor: pointer; position: relative; transition: color 0.2s; }
+    .nav-btn svg { width: 21px; height: 21px; }
     .nav-btn.active { color: var(--accent); font-weight: 800; }
-    .nav-btn.active svg { animation: bouncePop 0.35s ease forwards; stroke-width: 2.4; }
-    .nav-btn.active::after { content: ""; position: absolute; top: 0; width: 32px; height: 3.5px; background: linear-gradient(90deg,#059669,#34d399); border-radius: 0 0 6px 6px; }
+    .nav-btn.active svg { animation: bouncePop 0.36s ease forwards; stroke-width: 2.4; }
+    .nav-btn.active::after { content: ""; position: absolute; top: 0; width: 30px; height: 3.5px; background: linear-gradient(90deg,#059669,#34d399); border-radius: 0 0 6px 6px; }
 
     /* MODAL */
-    .modal-overlay { position: fixed; inset: 0; background: rgba(15,23,42,0.68); backdrop-filter: blur(5px); display: flex; align-items: flex-end; justify-content: center; z-index: 60; }
+    .modal-overlay { position: fixed; inset: 0; background: rgba(15,23,42,0.7); backdrop-filter: blur(5px); display: flex; align-items: flex-end; justify-content: center; z-index: 60; }
     @media (min-width: 640px) { .modal-overlay { align-items: center; padding: 20px; } }
-    .modal-box { width: 100%; max-width: 580px; background: #fff; border-radius: 24px 24px 0 0; padding: 18px; max-height: 92vh; overflow-y: auto; box-shadow: var(--shadow-lg); animation: fadeSlideUp 0.22s ease; }
+    .modal-box { width: 100%; max-width: 580px; background: var(--bg-card); border-radius: 24px 24px 0 0; padding: 18px; max-height: 92vh; overflow-y: auto; box-shadow: var(--shadow-lg); animation: springIn 0.24s ease; }
     @media (min-width: 640px) { .modal-box { border-radius: 20px; } }
 
-    .a4-sheet { background: #fff; border: 1px solid #cbd5e1; padding: 16px; border-radius: 8px; font-size: 11.5px; margin-bottom: 12px; overflow-x: auto; }
+    .a4-sheet { background: #fff; color: #0f172a; border: 1px solid #cbd5e1; padding: 16px; border-radius: 8px; font-size: 11.5px; margin-bottom: 12px; overflow-x: auto; }
     .a4-table { width: 100%; border-collapse: collapse; margin: 8px 0; font-size: 11px; }
     .a4-table th, .a4-table td { border: 1px solid #cbd5e1; padding: 5px 6px; text-align: left; }
     .a4-table th { background: #f1f5f9; }
@@ -140,7 +290,7 @@
     @media print {
       body * { visibility: hidden !important; }
       #printTarget, #printTarget * { visibility: visible !important; }
-      #printTarget { position: fixed !important; left: 0; top: 0; width: 100%; background: #fff; }
+      #printTarget { position: fixed !important; left: 0; top: 0; width: 100%; background: #fff; color: #000; }
     }
   </style>
 </head>
@@ -151,11 +301,11 @@
     <div class="splash-ring-wrap">
       <div class="splash-ring"></div>
       <div class="splash-badge">
-        <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+        <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
       </div>
     </div>
     <div class="splash-title">GuruPro Enterprise</div>
-    <div class="splash-sub">VERSION 3.0 • FULL SUITE</div>
+    <div class="splash-sub">VERSION 4.0 • M-BANKING EDITION</div>
     <div class="splash-bar-wrap"><div class="splash-bar-fill"></div></div>
   </div>
 
@@ -174,7 +324,7 @@
   <!-- SETUP AWAL -->
   <div id="viewSetup" class="auth-wrapper hidden">
     <div class="auth-box">
-      <h2 style="font-size:19px;font-weight:800;margin-bottom:4px;">Setup Awal GuruPro v3.0</h2>
+      <h2 style="font-size:19px;font-weight:800;margin-bottom:4px;">Setup Awal GuruPro v4.0</h2>
       <p style="font-size:12px;color:var(--text-sub);margin-bottom:12px;">Isi identitas sekolah &amp; akun guru (100% offline).</p>
       <div class="avatar-upload" onclick="document.getElementById('fileLogoSetup').click()">
         <img id="imgLogoSetup" class="hidden" alt="Logo" />
@@ -195,7 +345,7 @@
         <span style="font-size:11px;font-weight:700;">Kode Pemulihan (Catat):</span>
         <strong id="outRecCode" style="font-size:16px;letter-spacing:2px;">000000</strong>
       </div>
-      <button class="btn btn-accent btn-block" onclick="completeSetup()">Simpan &amp; Buka Aplikasi</button>
+      <button class="btn btn-accent anim-glow btn-block" onclick="completeSetup()">Simpan &amp; Buka Aplikasi</button>
       <div class="app-footer">© 2026 U.Heri Mukti, S.Tr.Kom • Factory Tools &amp; Apps</div>
     </div>
   </div>
@@ -224,6 +374,7 @@
         </div>
       </div>
       <div class="header-right">
+        <button class="header-btn" onclick="toggleDark()" title="Mode Gelap">🌓</button>
         <div class="lang-pill">
           <button id="langId" class="active" onclick="setLang('id')">ID</button>
           <button id="langEn" onclick="setLang('en')">EN</button>
@@ -245,22 +396,40 @@
         </div>
       </div>
 
-      <!-- TAB 1: PRESENSI & JURNAL -->
+      <!-- TAB 1: PRESENSI, JURNAL, JADWAL & DENAH -->
       <section id="secPresensi" class="tab-enter">
+        <!-- FLOATING CARD ALA M-BANKING -->
         <div class="hero-card">
-          <svg class="hero-bg-ico anim-float" width="108" height="108" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
-          <div style="font-size:11px;color:#d1fae5;font-weight:700;" data-i18n="today_sum">RINGKASAN HARI INI</div>
-          <div id="heroAttStats" style="font-size:20px;font-weight:800;margin-top:2px;">0 H • 0 S • 0 I • 0 A</div>
-          <div style="margin-top:10px;display:flex;gap:6px;flex-wrap:wrap;position:relative;z-index:2;">
-            <button class="btn btn-xs" style="background:rgba(255,255,255,0.22);color:#fff;" onclick="markAllPresent()">✓ Semua Hadir</button>
-            <button class="btn btn-xs" style="background:#fff;color:#065f46;" onclick="exportAttendancePdf()">PDF Presensi</button>
-            <button class="btn btn-xs" style="background:#e0f2fe;color:#0369a1;" onclick="exportJournalPdf()">PDF Jurnal</button>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <div>
+              <div class="hero-lbl" data-i18n="today_sum">RINGKASAN HARI INI</div>
+              <div id="heroAttStats">0 H • 0 S • 0 I • 0 A</div>
+            </div>
+            <button class="btn btn-accent btn-xs" onclick="markAllPresent()">✓ Semua Hadir</button>
+          </div>
+          <div class="grid-2" style="margin-top:10px;">
+            <button class="btn btn-outline btn-xs" onclick="exportAttendancePdf()">📄 PDF Presensi</button>
+            <button class="btn btn-outline btn-xs" onclick="exportJournalPdf()">📘 PDF Jurnal</button>
           </div>
         </div>
 
+        <!-- GRID MENU 4 KOLOM ALA M-BANKING / SHOPEE -->
+        <div class="mb-grid">
+          <button class="mb-item" onclick="switchPresTab('att')"><div class="mb-ico mb-green">✅</div><span>Presensi</span></button>
+          <button class="mb-item" onclick="switchPresTab('jur')"><div class="mb-ico mb-blue">📓</div><span>Jurnal</span></button>
+          <button class="mb-item" onclick="switchPresTab('sch')"><div class="mb-ico mb-amber">📅</div><span>Jadwal</span></button>
+          <button class="mb-item" onclick="switchPresTab('seat')"><div class="mb-ico mb-purple">🪑</div><span>Denah</span></button>
+          <button class="mb-item" onclick="switchTab('nilai')"><div class="mb-ico mb-teal">📊</div><span>Nilai</span></button>
+          <button class="mb-item" onclick="switchTab('soal')"><div class="mb-ico mb-indigo">📝</div><span>Bank Soal</span></button>
+          <button class="mb-item" onclick="switchTab('wali');switchWaliTab('tab')"><div class="mb-ico mb-rose">💰</div><span>Tabungan</span></button>
+          <button class="mb-item" onclick="switchTab('wali');switchWaliTab('bk')"><div class="mb-ico mb-slate">💬</div><span>BK</span></button>
+        </div>
+
         <div class="sub-tabs">
-          <button class="sub-tab active" id="stAtt" onclick="switchPresTab('att')">Presensi Harian</button>
-          <button class="sub-tab" id="stJur" onclick="switchPresTab('jur')">Jurnal Mengajar</button>
+          <button class="sub-tab active" id="stAtt" onclick="switchPresTab('att')">Presensi</button>
+          <button class="sub-tab" id="stJur" onclick="switchPresTab('jur')">Jurnal</button>
+          <button class="sub-tab" id="stSch" onclick="switchPresTab('sch')">Jadwal</button>
+          <button class="sub-tab" id="stSeat" onclick="switchPresTab('seat')">Denah</button>
         </div>
 
         <div id="boxAttendance" class="panel">
@@ -277,6 +446,23 @@
             <button class="btn btn-accent btn-xs" onclick="openJournalModal()">+ Isi Jurnal</button>
           </div>
           <div id="journalList"></div>
+        </div>
+
+        <div id="boxSchedule" class="panel hidden">
+          <div class="panel-head">
+            <span class="panel-title">Jadwal Mengajar</span>
+            <button class="btn btn-accent btn-xs" onclick="openModal('modalSched')">+ Jadwal</button>
+          </div>
+          <div id="scheduleList"></div>
+        </div>
+
+        <div id="boxSeating" class="panel hidden">
+          <div class="panel-head">
+            <span class="panel-title">Denah Tempat Duduk</span>
+            <span style="font-size:11px;color:var(--text-muted);">Ketuk 2 kursi untuk tukar posisi</span>
+          </div>
+          <div style="text-align:center;background:var(--primary);color:#fff;padding:6px;border-radius:8px;font-size:11px;font-weight:800;margin-bottom:8px;">MEJA GURU / PAPAN TULIS</div>
+          <div id="seatGrid" class="seat-grid"></div>
         </div>
       </section>
 
@@ -334,6 +520,7 @@
         <div class="sub-tabs">
           <button class="sub-tab active" id="stTab" onclick="switchWaliTab('tab')">Kas &amp; Tabungan</button>
           <button class="sub-tab" id="stPoin" onclick="switchWaliTab('poin')">Poin Karakter</button>
+          <button class="sub-tab" id="stBk" onclick="switchWaliTab('bk')">Konseling BK</button>
         </div>
         <div id="boxSavings" class="panel">
           <div class="panel-head">
@@ -357,6 +544,13 @@
             </div>
           </div>
           <div id="pointsList"></div>
+        </div>
+        <div id="boxBk" class="panel hidden">
+          <div class="panel-head">
+            <span class="panel-title">Catatan Konseling BK</span>
+            <button class="btn btn-purple btn-xs" onclick="openBkModal()">+ Catat BK</button>
+          </div>
+          <div id="bkList"></div>
         </div>
       </section>
 
@@ -386,10 +580,11 @@
             <input type="file" id="inRestore" accept=".json" class="hidden" onchange="importBackup(event)" />
           </div>
         </div>
-        <div class="app-footer"><strong>GuruPro Enterprise v3.0</strong> (100% Offline)<br>Copyright © 2026 U.Heri Mukti, S.Tr.Kom • Factory Tools &amp; Apps</div>
+        <div class="app-footer"><strong>GuruPro Enterprise v4.0</strong> (100% Offline)<br>Copyright © 2026 U.Heri Mukti, S.Tr.Kom • Factory Tools &amp; Apps</div>
       </section>
     </main>
 
+    <!-- BOTTOM NAV SVG -->
     <nav class="bottom-bar">
       <button class="nav-btn active" id="navPresensi" onclick="switchTab('presensi')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
@@ -461,6 +656,22 @@
     </div>
   </div>
 
+  <div id="modalSched" class="modal-overlay hidden" onclick="if(event.target===this) closeModal('modalSched')">
+    <div class="modal-box">
+      <div class="panel-head"><span class="panel-title">Tambah Jadwal</span><button class="btn btn-outline btn-xs" onclick="closeModal('modalSched')">Tutup</button></div>
+      <div class="grid-2">
+        <div class="form-group"><label class="label">Hari</label><select id="schDay" class="select"><option>Senin</option><option>Selasa</option><option>Rabu</option><option>Kamis</option><option>Jumat</option><option>Sabtu</option></select></div>
+        <div class="form-group"><label class="label">Jam / Waktu</label><input id="schTime" class="input" placeholder="07:30 - 09:00" /></div>
+      </div>
+      <div class="form-group"><label class="label">Mata Pelajaran *</label><input id="schSub" class="input" placeholder="Pemrograman Web" /></div>
+      <div class="grid-2">
+        <div class="form-group"><label class="label">Kelas</label><input id="schCls" class="input" placeholder="XI RPL 1" /></div>
+        <div class="form-group"><label class="label">Ruang / Lab</label><input id="schRoom" class="input" placeholder="Lab RPL" /></div>
+      </div>
+      <button class="btn btn-accent btn-block" onclick="saveSched()">Simpan Jadwal</button>
+    </div>
+  </div>
+
   <div id="modalQuestion" class="modal-overlay hidden" onclick="if(event.target===this) closeModal('modalQuestion')">
     <div class="modal-box">
       <div class="panel-head"><span class="panel-title">Bank Soal PG</span><button class="btn btn-outline btn-xs" onclick="closeModal('modalQuestion')">Tutup</button></div>
@@ -504,6 +715,16 @@
     </div>
   </div>
 
+  <div id="modalBk" class="modal-overlay hidden" onclick="if(event.target===this) closeModal('modalBk')">
+    <div class="modal-box">
+      <div class="panel-head"><span class="panel-title">Catatan Konseling BK</span><button class="btn btn-outline btn-xs" onclick="closeModal('modalBk')">Tutup</button></div>
+      <div class="form-group"><label class="label">Siswa</label><select id="bkStu" class="select"></select></div>
+      <div class="form-group"><label class="label">Permasalahan / Topik *</label><input id="bkTopic" class="input" placeholder="Sering terlambat / Konsultasi karier" /></div>
+      <div class="form-group"><label class="label">Tindak Lanjut / Solusi</label><textarea id="bkNote" class="textarea"></textarea></div>
+      <button class="btn btn-purple btn-block" onclick="saveBk()">Simpan Catatan BK</button>
+    </div>
+  </div>
+
   <div id="modalDoc" class="modal-overlay hidden" onclick="if(event.target===this) closeModal('modalDoc')">
     <div class="modal-box" style="max-width:650px;">
       <div class="panel-head"><span class="panel-title" id="docTitle">Dokumen PDF</span><button class="btn btn-outline btn-xs" onclick="closeModal('modalDoc')">Tutup</button></div>
@@ -523,916 +744,3 @@
       <button class="btn btn-accent btn-block" onclick="doResetPass()">Perbarui Password</button>
     </div>
   </div>
-
- <script>
-    const LOGO_DEF = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23059669'/><path d='M50 22L18 38l32 16 32-16-32-16zM26 45v18c0 6 11 12 24 12s24-6 24-12V45' fill='none' stroke='%23ffffff' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/></svg>";
-    const I18N = {
-      id: { lock:'Kunci', today_sum:'RINGKASAN HARI INI', nav_att:'Presensi', nav_grd:'Nilai', nav_qst:'Soal', nav_wali:'Wali', nav_set:'Setelan' },
-      en: { lock:'Lock', today_sum:'TODAY SUMMARY', nav_att:'Attend', nav_grd:'Grades', nav_qst:'Quiz', nav_wali:'Homeroom', nav_set:'Settings' }
-    };
-
-    const State = {
-      lang: localStorage.getItem('gp_lang') || 'id',
-      dark: localStorage.getItem('gp_dark') === '1',
-      config: JSON.parse(localStorage.getItem('gp_config') || 'null'),
-      classes: JSON.parse(localStorage.getItem('gp_classes') || '[{"id":1,"name":"XI RPL 1"}]'),
-      students: JSON.parse(localStorage.getItem('gp_students') || '[{"id":1,"classId":1,"name":"Ahmad Fauzan","wa":""},{"id":2,"classId":1,"name":"Siti Aisyah","wa":""}]'),
-      attendance: JSON.parse(localStorage.getItem('gp_attendance') || '{}'),
-      journals: JSON.parse(localStorage.getItem('gp_journals') || '[]'),
-      schedules: JSON.parse(localStorage.getItem('gp_schedules') || '[]'),
-      seats: JSON.parse(localStorage.getItem('gp_seats') || '{}'),
-      grades: JSON.parse(localStorage.getItem('gp_grades') || '{}'),
-      questions: JSON.parse(localStorage.getItem('gp_questions') || '[]'),
-      savings: JSON.parse(localStorage.getItem('gp_savings') || '[]'),
-      points: JSON.parse(localStorage.getItem('gp_points') || '[]'),
-      bks: JSON.parse(localStorage.getItem('gp_bks') || '[]'),
-      activeClassId: 1,
-      tempLogo: LOGO_DEF,
-      draftRec: Math.floor(100000 + Math.random() * 900000).toString(),
-      seatPick: null,
-      pdfLines: [],
-      pdfName: 'GuruPro.pdf'
-    };
-
-    const save = (k, v) => localStorage.setItem(k, JSON.stringify(v));
-    const fmt = n => 'Rp' + Number(n || 0).toLocaleString('id-ID');
-    const cleanAscii = s => String(s || '').replace(/[^\x20-\x7E]/g, ' ');
-    const openModal = id => document.getElementById(id).classList.remove('hidden');
-    const closeModal = id => document.getElementById(id).classList.add('hidden');
-    const notify = (t, d) => {
-      document.getElementById('notifyTitle').textContent = t;
-      document.getElementById('notifyDesc').textContent = d;
-      openModal('notifyModal');
-    };
-
-    function toggleDark() {
-      State.dark = !State.dark;
-      document.body.classList.toggle('dark', State.dark);
-      localStorage.setItem('gp_dark', State.dark ? '1' : '0');
-    }
-
-    function setLang(l) {
-      State.lang = l;
-      localStorage.setItem('gp_lang', l);
-      document.getElementById('langId').classList.toggle('active', l === 'id');
-      document.getElementById('langEn').classList.toggle('active', l === 'en');
-      document.querySelectorAll('[data-i18n]').forEach(el => {
-        const k = el.getAttribute('data-i18n');
-        if (I18N[l][k]) el.textContent = I18N[l][k];
-      });
-    }
-
-    function processLogo(ev, tgt) {
-      const f = ev.target.files[0]; if (!f) return;
-      const r = new FileReader();
-      r.onload = e => {
-        State.tempLogo = e.target.result;
-        if (tgt === 'setup') {
-          const i = document.getElementById('imgLogoSetup');
-          i.src = State.tempLogo;
-          i.classList.remove('hidden');
-          document.getElementById('txtLogoSetup').classList.add('hidden');
-        } else {
-          document.getElementById('imgLogoEdit').src = State.tempLogo;
-        }
-      };
-      r.readAsDataURL(f);
-    }
-
-    function completeSetup() {
-      const school = document.getElementById('inSchool').value.trim();
-      const teacher = document.getElementById('inTeacher').value.trim();
-      const username = document.getElementById('inUser').value.trim();
-      const password = document.getElementById('inPass').value.trim();
-      if (!school || !teacher || !username || password.length < 4) {
-        return notify('Belum Lengkap', 'Isi semua kolom wajib (password min 4 karakter).');
-      }
-      State.config = {
-        school, teacher,
-        nip: document.getElementById('inNip').value.trim(),
-        principal: document.getElementById('inPrincipal').value.trim(),
-        username, password,
-        logo: State.tempLogo,
-        recCode: State.draftRec
-      };
-      save('gp_config', State.config);
-      sessionStorage.setItem('gp_auth', '1');
-      document.getElementById('viewSetup').classList.add('hidden');
-      openWorkspace();
-    }
-
-    function handleLogin() {
-      if (
-        document.getElementById('loginUser').value.trim() === State.config.username &&
-        document.getElementById('loginPass').value.trim() === State.config.password
-      ) {
-        sessionStorage.setItem('gp_auth', '1');
-        document.getElementById('viewLogin').classList.add('hidden');
-        openWorkspace();
-      } else {
-        notify('Gagal', 'Username atau password salah.');
-      }
-    }
-
-    function lockSession() {
-      sessionStorage.removeItem('gp_auth');
-      document.getElementById('viewApp').classList.add('hidden');
-      document.getElementById('viewLogin').classList.remove('hidden');
-      document.getElementById('imgLogoLogin').src = State.config.logo || LOGO_DEF;
-      document.getElementById('titleSchoolLogin').textContent = State.config.school;
-    }
-
-    function doResetPass() {
-      if (document.getElementById('rstCode').value.trim() !== State.config.recCode) {
-        return notify('Salah', 'Kode pemulihan tidak cocok.');
-      }
-      const np = document.getElementById('rstPass').value.trim();
-      if (np.length < 4) return notify('Pendek', 'Min 4 karakter.');
-      State.config.password = np;
-      save('gp_config', State.config);
-      closeModal('modalReset');
-      notify('Berhasil', 'Password diperbarui.');
-    }
-
-    function openWorkspace() {
-      document.getElementById('viewApp').classList.remove('hidden');
-      document.getElementById('hdrLogo').src = State.config.logo || LOGO_DEF;
-      document.getElementById('hdrSchool').textContent = State.config.school;
-      document.getElementById('hdrTeacher').textContent = State.config.teacher;
-      document.getElementById('imgLogoEdit').src = State.config.logo || LOGO_DEF;
-      document.getElementById('edSchool').value = State.config.school;
-      document.getElementById('edTeacher').value = State.config.teacher;
-      document.getElementById('edNip').value = State.config.nip || '';
-      document.getElementById('edPrincipal').value = State.config.principal || '';
-      document.getElementById('edRecCode').textContent = State.config.recCode;
-      document.getElementById('attDate').value = new Date().toISOString().slice(0, 10);
-      document.getElementById('jurDate').value = new Date().toISOString().slice(0, 10);
-      setLang(State.lang);
-      renderClassDropdown();
-      renderAttendance();
-    }
-
-    function renderClassDropdown() {
-      const sel = document.getElementById('selActiveClass');
-      sel.innerHTML = State.classes.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
-      if (!State.classes.some(c => c.id === State.activeClassId)) {
-        State.activeClassId = State.classes[0]?.id || 1;
-      }
-      sel.value = State.activeClassId;
-    }
-
-    function onClassChange() {
-      State.activeClassId = Number(document.getElementById('selActiveClass').value);
-      State.seatPick = null;
-      renderAttendance();
-      renderJournals();
-      renderSchedules();
-      renderSeating();
-      renderGrades();
-      renderWali();
-    }
-
-    function getClassStudents() {
-      return State.students.filter(s => s.classId === State.activeClassId);
-    }
-
-    function switchTab(t) {
-      ['secPresensi','secNilai','secSoal','secWali','secSettings'].forEach(id => document.getElementById(id).classList.add('hidden'));
-      ['navPresensi','navNilai','navSoal','navWali','navSettings'].forEach(id => document.getElementById(id).classList.remove('active'));
-      const map = {
-        presensi: ['secPresensi','navPresensi'],
-        nilai: ['secNilai','navNilai'],
-        soal: ['secSoal','navSoal'],
-        wali: ['secWali','navWali'],
-        settings: ['secSettings','navSettings']
-      };
-      const sec = document.getElementById(map[t][0]);
-      sec.classList.remove('hidden');
-      sec.classList.remove('tab-enter');
-      void sec.offsetWidth;
-      sec.classList.add('tab-enter');
-      document.getElementById(map[t][1]).classList.add('active');
-      document.getElementById('globalClassBar').classList.toggle('hidden', t === 'soal' || t === 'settings');
-      if (t === 'presensi') { renderAttendance(); renderJournals(); renderSchedules(); renderSeating(); }
-      if (t === 'nilai') renderGrades();
-      if (t === 'soal') renderQuestions();
-      if (t === 'wali') renderWali();
-    }
-
-    function switchPresTab(w) {
-      const m = { att:['stAtt','boxAttendance'], jur:['stJur','boxJournal'], sch:['stSch','boxSchedule'], seat:['stSeat','boxSeating'] };
-      Object.keys(m).forEach(k => {
-        document.getElementById(m[k][0]).classList.toggle('active', k === w);
-        document.getElementById(m[k][1]).classList.toggle('hidden', k !== w);
-      });
-      if (w === 'jur') renderJournals();
-      if (w === 'sch') renderSchedules();
-      if (w === 'seat') renderSeating();
-    }
-
-    function switchWaliTab(w) {
-      const m = { tab:['stTab','boxSavings'], poin:['stPoin','boxPoints'], bk:['stBk','boxBk'] };
-      Object.keys(m).forEach(k => {
-        document.getElementById(m[k][0]).classList.toggle('active', k === w);
-        document.getElementById(m[k][1]).classList.toggle('hidden', k !== w);
-      });
-      renderWali();
-    }
-
-    /* KELAS & SISWA */
-    function openClassModal(editId = '') {
-      document.getElementById('clsEditId').value = editId;
-      document.getElementById('clsName').value = editId ? (State.classes.find(c => c.id === editId)?.name || '') : '';
-      openModal('modalClass');
-    }
-
-    function saveClass() {
-      const id = document.getElementById('clsEditId').value;
-      const n = document.getElementById('clsName').value.trim();
-      if (!n) return;
-      if (id) {
-        State.classes.find(c => String(c.id) === String(id)).name = n;
-      } else {
-        const nid = Date.now();
-        State.classes.push({ id: nid, name: n });
-        State.activeClassId = nid;
-      }
-      save('gp_classes', State.classes);
-      renderClassDropdown();
-      closeModal('modalClass');
-      onClassChange();
-    }
-
-    function delActiveClass() {
-      if (State.classes.length <= 1) return notify('Info', 'Minimal harus ada 1 kelas.');
-      State.classes = State.classes.filter(c => c.id !== State.activeClassId);
-      State.students = State.students.filter(s => s.classId !== State.activeClassId);
-      save('gp_classes', State.classes);
-      save('gp_students', State.students);
-      renderClassDropdown();
-      onClassChange();
-    }
-
-    function openStudentModal(editId = '') {
-      document.getElementById('stuEditId').value = editId;
-      document.getElementById('btnDelStu').classList.toggle('hidden', !editId);
-      if (editId) {
-        const s = State.students.find(x => x.id === editId);
-        document.getElementById('stuName').value = s.name;
-        document.getElementById('stuWa').value = s.wa || '';
-      } else {
-        document.getElementById('stuName').value = '';
-        document.getElementById('stuWa').value = '';
-      }
-      openModal('modalStudent');
-    }
-
-    function saveStudent() {
-      const id = document.getElementById('stuEditId').value;
-      const n = document.getElementById('stuName').value.trim();
-      const wa = document.getElementById('stuWa').value.trim();
-      if (!n) return;
-      if (id) {
-        const s = State.students.find(x => String(x.id) === String(id));
-        s.name = n; s.wa = wa;
-      } else {
-        State.students.push({ id: Date.now(), classId: State.activeClassId, name: n, wa });
-      }
-      save('gp_students', State.students);
-      closeModal('modalStudent');
-      renderAttendance();
-      renderSeating();
-    }
-
-    function delStudent(id) {
-      State.students = State.students.filter(s => s.id !== id);
-      save('gp_students', State.students);
-      renderAttendance();
-      renderSeating();
-    }
-
-    function importBulkStudents() {
-      const lines = document.getElementById('bulkNames').value.split('\n').map(x => x.trim()).filter(Boolean);
-      if (!lines.length) return;
-      lines.forEach((nm, idx) => State.students.push({ id: Date.now() + idx, classId: State.activeClassId, name: nm, wa: '' }));
-      save('gp_students', State.students);
-      document.getElementById('bulkNames').value = '';
-      closeModal('modalBulk');
-      renderAttendance();
-      renderSeating();
-      notify('Berhasil', `${lines.length} siswa ditambahkan.`);
-    }
-
-    /* 1. PRESENSI, JURNAL, JADWAL & DENAH */
-    function getAttPercent(sid) {
-      const prefix = `${State.activeClassId}_`;
-      let total = 0, hadir = 0;
-      Object.keys(State.attendance).forEach(k => {
-        if (k.startsWith(prefix) && State.attendance[k][sid]) {
-          total++;
-          if (State.attendance[k][sid] === 'H') hadir++;
-        }
-      });
-      return total ? Math.round((hadir / total) * 100) : 100;
-    }
-
-    function renderAttendance() {
-      const dt = document.getElementById('attDate').value;
-      const key = `${State.activeClassId}_${dt}`;
-      const rec = State.attendance[key] || {};
-      const q = (document.getElementById('srchStu').value || '').toLowerCase();
-      const stus = getClassStudents().filter(s => s.name.toLowerCase().includes(q));
-      let c = { H:0, S:0, I:0, A:0 };
-      document.getElementById('attendanceList').innerHTML = stus.length ? stus.map(s => {
-        const st = rec[s.id] || 'H';
-        c[st]++;
-        const pct = getAttPercent(s.id);
-        return `<div class="list-row">
-          <div>
-            <strong>${s.name}</strong> <span class="badge ${pct >= 80 ? 'b-green' : 'b-red'}">${pct}%</span>
-            <div style="font-size:10.5px;color:var(--text-muted);">${s.wa ? 'WA: ' + s.wa : 'No WA'}</div>
-          </div>
-          <div style="display:flex;gap:3px;flex-wrap:wrap;justify-content:flex-end;">
-            ${['H','S','I','A'].map(x => `<button class="att-btn ${st === x ? x : ''}" onclick="setAtt(${s.id},'${x}')">${x}</button>`).join('')}
-            ${s.wa && st !== 'H' ? `<button class="btn btn-outline btn-xs" onclick="waAbsen('${s.name}','${s.wa}','${st}','${dt}')">WA</button>` : ''}
-            <button class="btn btn-amber btn-xs" onclick="openStudentModal(${s.id})">Edit</button>
-          </div>
-        </div>`;
-      }).join('') : '<p style="text-align:center;color:var(--text-muted);padding:12px;">Belum ada siswa.</p>';
-      document.getElementById('heroAttStats').textContent = `${c.H} H • ${c.S} S • ${c.I} I • ${c.A} A`;
-    }
-
-    function setAtt(sid, st) {
-      const key = `${State.activeClassId}_${document.getElementById('attDate').value}`;
-      if (!State.attendance[key]) State.attendance[key] = {};
-      State.attendance[key][sid] = st;
-      save('gp_attendance', State.attendance);
-      renderAttendance();
-    }
-
-    function markAllPresent() {
-      const key = `${State.activeClassId}_${document.getElementById('attDate').value}`;
-      State.attendance[key] = {};
-      getClassStudents().forEach(s => State.attendance[key][s.id] = 'H');
-      save('gp_attendance', State.attendance);
-      renderAttendance();
-    }
-
-    function waAbsen(nm, wa, st, dt) {
-      const lbl = { S:'Sakit', I:'Izin', A:'Alpha/Tanpa Keterangan' }[st];
-      window.open(`https://wa.me/${wa.replace(/[^0-9]/g,'')}?text=` + encodeURIComponent(
-        `Yth. Orang Tua/Wali ${nm},\nKami informasikan pada tanggal ${dt} ananda berstatus *${lbl}* di ${State.config.school}.\nTerima kasih.\n- ${State.config.teacher}`
-      ), '_blank');
-    }
-
-    function openJournalModal(editId = '') {
-      document.getElementById('jurEditId').value = editId;
-      if (editId) {
-        const j = State.journals.find(x => x.id === editId);
-        document.getElementById('jurDate').value = j.date;
-        document.getElementById('jurHour').value = j.hour || '';
-        document.getElementById('jurTopic').value = j.topic;
-        document.getElementById('jurMethod').value = j.method || '';
-        document.getElementById('jurNote').value = j.note || '';
-      } else {
-        document.getElementById('jurHour').value = '';
-        document.getElementById('jurTopic').value = '';
-        document.getElementById('jurMethod').value = '';
-        document.getElementById('jurNote').value = '';
-      }
-      openModal('modalJournal');
-    }
-
-    function saveJournal() {
-      const id = document.getElementById('jurEditId').value;
-      const t = document.getElementById('jurTopic').value.trim();
-      if (!t) return;
-      const obj = {
-        id: id ? Number(id) : Date.now(),
-        classId: State.activeClassId,
-        date: document.getElementById('jurDate').value,
-        hour: document.getElementById('jurHour').value,
-        topic: t,
-        method: document.getElementById('jurMethod').value.trim(),
-        note: document.getElementById('jurNote').value.trim()
-      };
-      if (id) State.journals[State.journals.findIndex(x => String(x.id) === String(id))] = obj;
-      else State.journals.unshift(obj);
-      save('gp_journals', State.journals);
-      closeModal('modalJournal');
-      renderJournals();
-    }
-
-    function delJournal(id) {
-      State.journals = State.journals.filter(j => j.id !== id);
-      save('gp_journals', State.journals);
-      renderJournals();
-    }
-
-    function renderJournals() {
-      const list = State.journals.filter(j => j.classId === State.activeClassId);
-      document.getElementById('journalList').innerHTML = list.length ? list.map(j => `
-        <div class="list-row">
-          <div>
-            <strong>${j.topic}</strong>
-            <div style="font-size:11px;color:var(--text-sub);">${j.date} • Jam ${j.hour || '-'} • ${j.method || '-'}<br>${j.note || ''}</div>
-          </div>
-          <div style="display:flex;gap:4px;">
-            <button class="btn btn-amber btn-xs" onclick="openJournalModal(${j.id})">Edit</button>
-            <button class="btn btn-danger btn-xs" onclick="delJournal(${j.id})">Hapus</button>
-          </div>
-        </div>
-      `).join('') : '<p style="text-align:center;color:var(--text-muted);padding:12px;">Belum ada jurnal.</p>';
-    }
-
-    function saveSched() {
-      const sub = document.getElementById('schSub').value.trim();
-      if (!sub) return;
-      State.schedules.push({
-        id: Date.now(),
-        day: document.getElementById('schDay').value,
-        time: document.getElementById('schTime').value,
-        sub,
-        cls: document.getElementById('schCls').value,
-        room: document.getElementById('schRoom').value
-      });
-      save('gp_schedules', State.schedules);
-      closeModal('modalSched');
-      renderSchedules();
-    }
-
-    function delSched(id) {
-      State.schedules = State.schedules.filter(x => x.id !== id);
-      save('gp_schedules', State.schedules);
-      renderSchedules();
-    }
-
-    function renderSchedules() {
-      document.getElementById('scheduleList').innerHTML = State.schedules.length ? State.schedules.map(s => `
-        <div class="list-row">
-          <div>
-            <span class="badge b-blue">${s.day}</span> <strong>${s.sub}</strong>
-            <div style="font-size:11px;color:var(--text-sub);">${s.time || '-'} • Kelas ${s.cls || '-'} • ${s.room || '-'}</div>
-          </div>
-          <button class="btn btn-danger btn-xs" onclick="delSched(${s.id})">×</button>
-        </div>
-      `).join('') : '<p style="text-align:center;color:var(--text-muted);padding:12px;">Belum ada jadwal mengajar.</p>';
-    }
-
-    function renderSeating() {
-      const stus = getClassStudents();
-      if (!State.seats[State.activeClassId]) State.seats[State.activeClassId] = stus.map(s => s.id);
-      let order = State.seats[State.activeClassId].filter(id => stus.some(s => s.id === id));
-      stus.forEach(s => { if (!order.includes(s.id)) order.push(s.id); });
-      State.seats[State.activeClassId] = order;
-      save('gp_seats', State.seats);
-      document.getElementById('seatGrid').innerHTML = order.length ? order.map((id, idx) => {
-        const s = stus.find(x => x.id === id);
-        return `<div class="seat-card ${State.seatPick === idx ? 'selected' : ''}" onclick="swapSeat(${idx})">${idx + 1}.<br>${s ? s.name.split(' ')[0] : '-'}</div>`;
-      }).join('') : '<p style="grid-column:1/-1;text-align:center;color:var(--text-muted);padding:12px;">Belum ada siswa di kelas ini.</p>';
-    }
-
-    function swapSeat(idx) {
-      if (State.seatPick === null) {
-        State.seatPick = idx;
-      } else {
-        const arr = State.seats[State.activeClassId];
-        [arr[State.seatPick], arr[idx]] = [arr[idx], arr[State.seatPick]];
-        State.seatPick = null;
-        save('gp_seats', State.seats);
-      }
-      renderSeating();
-    }
-
-    /* 2. NILAI & RAPOR */
-    function renderGrades() {
-      const tp = document.getElementById('grTp').value.trim() || 'materi yang diajarkan';
-      const wF = Number(document.getElementById('wF').value || 30) / 100;
-      const wLM = Number(document.getElementById('wLM').value || 30) / 100;
-      const wSAS = Number(document.getElementById('wSAS').value || 40) / 100;
-      const kktp = Number(document.getElementById('kktp').value || 75);
-      const stus = getClassStudents();
-      let sum = 0, pass = 0, rem = 0;
-      document.getElementById('gradesList').innerHTML = stus.map(s => {
-        const g = State.grades[s.id] || { f:0, lm:0, sas:0 };
-        const na = Math.round(g.f * wF + g.lm * wLM + g.sas * wSAS);
-        sum += na;
-        if (na >= kktp) pass++; else rem++;
-        const pred = na >= 90 ? 'A' : (na >= 80 ? 'B' : (na >= 70 ? 'C' : 'D'));
-        const desc = na >= 85
-          ? `Sangat baik dalam ${tp}.`
-          : (na >= kktp ? `Baik dalam ${tp}.` : `Perlu bimbingan lebih lanjut dalam ${tp}.`);
-        return `<div class="list-row" style="flex-direction:column;align-items:stretch;">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
-            <strong>${s.name}</strong>
-            <div style="display:flex;gap:5px;align-items:center;">
-              <span class="badge ${na >= kktp ? 'b-green' : 'b-red'}">Akhir: ${na} (${pred})</span>
-              <button class="btn btn-outline btn-xs" onclick="copyText('${desc.replace(/'/g,'')}')">Copy</button>
-            </div>
-          </div>
-          <div class="grid-3">
-            <input type="number" class="input" style="height:34px;" placeholder="Formatif" value="${g.f || ''}" oninput="setGrade(${s.id},'f',this.value)" />
-            <input type="number" class="input" style="height:34px;" placeholder="Sumatif LM" value="${g.lm || ''}" oninput="setGrade(${s.id},'lm',this.value)" />
-            <input type="number" class="input" style="height:34px;" placeholder="SAS" value="${g.sas || ''}" oninput="setGrade(${s.id},'sas',this.value)" />
-          </div>
-          <div style="font-size:11px;color:var(--text-sub);margin-top:4px;"><em>${desc}</em></div>
-        </div>`;
-      }).join('');
-      document.getElementById('kpiAvg').textContent = stus.length ? Math.round(sum / stus.length) : 0;
-      document.getElementById('kpiPass').textContent = pass;
-      document.getElementById('kpiRem').textContent = rem;
-    }
-
-    function setGrade(sid, k, v) {
-      if (!State.grades[sid]) State.grades[sid] = { f:0, lm:0, sas:0 };
-      State.grades[sid][k] = Number(v || 0);
-      save('gp_grades', State.grades);
-    }
-
-    function copyText(txt) {
-      navigator.clipboard?.writeText(txt);
-      notify('Tersalin', 'Deskripsi rapor siap di-paste ke e-Rapor.');
-    }
-
-    /* 3. BANK SOAL */
-    function openQuestionModal(editId = '') {
-      document.getElementById('qEditId').value = editId;
-      if (editId) {
-        const x = State.questions.find(q => q.id === editId);
-        document.getElementById('qTag').value = x.tag || '';
-        document.getElementById('qText').value = x.q;
-        document.getElementById('qA').value = x.a;
-        document.getElementById('qB').value = x.b;
-        document.getElementById('qC').value = x.c;
-        document.getElementById('qD').value = x.d;
-        document.getElementById('qKey').value = x.key;
-      } else {
-        ['qTag','qText','qA','qB','qC','qD'].forEach(id => document.getElementById(id).value = '');
-      }
-      openModal('modalQuestion');
-    }
-
-    function saveQuestion() {
-      const id = document.getElementById('qEditId').value;
-      const q = document.getElementById('qText').value.trim();
-      if (!q) return;
-      const obj = {
-        id: id ? Number(id) : Date.now(),
-        tag: document.getElementById('qTag').value.trim(),
-        q,
-        a: document.getElementById('qA').value,
-        b: document.getElementById('qB').value,
-        c: document.getElementById('qC').value,
-        d: document.getElementById('qD').value,
-        key: document.getElementById('qKey').value
-      };
-      if (id) State.questions[State.questions.findIndex(x => String(x.id) === String(id))] = obj;
-      else State.questions.push(obj);
-      save('gp_questions', State.questions);
-      closeModal('modalQuestion');
-      renderQuestions();
-    }
-
-    function delQuestion(id) {
-      State.questions = State.questions.filter(q => q.id !== id);
-      save('gp_questions', State.questions);
-      renderQuestions();
-    }
-
-    function clearAllQuestions() {
-      State.questions = [];
-      save('gp_questions', State.questions);
-      renderQuestions();
-    }
-
-    function renderQuestions() {
-      const f = (document.getElementById('qFilter').value || '').toLowerCase();
-      const list = State.questions.filter(x => (x.tag || '').toLowerCase().includes(f) || x.q.toLowerCase().includes(f));
-      document.getElementById('questionsList').innerHTML = list.length ? list.map((x, i) => `
-        <div class="list-row">
-          <div>
-            ${x.tag ? `<span class="badge b-purple" style="margin-bottom:3px;">${x.tag}</span><br>` : ''}
-            <strong>${i + 1}. ${x.q}</strong>
-            <div style="font-size:11px;color:var(--text-sub);">A.${x.a} B.${x.b} C.${x.c} D.${x.d} • <span class="badge b-green">Kunci: ${x.key}</span></div>
-          </div>
-          <div style="display:flex;gap:4px;">
-            <button class="btn btn-amber btn-xs" onclick="openQuestionModal(${x.id})">Edit</button>
-            <button class="btn btn-danger btn-xs" onclick="delQuestion(${x.id})">Hapus</button>
-          </div>
-        </div>
-      `).join('') : '<p style="text-align:center;color:var(--text-muted);padding:12px;">Bank soal kosong.</p>';
-    }
-
-    /* 4. WALI KELAS (TABUNGAN, POIN & KONSELING BK) */
-    function openSavingModal() {
-      document.getElementById('savStu').innerHTML = getClassStudents().map(s => `<option value="${s.id}">${s.name}</option>`).join('');
-      document.getElementById('savAmt').value = '';
-      openModal('modalSaving');
-    }
-
-    function saveSaving() {
-      const sid = Number(document.getElementById('savStu').value);
-      const amt = Number(document.getElementById('savAmt').value || 0);
-      if (!amt) return;
-      State.savings.unshift({
-        id: Date.now(),
-        classId: State.activeClassId,
-        sid,
-        type: document.getElementById('savType').value,
-        amt,
-        note: document.getElementById('savNote').value,
-        date: new Date().toLocaleDateString('id-ID')
-      });
-      save('gp_savings', State.savings);
-      closeModal('modalSaving');
-      renderWali();
-    }
-
-    function delSaving(id) {
-      State.savings = State.savings.filter(x => x.id !== id);
-      save('gp_savings', State.savings);
-      renderWali();
-    }
-
-    function openPointModal() {
-      document.getElementById('ptStu').innerHTML = getClassStudents().map(s => `<option value="${s.id}">${s.name}</option>`).join('');
-      document.getElementById('ptNote').value = '';
-      openModal('modalPoint');
-    }
-
-    function savePoint() {
-      const sid = Number(document.getElementById('ptStu').value);
-      const note = document.getElementById('ptNote').value.trim();
-      if (!note) return;
-      State.points.unshift({
-        id: Date.now(),
-        classId: State.activeClassId,
-        sid,
-        type: document.getElementById('ptType').value,
-        val: Number(document.getElementById('ptVal').value || 5),
-        note,
-        date: new Date().toLocaleDateString('id-ID')
-      });
-      save('gp_points', State.points);
-      closeModal('modalPoint');
-      renderWali();
-    }
-
-    function delPoint(id) {
-      State.points = State.points.filter(x => x.id !== id);
-      save('gp_points', State.points);
-      renderWali();
-    }
-
-    function openBkModal() {
-      document.getElementById('bkStu').innerHTML = getClassStudents().map(s => `<option value="${s.id}">${s.name}</option>`).join('');
-      document.getElementById('bkTopic').value = '';
-      document.getElementById('bkNote').value = '';
-      openModal('modalBk');
-    }
-
-    function saveBk() {
-      const topic = document.getElementById('bkTopic').value.trim();
-      if (!topic) return;
-      State.bks.unshift({
-        id: Date.now(),
-        classId: State.activeClassId,
-        sid: Number(document.getElementById('bkStu').value),
-        topic,
-        note: document.getElementById('bkNote').value.trim(),
-        date: new Date().toLocaleDateString('id-ID')
-      });
-      save('gp_bks', State.bks);
-      closeModal('modalBk');
-      renderWali();
-    }
-
-    function delBk(id) {
-      State.bks = State.bks.filter(x => x.id !== id);
-      save('gp_bks', State.bks);
-      renderWali();
-    }
-
-    function waMsg(wa, txt) {
-      if (!wa) return notify('No WA Kosong', 'Tambahkan No WA Ortu di menu Edit Siswa.');
-      window.open(`https://wa.me/${wa.replace(/[^0-9]/g,'')}?text=${encodeURIComponent(txt)}`, '_blank');
-    }
-
-    function renderWali() {
-      const savs = State.savings.filter(x => x.classId === State.activeClassId);
-      const total = savs.reduce((s, x) => s + (x.type === 'in' ? x.amt : -x.amt), 0);
-      document.getElementById('savingsSummary').innerHTML = `<div style="background:var(--accent-soft);padding:10px 13px;border-radius:12px;display:flex;justify-content:space-between;"><span>Total Saldo Kas/Tabungan:</span><strong style="font-size:16px;">${fmt(total)}</strong></div>`;
-      document.getElementById('savingsPerStudent').innerHTML = getClassStudents().map(s => {
-        const bal = savs.filter(x => x.sid === s.id).reduce((sum, x) => sum + (x.type === 'in' ? x.amt : -x.amt), 0);
-        return bal !== 0 ? `<div class="list-row" style="padding:5px 0;"><span>${s.name}</span><div style="display:flex;gap:5px;align-items:center;"><strong>${fmt(bal)}</strong><button class="btn btn-outline btn-xs" onclick="waMsg('${s.wa || ''}','Yth. Ortu ${s.name}, total saldo tabungan kelas saat ini adalah *${fmt(bal)}*. Terima kasih - ${State.config.teacher}')">WA</button></div></div>` : '';
-      }).join('');
-      document.getElementById('savingsLogList').innerHTML = savs.map(x => {
-        const nm = State.students.find(s => s.id === x.sid)?.name || '-';
-        return `<div class="list-row"><div><strong>${nm}</strong><div style="font-size:11px;color:var(--text-sub);">${x.date} • ${x.note || '-'}</div></div><div style="display:flex;gap:5px;align-items:center;"><strong style="color:${x.type === 'in' ? 'var(--accent)' : 'var(--rose)'};">${x.type === 'in' ? '+' : '-'}${fmt(x.amt)}</strong><button class="btn btn-danger btn-xs" onclick="delSaving(${x.id})">×</button></div></div>`;
-      }).join('');
-
-      const pts = State.points.filter(x => x.classId === State.activeClassId);
-      document.getElementById('pointsList').innerHTML = pts.map(x => {
-        const st = State.students.find(s => s.id === x.sid);
-        return `<div class="list-row"><div><strong>${st?.name || '-'}</strong><div style="font-size:11px;color:var(--text-sub);">${x.date} • ${x.note}</div></div><div style="display:flex;gap:4px;align-items:center;"><span class="badge ${x.type === 'plus' ? 'b-green' : 'b-red'}">${x.type === 'plus' ? '+' : '-'}${x.val}</span><button class="btn btn-outline btn-xs" onclick="waMsg('${st?.wa || ''}','Yth. Ortu ${st?.name}, catatan poin karakter (${x.date}): *${x.note}* (${x.type === 'plus' ? '+' : '-'}${x.val} poin). - ${State.config.teacher}')">WA</button><button class="btn btn-danger btn-xs" onclick="delPoint(${x.id})">×</button></div></div>`;
-      }).join('');
-
-      const bks = State.bks.filter(x => x.classId === State.activeClassId);
-      document.getElementById('bkList').innerHTML = bks.length ? bks.map(x => {
-        const st = State.students.find(s => s.id === x.sid);
-        return `<div class="list-row"><div><strong>${st?.name || '-'}</strong> <span class="badge b-purple">${x.date}</span><div style="font-size:11px;color:var(--text-sub);"><b>${x.topic}</b><br>${x.note || ''}</div></div><button class="btn btn-danger btn-xs" onclick="delBk(${x.id})">×</button></div>`;
-      }).join('') : '<p style="text-align:center;color:var(--text-muted);padding:12px;">Belum ada catatan konseling BK.</p>';
-    }
-
-    /* EXPORT PDF & CSV */
-    function buildPdf(lines) {
-      let y = 800, st = 'BT\n/F1 10 Tf\n';
-      lines.forEach(l => {
-        if (y > 40) {
-          st += `1 0 0 1 40 ${y} Tm (${cleanAscii(l).replace(/[()\\]/g,'')}) Tj\n`;
-          y -= 14;
-        }
-      });
-      st += 'ET\n';
-      const o = [
-        '1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj\n',
-        '2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj\n',
-        '3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >> endobj\n',
-        `4 0 obj << /Length ${st.length} >> stream\n${st}endstream endobj\n`,
-        '5 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Courier >> endobj\n'
-      ];
-      let p = '%PDF-1.4\n', off = [0];
-      o.forEach(x => { off.push(p.length); p += x; });
-      const xp = p.length;
-      p += `xref\n0 ${o.length + 1}\n0000000000 65535 f \n`;
-      for (let i = 1; i < off.length; i++) p += String(off[i]).padStart(10, '0') + ' 00000 n \n';
-      return new Blob([p + `trailer << /Size ${o.length + 1} /Root 1 0 R >>\nstartxref\n${xp}\n%%EOF`], { type:'application/pdf' });
-    }
-
-    async function saveFile(blob, fn) {
-      if (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) {
-        const r = new FileReader();
-        r.onloadend = async () => {
-          const { Filesystem, Share } = window.Capacitor.Plugins;
-          const sv = await Filesystem.writeFile({ path: fn, data: r.result.split(',')[1], directory: 'DOCUMENTS' });
-          notify('Tersimpan', `Documents/${fn}`);
-          if (Share) Share.share({ title: fn, url: sv.uri }).catch(() => {});
-        };
-        r.readAsDataURL(blob);
-        return;
-      }
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = fn;
-      a.click();
-    }
-
-    function downloadActivePdf() {
-      saveFile(buildPdf(State.pdfLines), State.pdfName);
-    }
-
-    function exportAttendancePdf() {
-      const dt = document.getElementById('attDate').value;
-      const cn = State.classes.find(c => c.id === State.activeClassId)?.name || '-';
-      const rec = State.attendance[`${State.activeClassId}_${dt}`] || {};
-      State.pdfName = `Presensi_${cn}_${dt}.pdf`;
-      State.pdfLines = [`REKAP PRESENSI - ${State.config.school.toUpperCase()}`, `Kelas: ${cn} | Tanggal: ${dt}`, `Guru : ${State.config.teacher}`, '--------------------------------------------------'];
-      getClassStudents().forEach((s, i) => State.pdfLines.push(`${i + 1}. ${s.name.padEnd(28, ' ')} : ${rec[s.id] || 'H'} (${getAttPercent(s.id)}%)`));
-      State.pdfLines.push('--------------------------------------------------', `Kepala Sekolah: ${State.config.principal || '-'}`);
-      document.getElementById('docTitle').textContent = 'Rekap Presensi';
-      document.getElementById('printTarget').innerHTML = `<div class="a4-sheet"><strong>${State.config.school}</strong><br>Kelas: ${cn} (${dt})<table class="a4-table"><thead><tr><th>No</th><th>Nama</th><th>Status</th><th>% Hadir</th></tr></thead><tbody>${getClassStudents().map((s, i) => `<tr><td>${i + 1}</td><td>${s.name}</td><td>${rec[s.id] || 'H'}</td><td>${getAttPercent(s.id)}%</td></tr>`).join('')}</tbody></table><div class="a4-signs"><div>Kepala Sekolah<div class="sign-line"></div>(${State.config.principal || '-'})</div><div>Guru Pengampu<div class="sign-line"></div>(${State.config.teacher})</div></div></div>`;
-      openModal('modalDoc');
-    }
-
-    function exportJournalPdf() {
-      const cn = State.classes.find(c => c.id === State.activeClassId)?.name || '-';
-      const list = State.journals.filter(j => j.classId === State.activeClassId);
-      State.pdfName = `Jurnal_${cn}.pdf`;
-      State.pdfLines = [`JURNAL MENGAJAR - ${State.config.school.toUpperCase()}`, `Kelas: ${cn} | Guru: ${State.config.teacher}`, '--------------------------------------------------'];
-      list.forEach((j, i) => State.pdfLines.push(`${i + 1}. [${j.date} Jam ${j.hour || '-'}] ${j.topic} - ${j.method || ''} (${j.note || ''})`));
-      document.getElementById('docTitle').textContent = 'Jurnal Mengajar';
-      document.getElementById('printTarget').innerHTML = `<div class="a4-sheet"><strong>JURNAL MENGAJAR - ${cn}</strong><table class="a4-table"><thead><tr><th>Tgl</th><th>Jam</th><th>Materi</th><th>Metode</th><th>Refleksi</th></tr></thead><tbody>${list.map(j => `<tr><td>${j.date}</td><td>${j.hour || '-'}</td><td>${j.topic}</td><td>${j.method || '-'}</td><td>${j.note || '-'}</td></tr>`).join('')}</tbody></table></div>`;
-      openModal('modalDoc');
-    }
-
-    function exportGradesPdf() {
-      const cn = State.classes.find(c => c.id === State.activeClassId)?.name || '-';
-      const wF = Number(document.getElementById('wF').value || 30) / 100;
-      const wLM = Number(document.getElementById('wLM').value || 30) / 100;
-      const wSAS = Number(document.getElementById('wSAS').value || 40) / 100;
-      State.pdfName = `Leger_Nilai_${cn}.pdf`;
-      State.pdfLines = [`LEGER NILAI - ${State.config.school.toUpperCase()}`, `Kelas: ${cn} | Mapel: ${document.getElementById('grSubject').value || '-'}`, '--------------------------------------------------'];
-      getClassStudents().forEach((s, i) => {
-        const g = State.grades[s.id] || { f:0, lm:0, sas:0 };
-        const na = Math.round(g.f * wF + g.lm * wLM + g.sas * wSAS);
-        State.pdfLines.push(`${i + 1}. ${s.name} | F:${g.f} LM:${g.lm} SAS:${g.sas} => Akhir:${na}`);
-      });
-      document.getElementById('docTitle').textContent = 'Leger Nilai';
-      document.getElementById('printTarget').innerHTML = `<div class="a4-sheet"><strong>LEGER NILAI - ${cn}</strong><table class="a4-table"><thead><tr><th>No</th><th>Nama</th><th>F</th><th>LM</th><th>SAS</th><th>Akhir</th></tr></thead><tbody>${getClassStudents().map((s, i) => { const g = State.grades[s.id] || { f:0, lm:0, sas:0 }; const na = Math.round(g.f * wF + g.lm * wLM + g.sas * wSAS); return `<tr><td>${i + 1}</td><td>${s.name}</td><td>${g.f}</td><td>${g.lm}</td><td>${g.sas}</td><td><strong>${na}</strong></td></tr>`; }).join('')}</tbody></table></div>`;
-      openModal('modalDoc');
-    }
-
-    function exportGradesCsv() {
-      const wF = Number(document.getElementById('wF').value || 30) / 100;
-      const wLM = Number(document.getElementById('wLM').value || 30) / 100;
-      const wSAS = Number(document.getElementById('wSAS').value || 40) / 100;
-      let csv = 'No,Nama,Formatif,Sumatif LM,SAS,Nilai Akhir\n';
-      getClassStudents().forEach((s, i) => {
-        const g = State.grades[s.id] || { f:0, lm:0, sas:0 };
-        const na = Math.round(g.f * wF + g.lm * wLM + g.sas * wSAS);
-        csv += `${i + 1},"${s.name}",${g.f},${g.lm},${g.sas},${na}\n`;
-      });
-      saveFile(new Blob([csv], { type:'text/csv' }), 'Leger_Nilai.csv');
-    }
-
-    function exportSavingsPdf() {
-      const cn = State.classes.find(c => c.id === State.activeClassId)?.name || '-';
-      const savs = State.savings.filter(x => x.classId === State.activeClassId);
-      State.pdfName = `Tabungan_${cn}.pdf`;
-      State.pdfLines = [`REKAP TABUNGAN/KAS - ${cn}`, '--------------------------------------------------'];
-      savs.forEach((x, i) => {
-        const nm = State.students.find(s => s.id === x.sid)?.name || '-';
-        State.pdfLines.push(`${i + 1}. [${x.date}] ${nm} ${x.type === 'in' ? '+' : '-'}${fmt(x.amt)} (${x.note || '-'})`);
-      });
-      document.getElementById('docTitle').textContent = 'Rekap Tabungan';
-      document.getElementById('printTarget').innerHTML = `<div class="a4-sheet"><strong>REKAP TABUNGAN - ${cn}</strong><table class="a4-table"><thead><tr><th>Tgl</th><th>Siswa</th><th>Jenis</th><th>Nominal</th></tr></thead><tbody>${savs.map(x => `<tr><td>${x.date}</td><td>${State.students.find(s => s.id === x.sid)?.name || '-'}</td><td>${x.type === 'in' ? 'Setor' : 'Tarik'}</td><td>${fmt(x.amt)}</td></tr>`).join('')}</tbody></table></div>`;
-      openModal('modalDoc');
-    }
-
-    function exportPointsPdf() {
-      const cn = State.classes.find(c => c.id === State.activeClassId)?.name || '-';
-      const pts = State.points.filter(x => x.classId === State.activeClassId);
-      State.pdfName = `Poin_Karakter_${cn}.pdf`;
-      State.pdfLines = [`REKAP POIN KARAKTER - ${cn}`, '--------------------------------------------------'];
-      pts.forEach((x, i) => {
-        const nm = State.students.find(s => s.id === x.sid)?.name || '-';
-        State.pdfLines.push(`${i + 1}. [${x.date}] ${nm} ${x.type === 'plus' ? '+' : '-'}${x.val} (${x.note})`);
-      });
-      document.getElementById('docTitle').textContent = 'Rekap Poin Karakter';
-      document.getElementById('printTarget').innerHTML = `<div class="a4-sheet"><strong>REKAP POIN KARAKTER - ${cn}</strong><table class="a4-table"><thead><tr><th>Tgl</th><th>Siswa</th><th>Poin</th><th>Keterangan</th></tr></thead><tbody>${pts.map(x => `<tr><td>${x.date}</td><td>${State.students.find(s => s.id === x.sid)?.name || '-'}</td><td>${x.type === 'plus' ? '+' : '-'}${x.val}</td><td>${x.note}</td></tr>`).join('')}</tbody></table></div>`;
-      openModal('modalDoc');
-    }
-
-    function openQuizPdfModal(pkg) {
-      let qs = [...State.questions];
-      if (pkg !== 'A') qs.sort(() => Math.random() - 0.5);
-      State.pdfName = `Naskah_Soal_Paket_${pkg}.pdf`;
-      State.pdfLines = [`NASKAH SOAL (PAKET ${pkg}) - ${State.config.school.toUpperCase()}`, '--------------------------------------------------'];
-      qs.forEach((x, i) => State.pdfLines.push(`${i + 1}. ${x.q}`, `   A. ${x.a}   B. ${x.b}`, `   C. ${x.c}   D. ${x.d}`));
-      State.pdfLines.push('--------------------------------------------------', 'KUNCI JAWABAN:', qs.map((x, i) => `${i + 1}.${x.key}`).join('  '));
-      document.getElementById('docTitle').textContent = State.pdfName;
-      document.getElementById('printTarget').innerHTML = `<div class="a4-sheet"><strong>${State.pdfName}</strong><hr style="margin:6px 0;">${qs.map((x, i) => `<p style="margin-bottom:6px;"><strong>${i + 1}. ${x.q}</strong><br>A. ${x.a} &nbsp; B. ${x.b} &nbsp; C. ${x.c} &nbsp; D. ${x.d}</p>`).join('')}<hr style="margin:8px 0;"><strong>KUNCI:</strong> ${qs.map((x, i) => `${i + 1}.${x.key}`).join(' ')}</div>`;
-      openModal('modalDoc');
-    }
-
-    function saveSettings() {
-      State.config.school = document.getElementById('edSchool').value.trim();
-      State.config.teacher = document.getElementById('edTeacher').value.trim();
-      State.config.nip = document.getElementById('edNip').value.trim();
-      State.config.principal = document.getElementById('edPrincipal').value.trim();
-      State.config.logo = State.tempLogo;
-      save('gp_config', State.config);
-      openWorkspace();
-      notify('Tersimpan', 'Profil diperbarui.');
-    }
-
-    function exportBackup() {
-      saveFile(new Blob([JSON.stringify(State, null, 2)], { type:'application/json' }), 'GuruPro_v4_Backup.json');
-    }
-
-    function importBackup(ev) {
-      const f = ev.target.files[0]; if (!f) return;
-      const r = new FileReader();
-      r.onload = e => {
-        try {
-          const d = JSON.parse(e.target.result);
-          ['config','classes','students','attendance','journals','schedules','seats','grades','questions','savings','points','bks'].forEach(k => {
-            if (d[k]) { State[k] = d[k]; save('gp_' + k, d[k]); }
-          });
-          openWorkspace();
-          notify('Berhasil', 'Database dipulihkan.');
-        } catch (err) {
-          notify('Error', 'File rusak.');
-        }
-      };
-      r.readAsText(f);
-    }
-
-    if (State.dark) document.body.classList.add('dark');
-    setTimeout(() => {
-      const s = document.getElementById('splashScreen');
-      s.classList.add('fade-out');
-      setTimeout(() => s.classList.add('hidden'), 350);
-    }, 1850);
-
-    if (!State.config) {
-      document.getElementById('outRecCode').textContent = State.draftRec;
-      document.getElementById('viewSetup').classList.remove('hidden');
-    } else if (sessionStorage.getItem('gp_auth') === '1') {
-      openWorkspace();
-    } else {
-      lockSession();
-    }
-  </script>
-</body>
-</html>
