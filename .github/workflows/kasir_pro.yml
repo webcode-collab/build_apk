@@ -143,15 +143,18 @@ jobs:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
         run: |
           echo "$KEYSTORE_BASE64" | base64 --decode > android/app/kasirpro.jks
+          ls -lh android/app/kasirpro.jks
           python3 - << 'EOF'
           import re
           path = "android/app/build.gradle"
           with open(path, "r") as f:
               text = f.read()
-          text = re.sub(r'versionCode\s+\d+', 'versionCode ${{ github.run_number }}', text)
+          new_code = ${{ github.run_number }} + 100
+          text = re.sub(r'versionCode\s+\d+', f'versionCode {new_code}', text)
           text = re.sub(r'versionName\s+".*?"', 'versionName "1.0.${{ github.run_number }}"', text)
           with open(path, "w") as f:
               f.write(text)
+          print(f"Updated versionCode to {new_code}")
           EOF
 
       - name: Kompilasi APK Signed (Bisa Update Menimpa)
