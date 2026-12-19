@@ -96,7 +96,7 @@
     .notify-icon.warning { background: var(--amber-soft); color: var(--amber); }
     .notify-icon.error { background: var(--rose-soft); color: var(--rose); }
     .notify-title { font-size: 18px; font-weight: 800; margin-bottom: 6px; }
-    .notify-desc { font-size: 13px; color: var(--text-sub); margin-bottom: 18px; line-height: 1.5; }
+    .notify-desc { font-size: 13px; color: var(--text-sub); margin-bottom: 18px; line-height: 1.5; word-break: break-word; }
 
     /* FORM & BUTTONS */
     .label { display: block; font-size: 12px; font-weight: 700; color: var(--text-sub); margin-bottom: 5px; }
@@ -1412,23 +1412,56 @@
         const rev = State.orders.reduce((s,o)=>s+Number(o.paid||0),0), exp = State.expenses.reduce((s,e)=>s+Number(e.amount||0),0);
         lines.push(`${State.config.name.toUpperCase()} - LAPORAN KEUANGAN`, '==========================================', `Total Omzet Lunas : ${fmt(rev)}`, `Total Pengeluaran : ${fmt(exp)}`, `Laba Bersih       : ${fmt(rev-exp)}`);
       }
-      saveUniversalFile(buildPdfBlob(lines, isTh), fn);
+      saveUniversalFile(buildPdfBlob(lines, isTh), fn, true);
     }
 
-    async function saveUniversalFile(blob, filename) {
+    /* UNIVERSAL NATIVE / WEB FILE SAVER (ANDROID 11-15+ SAFE) */
+    async function saveUniversalFile(blob, filename, shareAfter = true) {
       if (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) {
-        const r = new FileReader();
-        r.onloadend = async () => {
-          try {
-            const { Filesystem, Share } = window.Capacitor.Plugins;
-            const sv = await Filesystem.writeFile({ path: filename, data: r.result.split(',')[1], directory: 'DOCUMENTS' });
-            showNotify('Tersimpan', `File disimpan di Documents/${filename}`);
-            if (Share) Share.share({ title: filename, url: sv.uri }).catch(() => {});
-          } catch (e) { showNotify('Gagal', e.message, 'error'); }
-        };
-        r.readAsDataURL(blob); return;
+        try {
+          const r = new FileReader();
+          r.onloadend = async () => {
+            try {
+              const { Filesystem, Share } = window.Capacitor.Plugins;
+              const sv = await Filesystem.writeFile({
+                path: filename,
+                data: r.result.split(',')[1],
+                directory: 'CACHE',
+                recursive: true
+              });
+
+              if (shareAfter && Share) {
+                await Share.share({
+                  title: filename,
+                  url: sv.uri,
+                  dialogTitle: 'Simpan atau Bagikan File'
+                });
+                showNotify(
+                  'File Siap Disimpan',
+                  `Pilih aplikasi (misal: Drive, File Manager, atau WhatsApp) untuk menyimpan "${filename}".`
+                );
+              } else {
+                showNotify('Tersimpan', `File "${filename}" berhasil dibuat.`);
+              }
+            } catch (e) {
+              showNotify('Gagal Menyimpan File', 'Detail: ' + (e.message || e), 'error');
+            }
+          };
+          r.readAsDataURL(blob);
+          return;
+        } catch (err) {
+          showNotify('Gagal Menyimpan File', err.message || String(err), 'error');
+          return;
+        }
       }
-      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = filename; a.click();
+
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      showNotify('File Berhasil Diunduh', `Dokumen "${filename}" telah tersimpan di folder Download.`);
     }
 
     function sendWaById(id) {
@@ -1484,7 +1517,7 @@
     function exportCsv() {
       let csv = 'No Nota,Tanggal,Pelanggan,Status,Total,Dibayar,Status Bayar\n';
       State.orders.forEach(o => csv += `"${o.id}","${o.dateStr}","${o.custName}","${o.status}",${o.total},${o.paid},"${o.payStatus}"\n`);
-      saveUniversalFile(new Blob([csv], { type:'text/csv' }), 'Laporan_LaundryPro.csv');
+      saveUniversalFile(new Blob([csv], { type:'text/csv' }), 'Laporan_LaundryPro.csv', true);
     }
     function saveStoreSettings() {
       State.config.name = document.getElementById('edStoreName').value.trim();
@@ -1497,7 +1530,7 @@
       save('lp_config', State.config); openWorkspace();
       showNotify('Tersimpan', 'Pengaturan diperbarui.');
     }
-    function exportBackup() { saveUniversalFile(new Blob([JSON.stringify(State, null, 2)], { type:'application/json' }), `LaundryPro_Backup_${new Date().toISOString().slice(0,10)}.json`); }
+    function exportBackup() { saveUniversalFile(new Blob([JSON.stringify(State, null, 2)], { type:'application/json' }), `LaundryPro_Backup_${new Date().toISOString().slice(0,10)}.json`, true); }
     function importBackup(ev) {
       const f = ev.target.files[0]; if (!f) return;
       const r = new FileReader();
@@ -1517,9 +1550,6 @@
 
     function boot() {
       setLang(State.lang);
-      document.addEventListener('deviceready', () => {
-        if (window.bluetoothSerial && State.printer.mac) connectBt(State.printer.mac, State.printer.name);
-      }, false);
       setTimeout(() => {
         const sp = document.getElementById('splashScreen');
         sp.classList.add('fade-out'); setTimeout(() => sp.classList.add('hidden'), 360);
