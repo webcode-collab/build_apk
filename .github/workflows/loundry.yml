@@ -23,16 +23,6 @@ jobs:
           distribution: 'temurin'
           java-version: '21'
 
-      - name: Cache Gradle Packages
-        uses: actions/cache@v4
-        with:
-          path: |
-            ~/.gradle/caches
-            ~/.gradle/wrapper
-          key: ${{ runner.os }}-gradle-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
-          restore-keys: |
-            ${{ runner.os }}-gradle-
-
       - name: Setup Android SDK 35
         uses: android-actions/setup-android@v3
         with:
@@ -42,7 +32,7 @@ jobs:
         run: |
           npm init -y
           npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/filesystem@6 @capacitor/share@6 cordova-plugin-bluetooth-serial
-          npx cap init "LaundryPro Enterprise" "com.zonanganggur.laundrypro" --web-dir=www
+          npx cap init "LaundryPro" "com.zonanganggur.laundrypro" --web-dir=www
           npx cap add android
           npx cap sync android
 
@@ -88,36 +78,42 @@ jobs:
               cx = size // 2
               cy = size // 2
 
-              # Lingkaran Badge Biru Langit (Sky Blue)
+              # Lingkaran latar biru langit
               badge_r = int(w * 0.46)
               draw.ellipse(
                   [cx - badge_r, cy - badge_r, cx + badge_r, cy + badge_r],
                   fill=(2, 132, 199, 255)
               )
 
-              # Bodi Mesin Cuci (Putih Bersih)
-              mw = int(w * 0.26)
-              mh = int(w * 0.30)
+              # Bodi mesin cuci putih
+              bw = int(w * 0.28)
+              bh = int(w * 0.32)
               draw.rounded_rectangle(
-                  [cx - mw, cy - mh, cx + mw, cy + mh],
-                  radius=max(3, int(size * 0.05)),
+                  [cx - bw, cy - bh, cx + bw, cy + bh],
+                  radius=max(2, int(size * 0.05)),
                   fill=(248, 250, 252, 255)
               )
 
-              # Garis Panel Atas Mesin Cuci
-              panel_y = cy - int(mh * 0.48)
-              draw.line(
-                  [(cx - mw, panel_y), (cx + mw, panel_y)],
-                  fill=(12, 74, 110, 255),
-                  width=max(2, int(size * 0.025))
+              # Garis panel atas mesin cuci
+              top_y = cy - int(bh * 0.55)
+              draw.line([(cx - bw, top_y), (cx + bw, top_y)], fill=(12, 74, 110, 255), width=max(2, int(size * 0.025)))
+
+              # Pintu drum mesin cuci
+              drum_r = int(bw * 0.62)
+              drum_cy = cy + int(bh * 0.20)
+              draw.ellipse(
+                  [cx - drum_r, drum_cy - drum_r, cx + drum_r, drum_cy + drum_r],
+                  fill=(14, 165, 233, 255),
+                  outline=(12, 74, 110, 255),
+                  width=max(2, int(size * 0.03))
               )
 
-              # Pintu Kaca Bulat Mesin Cuci
-              dr = int(w * 0.16)
-              dy = cy + int(mh * 0.20)
-              draw.ellipse([cx - dr, dy - dr, cx + dr, dy + dr], fill=(12, 74, 110, 255))
-              dr_in = int(dr * 0.72)
-              draw.ellipse([cx - dr_in, dy - dr_in, cx + dr_in, dy + dr_in], fill=(56, 189, 248, 255))
+              # Highlight kaca drum
+              hl_r = int(drum_r * 0.45)
+              draw.ellipse(
+                  [cx - hl_r, drum_cy - hl_r, cx + hl_r, drum_cy + hl_r],
+                  fill=(125, 211, 252, 255)
+              )
 
               return img
 
@@ -150,31 +146,33 @@ jobs:
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
         run: |
-          echo "$KEYSTORE_BASE64" | base64 --decode > android/app/kasirpro.jks
+          echo "$KEYSTORE_BASE64" | base64 --decode > android/app/laundrypro.jks
+          ls -lh android/app/laundrypro.jks
           python3 - << 'EOF'
           import re
           path = "android/app/build.gradle"
           with open(path, "r") as f:
               text = f.read()
-          text = re.sub(r'versionCode\s+\d+', 'versionCode ${{ github.run_number }}', text)
-          text = re.sub(r'versionName\s+".*?"', 'versionName "2.0.${{ github.run_number }}"', text)
+          new_code = ${{ github.run_number }} + 100
+          text = re.sub(r'versionCode\s+\d+', f'versionCode {new_code}', text)
+          text = re.sub(r'versionName\s+".*?"', 'versionName "1.0.${{ github.run_number }}"', text)
           with open(path, "w") as f:
               f.write(text)
+          print(f"Updated versionCode to {new_code}")
           EOF
 
-      - name: Kompilasi APK Signed (Mirror Maven & Bisa Update Menimpa)
+      - name: Kompilasi APK Signed (Bisa Update Menimpa)
         env:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
-          sed -i 's|mavenCentral()|maven { url "https://maven-central.storage-download.googleapis.com/maven2/" }; mavenCentral()|g' android/build.gradle
           cat << 'EOF' >> android/app/build.gradle
 
           android {
               signingConfigs {
                   release {
-                      storeFile file("kasirpro.jks")
+                      storeFile file("laundrypro.jks")
                       storePassword System.getenv("KEYSTORE_PASSWORD")
                       keyAlias System.getenv("KEY_ALIAS")
                       keyPassword System.getenv("KEY_PASSWORD")
