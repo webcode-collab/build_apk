@@ -1,0 +1,300 @@
+name: Build AppHub Native (Android APK)
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build-android-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repo
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Setup Java JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Setup Android SDK 35
+        uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
+
+      - name: Bungkus HTML & Capacitor 6
+        run: |
+          npm init -y
+          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
+          npx cap init "AppHub Native" "com.zonanganggur.apphub" --web-dir=www
+          npx cap add android
+
+      - name: Tambahkan Izin QUERY_ALL_PACKAGES pada AndroidManifest.xml
+        run: |
+          python3 - << 'EOF'
+          manifest_path = "android/app/src/main/AndroidManifest.xml"
+          with open(manifest_path, "r") as f:
+              content = f.read()
+
+          perms = """
+              <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES"/>
+          """
+          if "QUERY_ALL_PACKAGES" not in content:
+              content = content.replace("<application", perms + "\n    <application", 1)
+          with open(manifest_path, "w") as f:
+              f.write(content)
+          EOF
+
+      - name: Buat Plugin Native AppHubPlugin.java & Daftarkan di MainActivity
+        run: |
+          PLUGIN_DIR="android/app/src/main/java/com/zonanganggur/apphub"
+          mkdir -p "$PLUGIN_DIR"
+
+          cat << 'EOF' > "$PLUGIN_DIR/AppHubPlugin.java"
+          package com.zonanganggur.apphub;
+
+          import android.content.Intent;
+          import android.content.pm.PackageManager;
+          import android.content.pm.ResolveInfo;
+          import android.graphics.Bitmap;
+          import android.graphics.Canvas;
+          import android.graphics.drawable.BitmapDrawable;
+          import android.graphics.drawable.Drawable;
+          import android.util.Base64;
+
+          import com.getcapacitor.JSArray;
+          import com.getcapacitor.JSObject;
+          import com.getcapacitor.Plugin;
+          import com.getcapacitor.PluginCall;
+          import com.getcapacitor.PluginMethod;
+          import com.getcapacitor.annotation.CapacitorPlugin;
+
+          import java.io.ByteArrayOutputStream;
+          import java.util.List;
+
+          @CapacitorPlugin(name = "AppHub")
+          public class AppHubPlugin extends Plugin {
+
+              @PluginMethod
+              public void getInstalledApps(PluginCall call) {
+                  try {
+                      PackageManager pm = getContext().getPackageManager();
+                      Intent mainIntent = new Intent(Intent.ACTION_MAIN, null);
+                      mainIntent.addCategory(Intent.CATEGORY_LAUNCHER);
+                      List<ResolveInfo> resolveInfos = pm.queryIntentActivities(mainIntent, 0);
+
+                      JSArray apps = new JSArray();
+                      String myPkg = getContext().getPackageName();
+
+                      for (ResolveInfo ri : resolveInfos) {
+                          String pkg = ri.activityInfo.packageName;
+                          if (pkg.equals(myPkg)) continue;
+
+                          String name = ri.loadLabel(pm).toString();
+                          Drawable icon = ri.loadIcon(pm);
+                          String iconBase64 = drawableToBase64(icon);
+
+                          JSObject obj = new JSObject();
+                          obj.put("name", name);
+                          obj.put("packageName", pkg);
+                          obj.put("icon", iconBase64);
+                          apps.put(obj);
+                      }
+
+                      JSObject ret = new JSObject();
+                      ret.put("apps", apps);
+                      call.resolve(ret);
+                  } catch (Exception e) {
+                      call.reject("Error loading apps: " + e.getMessage());
+                  }
+              }
+
+              @PluginMethod
+              public void launchApp(PluginCall call) {
+                  String pkg = call.getString("packageName");
+                  if (pkg == null || pkg.isEmpty()) {
+                      call.reject("Package name kosong");
+                      return;
+                  }
+                  PackageManager pm = getContext().getPackageManager();
+                  Intent launchIntent = pm.getLaunchIntentForPackage(pkg);
+                  if (launchIntent != null) {
+                      launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                      getContext().startActivity(launchIntent);
+                      call.resolve();
+                  } else {
+                      call.reject("Aplikasi tidak ditemukan: " + pkg);
+                  }
+              }
+
+              private String drawableToBase64(Drawable drawable) {
+                  Bitmap bitmap;
+                  if (drawable instanceof BitmapDrawable) {
+                      bitmap = ((BitmapDrawable) drawable).getBitmap();
+                  } else {
+                      int width = Math.max(drawable.getIntrinsicWidth(), 96);
+                      int height = Math.max(drawable.getIntrinsicHeight(), 96);
+                      bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
+                      Canvas canvas = new Canvas(bitmap);
+                      drawable.setBounds(0, 0, canvas.getWidth(), canvas.getHeight());
+                      drawable.draw(canvas);
+                  }
+                  Bitmap scaled = Bitmap.createScaledBitmap(bitmap, 96, 96, true);
+                  ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
+                  scaled.compress(Bitmap.CompressFormat.PNG, 85, outputStream);
+                  return Base64.encodeToString(outputStream.toByteArray(), Base64.NO_WRAP);
+              }
+          }
+          EOF
+
+          cat << 'EOF' > "$PLUGIN_DIR/MainActivity.java"
+          package com.zonanganggur.apphub;
+
+          import android.os.Bundle;
+          import com.getcapacitor.BridgeActivity;
+
+          public class MainActivity extends BridgeActivity {
+              @Override
+              public void onCreate(Bundle savedInstanceState) {
+                  registerPlugin(AppHubPlugin.class);
+                  super.onCreate(savedInstanceState);
+              }
+          }
+          EOF
+
+          npx cap sync android
+
+      - name: Generate Custom App Icon AppHub Native (Android)
+        run: |
+          pip install pillow
+          python3 - << 'EOF'
+          import os
+          from PIL import Image, ImageDraw
+
+          def make_icon(size, is_foreground=False):
+              img = Image.new("RGBA", (size, size), (0, 0, 0, 0) if is_foreground else (15, 23, 42, 255))
+              draw = ImageDraw.Draw(img)
+
+              if not is_foreground:
+                  r = int(size * 0.22)
+                  draw.rounded_rectangle([0, 0, size, size], radius=r, fill=(15, 23, 42, 255))
+
+              pad = int(size * 0.24) if is_foreground else int(size * 0.20)
+              gap = max(2, int(size * 0.05))
+              box = (size - (pad * 2) - gap) // 2
+              rad = max(2, int(box * 0.25))
+
+              colors = [
+                  (59, 130, 246, 255),   # Biru
+                  (16, 185, 129, 255),   # Hijau
+                  (245, 158, 11, 255),   # Kuning/Oranye
+                  (139, 92, 246, 255),   # Ungu
+              ]
+
+              coords = [
+                  (pad, pad),
+                  (pad + box + gap, pad),
+                  (pad, pad + box + gap),
+                  (pad + box + gap, pad + box + gap),
+              ]
+
+              for (x, y), col in zip(coords, colors):
+                  draw.rounded_rectangle([x, y, x + box, y + box], radius=rad, fill=col)
+
+              return img
+
+          res_dir = "android/app/src/main/res"
+          densities = {
+              "mipmap-mdpi": (48, 108),
+              "mipmap-hdpi": (72, 162),
+              "mipmap-xhdpi": (96, 216),
+              "mipmap-xxhdpi": (144, 324),
+              "mipmap-xxxhdpi": (192, 432),
+          }
+
+          for folder, (legacy_sz, fg_sz) in densities.items():
+              target = os.path.join(res_dir, folder)
+              os.makedirs(target, exist_ok=True)
+              icon = make_icon(legacy_sz, is_foreground=False)
+              icon.save(os.path.join(target, "ic_launcher.png"))
+              icon.save(os.path.join(target, "ic_launcher_round.png"))
+
+              fg = make_icon(fg_sz, is_foreground=True)
+              fg.save(os.path.join(target, "ic_launcher_foreground.png"))
+
+          val_dir = os.path.join(res_dir, "values")
+          os.makedirs(val_dir, exist_ok=True)
+          with open(os.path.join(val_dir, "ic_launcher_background.xml"), "w") as f:
+              f.write('<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">#0F172A</color>\n</resources>\n')
+          EOF
+
+      - name: Dekode Keystore Tetap & Update VersionCode
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+        run: |
+          echo "$KEYSTORE_BASE64" | base64 --decode > android/app/apphub.jks
+          ls -lh android/app/apphub.jks
+          python3 - << 'EOF'
+          import re
+          path = "android/app/build.gradle"
+          with open(path, "r") as f:
+              text = f.read()
+          new_code = ${{ github.run_number }} + 100
+          text = re.sub(r'versionCode\s+\d+', f'versionCode {new_code}', text)
+          text = re.sub(r'versionName\s+".*?"', 'versionName "1.0.${{ github.run_number }}"', text)
+          with open(path, "w") as f:
+              f.write(text)
+          print(f"Updated versionCode to {new_code}")
+          EOF
+
+      - name: Kompilasi APK Signed (Bisa Update Menimpa)
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          cat << 'EOF' >> android/app/build.gradle
+
+          android {
+              signingConfigs {
+                  release {
+                      storeFile file("apphub.jks")
+                      storePassword System.getenv("KEYSTORE_PASSWORD")
+                      keyAlias System.getenv("KEY_ALIAS")
+                      keyPassword System.getenv("KEY_PASSWORD")
+                  }
+              }
+              buildTypes {
+                  release {
+                      signingConfig signingConfigs.release
+                      minifyEnabled false
+                  }
+              }
+          }
+
+          dependencies {
+              constraints {
+                  implementation("org.jetbrains.kotlin:kotlin-stdlib-jdk7:1.8.22") {
+                      because("kotlin-stdlib-jdk7 is now a part of kotlin-stdlib")
+                  }
+                  implementation("org.jetbrains.kotlin:kotlin-stdlib-jdk8:1.8.22") {
+                      because("kotlin-stdlib-jdk8 is now a part of kotlin-stdlib")
+                  }
+              }
+          }
+          EOF
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleRelease
+
+      - name: Upload Hasil Android APK Siap Unduh
+        uses: actions/upload-artifact@v4
+        with:
+          name: AppHub-Native-APK
+          path: android/app/build/outputs/apk/release/app-release.apk
