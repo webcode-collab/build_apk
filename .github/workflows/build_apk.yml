@@ -1,4 +1,4 @@
-name: Build AppHub Pro Workspace (Android APK)
+name: Build AppHub Pro Workspace (Update APK)
 
 on:
   push:
@@ -32,7 +32,7 @@ jobs:
         run: |
           npm init -y
           npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
-          npx cap init "AppHub Pro" "com.zonanganggur.apphubpro" --web-dir=www
+          npx cap init "AppHub Native" "com.zonanganggur.apphub" --web-dir=www
           npx cap add android
 
       - name: Tambahkan Izin Overlay & Query Apps pada AndroidManifest.xml
@@ -71,11 +71,11 @@ jobs:
 
       - name: Buat Plugin Native & Floating Utility Panel Service
         run: |
-          PLUGIN_DIR="android/app/src/main/java/com/zonanganggur/apphubpro"
+          PLUGIN_DIR="android/app/src/main/java/com/zonanganggur/apphub"
           mkdir -p "$PLUGIN_DIR"
 
           cat << 'EOF' > "$PLUGIN_DIR/FloatingDockService.java"
-          package com.zonanganggur.apphubpro;
+          package com.zonanganggur.apphub;
 
           import android.app.Notification;
           import android.app.NotificationChannel;
@@ -119,7 +119,6 @@ jobs:
               private ArrayList<String> favoritePackages = new ArrayList<>();
               private ArrayList<String> quickNotes = new ArrayList<>();
 
-              // Calculator state
               private String calcInput = "0";
               private double firstNum = 0;
               private String pendingOp = "";
@@ -156,7 +155,6 @@ jobs:
                   rootLayout.setOrientation(LinearLayout.VERTICAL);
                   rootLayout.setGravity(Gravity.END);
 
-                  // Panel Utama (3 Tab)
                   panelContainer = new LinearLayout(this);
                   panelContainer.setOrientation(LinearLayout.VERTICAL);
                   panelContainer.setPadding(20, 20, 20, 20);
@@ -167,7 +165,6 @@ jobs:
                   panelContainer.setBackground(bg);
                   panelContainer.setVisibility(View.GONE);
 
-                  // Header Tab
                   LinearLayout tabBar = new LinearLayout(this);
                   tabBar.setOrientation(LinearLayout.HORIZONTAL);
                   Button btnApps = makeTabBtn("Apps");
@@ -178,7 +175,6 @@ jobs:
                   tabBar.addView(btnCalc, new LinearLayout.LayoutParams(0, 84, 1f));
                   panelContainer.addView(tabBar);
 
-                  // Content Apps
                   tabAppsContent = new LinearLayout(this);
                   tabAppsContent.setOrientation(LinearLayout.VERTICAL);
                   tabAppsContent.setPadding(0, 16, 0, 0);
@@ -186,7 +182,6 @@ jobs:
                   appsScroll.addView(tabAppsContent);
                   panelContainer.addView(appsScroll, new LinearLayout.LayoutParams(540, 480));
 
-                  // Content Notes
                   tabNotesContent = new LinearLayout(this);
                   tabNotesContent.setOrientation(LinearLayout.VERTICAL);
                   tabNotesContent.setPadding(0, 16, 0, 0);
@@ -195,7 +190,6 @@ jobs:
                   panelContainer.addView(notesScroll, new LinearLayout.LayoutParams(540, 480));
                   notesScroll.setVisibility(View.GONE);
 
-                  // Content Calc
                   tabCalcContent = new LinearLayout(this);
                   tabCalcContent.setOrientation(LinearLayout.VERTICAL);
                   tabCalcContent.setPadding(0, 16, 0, 0);
@@ -221,7 +215,6 @@ jobs:
 
                   rootLayout.addView(panelContainer);
 
-                  // Bubble Melayang
                   bubbleBtn = new TextView(this);
                   bubbleBtn.setText("⊞");
                   bubbleBtn.setTextColor(Color.WHITE);
@@ -305,7 +298,6 @@ jobs:
                   GridLayout grid = new GridLayout(this);
                   grid.setColumnCount(3);
 
-                  // Tombol Home AppHub Pro
                   TextView homeBtn = new TextView(this);
                   homeBtn.setText("⌂\nAppHub");
                   homeBtn.setTextColor(Color.WHITE);
@@ -453,7 +445,7 @@ jobs:
           EOF
 
           cat << 'EOF' > "$PLUGIN_DIR/AppHubPlugin.java"
-          package com.zonanganggur.apphubpro;
+          package com.zonanganggur.apphub;
 
           import android.content.Intent;
           import android.content.pm.PackageManager;
@@ -581,7 +573,7 @@ jobs:
           EOF
 
           cat << 'EOF' > "$PLUGIN_DIR/MainActivity.java"
-          package com.zonanganggur.apphubpro;
+          package com.zonanganggur.apphub;
 
           import android.os.Bundle;
           import com.getcapacitor.BridgeActivity;
@@ -597,11 +589,73 @@ jobs:
 
           npx cap sync android
 
+      - name: Generate Custom App Icon AppHub Native (Android)
+        run: |
+          pip install pillow
+          python3 - << 'EOF'
+          import os
+          from PIL import Image, ImageDraw
+
+          def make_icon(size, is_foreground=False):
+              img = Image.new("RGBA", (size, size), (0, 0, 0, 0) if is_foreground else (15, 23, 42, 255))
+              draw = ImageDraw.Draw(img)
+
+              if not is_foreground:
+                  r = int(size * 0.22)
+                  draw.rounded_rectangle([0, 0, size, size], radius=r, fill=(15, 23, 42, 255))
+
+              pad = int(size * 0.24) if is_foreground else int(size * 0.20)
+              gap = max(2, int(size * 0.05))
+              box = (size - (pad * 2) - gap) // 2
+              rad = max(2, int(box * 0.25))
+
+              colors = [
+                  (59, 130, 246, 255),
+                  (16, 185, 129, 255),
+                  (245, 158, 11, 255),
+                  (139, 92, 246, 255),
+              ]
+              coords = [
+                  (pad, pad),
+                  (pad + box + gap, pad),
+                  (pad, pad + box + gap),
+                  (pad + box + gap, pad + box + gap),
+              ]
+              for (x, y), col in zip(coords, colors):
+                  draw.rounded_rectangle([x, y, x + box, y + box], radius=rad, fill=col)
+              return img
+
+          res_dir = "android/app/src/main/res"
+          densities = {
+              "mipmap-mdpi": (48, 108),
+              "mipmap-hdpi": (72, 162),
+              "mipmap-xhdpi": (96, 216),
+              "mipmap-xxhdpi": (144, 324),
+              "mipmap-xxxhdpi": (192, 432),
+          }
+
+          for folder, (legacy_sz, fg_sz) in densities.items():
+              target = os.path.join(res_dir, folder)
+              os.makedirs(target, exist_ok=True)
+              icon = make_icon(legacy_sz, is_foreground=False)
+              icon.save(os.path.join(target, "ic_launcher.png"))
+              icon.save(os.path.join(target, "ic_launcher_round.png"))
+
+              fg = make_icon(fg_sz, is_foreground=True)
+              fg.save(os.path.join(target, "ic_launcher_foreground.png"))
+
+          val_dir = os.path.join(res_dir, "values")
+          os.makedirs(val_dir, exist_ok=True)
+          with open(os.path.join(val_dir, "ic_launcher_background.xml"), "w") as f:
+              f.write('<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">#0F172A</color>\n</resources>\n')
+          EOF
+
       - name: Dekode Keystore Tetap & Update VersionCode
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
         run: |
-          echo "$KEYSTORE_BASE64" | base64 --decode > android/app/apphubpro.jks
+          echo "$KEYSTORE_BASE64" | base64 --decode > android/app/apphub.jks
+          ls -lh android/app/apphub.jks
           python3 - << 'EOF'
           import re
           path = "android/app/build.gradle"
@@ -609,9 +663,10 @@ jobs:
               text = f.read()
           new_code = ${{ github.run_number }} + 100
           text = re.sub(r'versionCode\s+\d+', f'versionCode {new_code}', text)
-          text = re.sub(r'versionName\s+".*?"', 'versionName "1.0.${{ github.run_number }}"', text)
+          text = re.sub(r'versionName\s+".*?"', 'versionName "2.0.${{ github.run_number }}"', text)
           with open(path, "w") as f:
               f.write(text)
+          print(f"Updated versionCode to {new_code}")
           EOF
 
       - name: Kompilasi APK Signed (Bisa Update Menimpa)
@@ -625,7 +680,7 @@ jobs:
           android {
               signingConfigs {
                   release {
-                      storeFile file("apphubpro.jks")
+                      storeFile file("apphub.jks")
                       storePassword System.getenv("KEYSTORE_PASSWORD")
                       keyAlias System.getenv("KEY_ALIAS")
                       keyPassword System.getenv("KEY_PASSWORD")
@@ -657,5 +712,5 @@ jobs:
       - name: Upload Hasil Android APK Siap Unduh
         uses: actions/upload-artifact@v4
         with:
-          name: AppHub-Pro-Workspace-APK
+          name: AppHub-Native-Update-APK
           path: android/app/build/outputs/apk/release/app-release.apk
