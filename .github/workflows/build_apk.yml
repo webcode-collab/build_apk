@@ -1,4 +1,4 @@
-name: Build AppHub Native (Floating Dock APK)
+name: Build AppHub Pro Workspace (Android APK)
 
 on:
   push:
@@ -32,7 +32,7 @@ jobs:
         run: |
           npm init -y
           npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
-          npx cap init "AppHub Native" "com.zonanganggur.apphub" --web-dir=www
+          npx cap init "AppHub Pro" "com.zonanganggur.apphubpro" --web-dir=www
           npx cap add android
 
       - name: Tambahkan Izin Overlay & Query Apps pada AndroidManifest.xml
@@ -59,7 +59,7 @@ jobs:
                   android:foregroundServiceType="specialUse">
                   <property
                       android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
-                      android:value="Floating app switcher dock overlay" />
+                      android:value="Floating utility panel workspace" />
               </service>
           """
           if "FloatingDockService" not in content:
@@ -69,18 +69,21 @@ jobs:
               f.write(content)
           EOF
 
-      - name: Buat Plugin Native AppHubPlugin.java, FloatingDockService.java & MainActivity.java
+      - name: Buat Plugin Native & Floating Utility Panel Service
         run: |
-          PLUGIN_DIR="android/app/src/main/java/com/zonanganggur/apphub"
+          PLUGIN_DIR="android/app/src/main/java/com/zonanganggur/apphubpro"
           mkdir -p "$PLUGIN_DIR"
 
           cat << 'EOF' > "$PLUGIN_DIR/FloatingDockService.java"
-          package com.zonanganggur.apphub;
+          package com.zonanganggur.apphubpro;
 
           import android.app.Notification;
           import android.app.NotificationChannel;
           import android.app.NotificationManager;
           import android.app.Service;
+          import android.content.ClipData;
+          import android.content.ClipboardManager;
+          import android.content.Context;
           import android.content.Intent;
           import android.content.pm.PackageManager;
           import android.graphics.Color;
@@ -93,42 +96,57 @@ jobs:
           import android.view.MotionEvent;
           import android.view.View;
           import android.view.WindowManager;
+          import android.widget.Button;
+          import android.widget.GridLayout;
           import android.widget.ImageView;
           import android.widget.LinearLayout;
           import android.widget.ScrollView;
           import android.widget.TextView;
+          import android.widget.Toast;
 
           import java.util.ArrayList;
 
           public class FloatingDockService extends Service {
-              private static final String CHANNEL_ID = "apphub_dock_channel";
+              private static final String CHANNEL_ID = "apphub_pro_channel";
               private WindowManager windowManager;
               private LinearLayout rootLayout;
-              private LinearLayout dockPanel;
+              private LinearLayout panelContainer;
+              private LinearLayout tabAppsContent, tabNotesContent, tabCalcContent;
               private TextView bubbleBtn;
               private WindowManager.LayoutParams params;
               private boolean isExpanded = false;
+
               private ArrayList<String> favoritePackages = new ArrayList<>();
+              private ArrayList<String> quickNotes = new ArrayList<>();
+
+              // Calculator state
+              private String calcInput = "0";
+              private double firstNum = 0;
+              private String pendingOp = "";
+              private TextView calcDisplay;
 
               @Override
               public void onCreate() {
                   super.onCreate();
                   createNotificationChannel();
-                  Notification notification = buildNotification();
-                  startForeground(101, notification);
-
+                  startForeground(202, buildNotification());
                   windowManager = (WindowManager) getSystemService(WINDOW_SERVICE);
                   setupOverlayView();
               }
 
               @Override
               public int onStartCommand(Intent intent, int flags, int startId) {
-                  if (intent != null && intent.hasExtra("packages")) {
-                      ArrayList<String> pkgs = intent.getStringArrayListExtra("packages");
-                      if (pkgs != null) {
-                          favoritePackages = pkgs;
-                          populateDockIcons();
+                  if (intent != null) {
+                      if (intent.hasExtra("packages")) {
+                          ArrayList<String> p = intent.getStringArrayListExtra("packages");
+                          if (p != null) favoritePackages = p;
                       }
+                      if (intent.hasExtra("notes")) {
+                          ArrayList<String> n = intent.getStringArrayListExtra("notes");
+                          if (n != null) quickNotes = n;
+                      }
+                      populateAppsTab();
+                      populateNotesTab();
                   }
                   return START_STICKY;
               }
@@ -136,43 +154,88 @@ jobs:
               private void setupOverlayView() {
                   rootLayout = new LinearLayout(this);
                   rootLayout.setOrientation(LinearLayout.VERTICAL);
-                  rootLayout.setGravity(Gravity.CENTER_HORIZONTAL);
+                  rootLayout.setGravity(Gravity.END);
 
-                  // Panel Daftar Ikon (awal tersembunyi)
-                  dockPanel = new LinearLayout(this);
-                  dockPanel.setOrientation(LinearLayout.VERTICAL);
-                  dockPanel.setGravity(Gravity.CENTER_HORIZONTAL);
-                  dockPanel.setPadding(12, 16, 12, 16);
-                  GradientDrawable panelBg = new GradientDrawable();
-                  panelBg.setColor(Color.parseColor("#E60F172A"));
-                  panelBg.setCornerRadius(32f);
-                  panelBg.setStroke(2, Color.parseColor("#334155"));
-                  dockPanel.setBackground(panelBg);
-                  dockPanel.setVisibility(View.GONE);
+                  // Panel Utama (3 Tab)
+                  panelContainer = new LinearLayout(this);
+                  panelContainer.setOrientation(LinearLayout.VERTICAL);
+                  panelContainer.setPadding(20, 20, 20, 20);
+                  GradientDrawable bg = new GradientDrawable();
+                  bg.setColor(Color.parseColor("#F20F172A"));
+                  bg.setCornerRadius(36f);
+                  bg.setStroke(2, Color.parseColor("#334155"));
+                  panelContainer.setBackground(bg);
+                  panelContainer.setVisibility(View.GONE);
 
-                  // ScrollView jika aplikasi favorit banyak
-                  ScrollView scrollView = new ScrollView(this);
-                  LinearLayout.LayoutParams scrollParams = new LinearLayout.LayoutParams(
-                          LinearLayout.LayoutParams.WRAP_CONTENT, 650);
-                  scrollView.addView(dockPanel);
-                  rootLayout.addView(scrollView, scrollParams);
+                  // Header Tab
+                  LinearLayout tabBar = new LinearLayout(this);
+                  tabBar.setOrientation(LinearLayout.HORIZONTAL);
+                  Button btnApps = makeTabBtn("Apps");
+                  Button btnNotes = makeTabBtn("Note");
+                  Button btnCalc = makeTabBtn("Calc");
+                  tabBar.addView(btnApps, new LinearLayout.LayoutParams(0, 84, 1f));
+                  tabBar.addView(btnNotes, new LinearLayout.LayoutParams(0, 84, 1f));
+                  tabBar.addView(btnCalc, new LinearLayout.LayoutParams(0, 84, 1f));
+                  panelContainer.addView(tabBar);
 
-                  // Tombol Bubble Utama
+                  // Content Apps
+                  tabAppsContent = new LinearLayout(this);
+                  tabAppsContent.setOrientation(LinearLayout.VERTICAL);
+                  tabAppsContent.setPadding(0, 16, 0, 0);
+                  ScrollView appsScroll = new ScrollView(this);
+                  appsScroll.addView(tabAppsContent);
+                  panelContainer.addView(appsScroll, new LinearLayout.LayoutParams(540, 480));
+
+                  // Content Notes
+                  tabNotesContent = new LinearLayout(this);
+                  tabNotesContent.setOrientation(LinearLayout.VERTICAL);
+                  tabNotesContent.setPadding(0, 16, 0, 0);
+                  ScrollView notesScroll = new ScrollView(this);
+                  notesScroll.addView(tabNotesContent);
+                  panelContainer.addView(notesScroll, new LinearLayout.LayoutParams(540, 480));
+                  notesScroll.setVisibility(View.GONE);
+
+                  // Content Calc
+                  tabCalcContent = new LinearLayout(this);
+                  tabCalcContent.setOrientation(LinearLayout.VERTICAL);
+                  tabCalcContent.setPadding(0, 16, 0, 0);
+                  buildCalculatorUI();
+                  panelContainer.addView(tabCalcContent, new LinearLayout.LayoutParams(540, 520));
+                  tabCalcContent.setVisibility(View.GONE);
+
+                  btnApps.setOnClickListener(v -> {
+                      appsScroll.setVisibility(View.VISIBLE);
+                      notesScroll.setVisibility(View.GONE);
+                      tabCalcContent.setVisibility(View.GONE);
+                  });
+                  btnNotes.setOnClickListener(v -> {
+                      appsScroll.setVisibility(View.GONE);
+                      notesScroll.setVisibility(View.VISIBLE);
+                      tabCalcContent.setVisibility(View.GONE);
+                  });
+                  btnCalc.setOnClickListener(v -> {
+                      appsScroll.setVisibility(View.GONE);
+                      notesScroll.setVisibility(View.GONE);
+                      tabCalcContent.setVisibility(View.VISIBLE);
+                  });
+
+                  rootLayout.addView(panelContainer);
+
+                  // Bubble Melayang
                   bubbleBtn = new TextView(this);
                   bubbleBtn.setText("⊞");
                   bubbleBtn.setTextColor(Color.WHITE);
                   bubbleBtn.setTextSize(22f);
                   bubbleBtn.setGravity(Gravity.CENTER);
-                  int bubbleSize = 128;
                   GradientDrawable bubbleBg = new GradientDrawable();
                   bubbleBg.setShape(GradientDrawable.OVAL);
                   bubbleBg.setColor(Color.parseColor("#3B82F6"));
                   bubbleBg.setStroke(4, Color.parseColor("#93C5FD"));
                   bubbleBtn.setBackground(bubbleBg);
 
-                  LinearLayout.LayoutParams bubbleParams = new LinearLayout.LayoutParams(bubbleSize, bubbleSize);
-                  bubbleParams.topMargin = 10;
-                  rootLayout.addView(bubbleBtn, bubbleParams);
+                  LinearLayout.LayoutParams bp = new LinearLayout.LayoutParams(128, 128);
+                  bp.topMargin = 12;
+                  rootLayout.addView(bubbleBtn, bp);
 
                   int layoutFlag = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
                           ? WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
@@ -187,117 +250,193 @@ jobs:
                   );
                   params.gravity = Gravity.TOP | Gravity.START;
                   params.x = 20;
-                  params.y = 400;
+                  params.y = 350;
 
-                  // Drag & Click Bubble
                   bubbleBtn.setOnTouchListener(new View.OnTouchListener() {
-                      private int initialX, initialY;
-                      private float initialTouchX, initialTouchY;
-                      private boolean isMoved = false;
-
+                      private int initX, initY;
+                      private float tx, ty;
+                      private boolean moved = false;
                       @Override
                       public boolean onTouch(View v, MotionEvent event) {
                           switch (event.getAction()) {
                               case MotionEvent.ACTION_DOWN:
-                                  initialX = params.x;
-                                  initialY = params.y;
-                                  initialTouchX = event.getRawX();
-                                  initialTouchY = event.getRawY();
-                                  isMoved = false;
+                                  initX = params.x; initY = params.y;
+                                  tx = event.getRawX(); ty = event.getRawY();
+                                  moved = false;
                                   return true;
                               case MotionEvent.ACTION_MOVE:
-                                  int dx = (int) (event.getRawX() - initialTouchX);
-                                  int dy = (int) (event.getRawY() - initialTouchY);
-                                  if (Math.abs(dx) > 10 || Math.abs(dy) > 10) {
-                                      isMoved = true;
-                                  }
-                                  params.x = initialX + dx;
-                                  params.y = initialY + dy;
+                                  int dx = (int)(event.getRawX() - tx);
+                                  int dy = (int)(event.getRawY() - ty);
+                                  if (Math.abs(dx) > 10 || Math.abs(dy) > 10) moved = true;
+                                  params.x = initX + dx; params.y = initY + dy;
                                   windowManager.updateViewLayout(rootLayout, params);
                                   return true;
                               case MotionEvent.ACTION_UP:
-                                  if (!isMoved) {
-                                      togglePanel();
-                                  }
+                                  if (!moved) togglePanel();
                                   return true;
                           }
                           return false;
                       }
                   });
 
-                  populateDockIcons();
+                  populateAppsTab();
+                  populateNotesTab();
                   windowManager.addView(rootLayout, params);
+              }
+
+              private Button makeTabBtn(String text) {
+                  Button b = new Button(this);
+                  b.setText(text);
+                  b.setTextSize(11f);
+                  b.setTextColor(Color.WHITE);
+                  b.setBackgroundColor(Color.parseColor("#1E293B"));
+                  return b;
               }
 
               private void togglePanel() {
                   isExpanded = !isExpanded;
-                  dockPanel.setVisibility(isExpanded ? View.VISIBLE : View.GONE);
+                  panelContainer.setVisibility(isExpanded ? View.VISIBLE : View.GONE);
                   bubbleBtn.setText(isExpanded ? "✕" : "⊞");
               }
 
-              private void populateDockIcons() {
-                  dockPanel.removeAllViews();
+              private void populateAppsTab() {
+                  tabAppsContent.removeAllViews();
                   PackageManager pm = getPackageManager();
+                  GridLayout grid = new GridLayout(this);
+                  grid.setColumnCount(3);
 
-                  // Tombol Kembali ke AppHub
+                  // Tombol Home AppHub Pro
                   TextView homeBtn = new TextView(this);
-                  homeBtn.setText("⌂");
+                  homeBtn.setText("⌂\nAppHub");
                   homeBtn.setTextColor(Color.WHITE);
-                  homeBtn.setTextSize(20f);
+                  homeBtn.setTextSize(10f);
                   homeBtn.setGravity(Gravity.CENTER);
-                  LinearLayout.LayoutParams iconParams = new LinearLayout.LayoutParams(96, 96);
-                  iconParams.bottomMargin = 16;
-                  GradientDrawable homeBg = new GradientDrawable();
-                  homeBg.setShape(GradientDrawable.OVAL);
-                  homeBg.setColor(Color.parseColor("#1E293B"));
-                  homeBtn.setBackground(homeBg);
+                  homeBtn.setPadding(12, 16, 12, 16);
                   homeBtn.setOnClickListener(v -> {
                       togglePanel();
                       Intent launch = pm.getLaunchIntentForPackage(getPackageName());
-                      if (launch != null) {
-                          launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                          startActivity(launch);
-                      }
+                      if (launch != null) { launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK); startActivity(launch); }
                   });
-                  dockPanel.addView(homeBtn, iconParams);
+                  grid.addView(homeBtn);
 
-                  // Ikon Aplikasi Favorit
                   for (String pkg : favoritePackages) {
                       try {
                           Drawable icon = pm.getApplicationIcon(pkg);
+                          LinearLayout cell = new LinearLayout(this);
+                          cell.setOrientation(LinearLayout.VERTICAL);
+                          cell.setGravity(Gravity.CENTER);
+                          cell.setPadding(12, 12, 12, 12);
+
                           ImageView iv = new ImageView(this);
                           iv.setImageDrawable(icon);
-                          LinearLayout.LayoutParams ivParams = new LinearLayout.LayoutParams(96, 96);
-                          ivParams.bottomMargin = 16;
-                          iv.setOnClickListener(v -> {
+                          cell.addView(iv, new LinearLayout.LayoutParams(96, 96));
+
+                          cell.setOnClickListener(v -> {
                               togglePanel();
                               Intent launch = pm.getLaunchIntentForPackage(pkg);
-                              if (launch != null) {
-                                  launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                                  startActivity(launch);
-                              }
+                              if (launch != null) { launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK); startActivity(launch); }
                           });
-                          dockPanel.addView(iv, ivParams);
+                          grid.addView(cell);
                       } catch (Exception ignored) {}
                   }
+                  tabAppsContent.addView(grid);
+              }
+
+              private void populateNotesTab() {
+                  tabNotesContent.removeAllViews();
+                  ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+                  for (String note : quickNotes) {
+                      TextView tv = new TextView(this);
+                      tv.setText(note);
+                      tv.setTextColor(Color.WHITE);
+                      tv.setTextSize(12f);
+                      tv.setPadding(16, 16, 16, 16);
+                      GradientDrawable itemBg = new GradientDrawable();
+                      itemBg.setColor(Color.parseColor("#1E293B"));
+                      itemBg.setCornerRadius(16f);
+                      tv.setBackground(itemBg);
+                      LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                              LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+                      lp.bottomMargin = 12;
+                      tv.setOnClickListener(v -> {
+                          cm.setPrimaryClip(ClipData.newPlainText("AppHub Note", note));
+                          Toast.makeText(this, "Disalin ke clipboard!", Toast.LENGTH_SHORT).show();
+                          togglePanel();
+                      });
+                      tabNotesContent.addView(tv, lp);
+                  }
+              }
+
+              private void buildCalculatorUI() {
+                  calcDisplay = new TextView(this);
+                  calcDisplay.setText("0");
+                  calcDisplay.setTextColor(Color.parseColor("#38BDF8"));
+                  calcDisplay.setTextSize(22f);
+                  calcDisplay.setGravity(Gravity.END);
+                  calcDisplay.setPadding(16, 16, 16, 16);
+                  calcDisplay.setBackgroundColor(Color.parseColor("#020617"));
+                  tabCalcContent.addView(calcDisplay);
+
+                  String[] keys = {
+                      "7", "8", "9", "/",
+                      "4", "5", "6", "*",
+                      "1", "2", "3", "-",
+                      "C", "0", "=", "+"
+                  };
+                  GridLayout grid = new GridLayout(this);
+                  grid.setColumnCount(4);
+                  for (String k : keys) {
+                      Button b = new Button(this);
+                      b.setText(k);
+                      b.setTextColor(Color.WHITE);
+                      b.setBackgroundColor(k.matches("[0-9]") ? Color.parseColor("#1E293B") : Color.parseColor("#334155"));
+                      GridLayout.LayoutParams gp = new GridLayout.LayoutParams();
+                      gp.width = 122;
+                      gp.height = 96;
+                      gp.setMargins(4, 4, 4, 4);
+                      b.setOnClickListener(v -> onCalcKey(k));
+                      grid.addView(b, gp);
+                  }
+                  tabCalcContent.addView(grid);
+              }
+
+              private void onCalcKey(String k) {
+                  if (k.equals("C")) {
+                      calcInput = "0"; firstNum = 0; pendingOp = "";
+                  } else if (k.matches("[0-9]")) {
+                      calcInput = calcInput.equals("0") ? k : calcInput + k;
+                  } else if (k.matches("[+\\-*/]")) {
+                      firstNum = Double.parseDouble(calcInput);
+                      pendingOp = k;
+                      calcInput = "0";
+                  } else if (k.equals("=") && !pendingOp.isEmpty()) {
+                      double second = Double.parseDouble(calcInput);
+                      double res = 0;
+                      switch (pendingOp) {
+                          case "+": res = firstNum + second; break;
+                          case "-": res = firstNum - second; break;
+                          case "*": res = firstNum * second; break;
+                          case "/": res = second != 0 ? firstNum / second : 0; break;
+                      }
+                      calcInput = (res == (long) res) ? String.valueOf((long) res) : String.valueOf(res);
+                      pendingOp = "";
+                  }
+                  calcDisplay.setText(calcInput);
               }
 
               private void createNotificationChannel() {
                   if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                      NotificationChannel channel = new NotificationChannel(
-                              CHANNEL_ID, "AppHub Floating Dock", NotificationManager.IMPORTANCE_LOW);
+                      NotificationChannel ch = new NotificationChannel(CHANNEL_ID, "AppHub Pro Dock", NotificationManager.IMPORTANCE_LOW);
                       NotificationManager nm = getSystemService(NotificationManager.class);
-                      if (nm != null) nm.createNotificationChannel(channel);
+                      if (nm != null) nm.createNotificationChannel(ch);
                   }
               }
 
               private Notification buildNotification() {
-                  Notification.Builder builder = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
-                          ? new Notification.Builder(this, CHANNEL_ID)
-                          : new Notification.Builder(this);
-                  return builder
-                          .setContentTitle("AppHub Dock Aktif")
-                          .setContentText("Tap bubble di layar untuk berpindah aplikasi cepat.")
+                  Notification.Builder b = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
+                          ? new Notification.Builder(this, CHANNEL_ID) : new Notification.Builder(this);
+                  return b.setContentTitle("AppHub Pro Aktif")
+                          .setContentText("Bubble Utility Panel siap digunakan.")
                           .setSmallIcon(android.R.drawable.ic_menu_compass)
                           .build();
               }
@@ -305,9 +444,7 @@ jobs:
               @Override
               public void onDestroy() {
                   super.onDestroy();
-                  if (rootLayout != null && windowManager != null) {
-                      windowManager.removeView(rootLayout);
-                  }
+                  if (rootLayout != null && windowManager != null) windowManager.removeView(rootLayout);
               }
 
               @Override
@@ -316,7 +453,7 @@ jobs:
           EOF
 
           cat << 'EOF' > "$PLUGIN_DIR/AppHubPlugin.java"
-          package com.zonanganggur.apphub;
+          package com.zonanganggur.apphubpro;
 
           import android.content.Intent;
           import android.content.pm.PackageManager;
@@ -343,7 +480,6 @@ jobs:
 
           @CapacitorPlugin(name = "AppHub")
           public class AppHubPlugin extends Plugin {
-
               @PluginMethod
               public void getInstalledApps(PluginCall call) {
                   try {
@@ -351,55 +487,42 @@ jobs:
                       Intent mainIntent = new Intent(Intent.ACTION_MAIN, null);
                       mainIntent.addCategory(Intent.CATEGORY_LAUNCHER);
                       List<ResolveInfo> resolveInfos = pm.queryIntentActivities(mainIntent, 0);
-
                       JSArray apps = new JSArray();
                       String myPkg = getContext().getPackageName();
 
                       for (ResolveInfo ri : resolveInfos) {
                           String pkg = ri.activityInfo.packageName;
                           if (pkg.equals(myPkg)) continue;
-
-                          String name = ri.loadLabel(pm).toString();
-                          Drawable icon = ri.loadIcon(pm);
-                          String iconBase64 = drawableToBase64(icon);
-
                           JSObject obj = new JSObject();
-                          obj.put("name", name);
+                          obj.put("name", ri.loadLabel(pm).toString());
                           obj.put("packageName", pkg);
-                          obj.put("icon", iconBase64);
+                          obj.put("icon", drawableToBase64(ri.loadIcon(pm)));
                           apps.put(obj);
                       }
-
                       JSObject ret = new JSObject();
                       ret.put("apps", apps);
                       call.resolve(ret);
                   } catch (Exception e) {
-                      call.reject("Error loading apps: " + e.getMessage());
+                      call.reject(e.getMessage());
                   }
               }
 
               @PluginMethod
               public void launchApp(PluginCall call) {
                   String pkg = call.getString("packageName");
-                  if (pkg == null || pkg.isEmpty()) {
-                      call.reject("Package name kosong");
-                      return;
-                  }
-                  PackageManager pm = getContext().getPackageManager();
-                  Intent launchIntent = pm.getLaunchIntentForPackage(pkg);
-                  if (launchIntent != null) {
-                      launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                      getContext().startActivity(launchIntent);
+                  Intent launch = getContext().getPackageManager().getLaunchIntentForPackage(pkg);
+                  if (launch != null) {
+                      launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                      getContext().startActivity(launch);
                       call.resolve();
                   } else {
-                      call.reject("Aplikasi tidak ditemukan: " + pkg);
+                      call.reject("Tidak ditemukan");
                   }
               }
 
               @PluginMethod
               public void checkOverlayPermission(PluginCall call) {
-                  boolean granted = Build.VERSION.SDK_INT < Build.VERSION_CODES.M
-                          || Settings.canDrawOverlays(getContext());
+                  boolean granted = Build.VERSION.SDK_INT < Build.VERSION_CODES.M || Settings.canDrawOverlays(getContext());
                   JSObject ret = new JSObject();
                   ret.put("granted", granted);
                   call.resolve(ret);
@@ -418,56 +541,47 @@ jobs:
 
               @PluginMethod
               public void startFloatingDock(PluginCall call) {
-                  try {
-                      JSArray arr = call.getArray("packages");
-                      ArrayList<String> list = new ArrayList<>();
-                      if (arr != null) {
-                          for (int i = 0; i < arr.length(); i++) {
-                              list.add(arr.getString(i));
-                          }
-                      }
-                      Intent intent = new Intent(getContext(), FloatingDockService.class);
-                      intent.putStringArrayListExtra("packages", list);
-                      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                          getContext().startForegroundService(intent);
-                      } else {
-                          getContext().startService(intent);
-                      }
-                      call.resolve();
-                  } catch (Exception e) {
-                      call.reject("Gagal menjalankan dock: " + e.getMessage());
-                  }
+                  ArrayList<String> pkgs = new ArrayList<>();
+                  JSArray pa = call.getArray("packages");
+                  if (pa != null) for (int i = 0; i < pa.length(); i++) { try { pkgs.add(pa.getString(i)); } catch (Exception ignored) {} }
+
+                  ArrayList<String> notes = new ArrayList<>();
+                  JSArray na = call.getArray("notes");
+                  if (na != null) for (int i = 0; i < na.length(); i++) { try { notes.add(na.getString(i)); } catch (Exception ignored) {} }
+
+                  Intent intent = new Intent(getContext(), FloatingDockService.class);
+                  intent.putStringArrayListExtra("packages", pkgs);
+                  intent.putStringArrayListExtra("notes", notes);
+                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) getContext().startForegroundService(intent);
+                  else getContext().startService(intent);
+                  call.resolve();
               }
 
               @PluginMethod
               public void stopFloatingDock(PluginCall call) {
-                  Intent intent = new Intent(getContext(), FloatingDockService.class);
-                  getContext().stopService(intent);
+                  getContext().stopService(new Intent(getContext(), FloatingDockService.class));
                   call.resolve();
               }
 
               private String drawableToBase64(Drawable drawable) {
                   Bitmap bitmap;
-                  if (drawable instanceof BitmapDrawable) {
-                      bitmap = ((BitmapDrawable) drawable).getBitmap();
-                  } else {
-                      int width = Math.max(drawable.getIntrinsicWidth(), 96);
-                      int height = Math.max(drawable.getIntrinsicHeight(), 96);
-                      bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
+                  if (drawable instanceof BitmapDrawable) bitmap = ((BitmapDrawable) drawable).getBitmap();
+                  else {
+                      bitmap = Bitmap.createBitmap(Math.max(drawable.getIntrinsicWidth(), 96), Math.max(drawable.getIntrinsicHeight(), 96), Bitmap.Config.ARGB_8888);
                       Canvas canvas = new Canvas(bitmap);
                       drawable.setBounds(0, 0, canvas.getWidth(), canvas.getHeight());
                       drawable.draw(canvas);
                   }
                   Bitmap scaled = Bitmap.createScaledBitmap(bitmap, 96, 96, true);
-                  ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
-                  scaled.compress(Bitmap.CompressFormat.PNG, 85, outputStream);
-                  return Base64.encodeToString(outputStream.toByteArray(), Base64.NO_WRAP);
+                  ByteArrayOutputStream out = new ByteArrayOutputStream();
+                  scaled.compress(Bitmap.CompressFormat.PNG, 85, out);
+                  return Base64.encodeToString(out.toByteArray(), Base64.NO_WRAP);
               }
           }
           EOF
 
           cat << 'EOF' > "$PLUGIN_DIR/MainActivity.java"
-          package com.zonanganggur.apphub;
+          package com.zonanganggur.apphubpro;
 
           import android.os.Bundle;
           import com.getcapacitor.BridgeActivity;
@@ -483,73 +597,11 @@ jobs:
 
           npx cap sync android
 
-      - name: Generate Custom App Icon AppHub Native (Android)
-        run: |
-          pip install pillow
-          python3 - << 'EOF'
-          import os
-          from PIL import Image, ImageDraw
-
-          def make_icon(size, is_foreground=False):
-              img = Image.new("RGBA", (size, size), (0, 0, 0, 0) if is_foreground else (15, 23, 42, 255))
-              draw = ImageDraw.Draw(img)
-
-              if not is_foreground:
-                  r = int(size * 0.22)
-                  draw.rounded_rectangle([0, 0, size, size], radius=r, fill=(15, 23, 42, 255))
-
-              pad = int(size * 0.24) if is_foreground else int(size * 0.20)
-              gap = max(2, int(size * 0.05))
-              box = (size - (pad * 2) - gap) // 2
-              rad = max(2, int(box * 0.25))
-
-              colors = [
-                  (59, 130, 246, 255),
-                  (16, 185, 129, 255),
-                  (245, 158, 11, 255),
-                  (139, 92, 246, 255),
-              ]
-              coords = [
-                  (pad, pad),
-                  (pad + box + gap, pad),
-                  (pad, pad + box + gap),
-                  (pad + box + gap, pad + box + gap),
-              ]
-              for (x, y), col in zip(coords, colors):
-                  draw.rounded_rectangle([x, y, x + box, y + box], radius=rad, fill=col)
-              return img
-
-          res_dir = "android/app/src/main/res"
-          densities = {
-              "mipmap-mdpi": (48, 108),
-              "mipmap-hdpi": (72, 162),
-              "mipmap-xhdpi": (96, 216),
-              "mipmap-xxhdpi": (144, 324),
-              "mipmap-xxxhdpi": (192, 432),
-          }
-
-          for folder, (legacy_sz, fg_sz) in densities.items():
-              target = os.path.join(res_dir, folder)
-              os.makedirs(target, exist_ok=True)
-              icon = make_icon(legacy_sz, is_foreground=False)
-              icon.save(os.path.join(target, "ic_launcher.png"))
-              icon.save(os.path.join(target, "ic_launcher_round.png"))
-
-              fg = make_icon(fg_sz, is_foreground=True)
-              fg.save(os.path.join(target, "ic_launcher_foreground.png"))
-
-          val_dir = os.path.join(res_dir, "values")
-          os.makedirs(val_dir, exist_ok=True)
-          with open(os.path.join(val_dir, "ic_launcher_background.xml"), "w") as f:
-              f.write('<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">#0F172A</color>\n</resources>\n')
-          EOF
-
       - name: Dekode Keystore Tetap & Update VersionCode
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
         run: |
-          echo "$KEYSTORE_BASE64" | base64 --decode > android/app/apphub.jks
-          ls -lh android/app/apphub.jks
+          echo "$KEYSTORE_BASE64" | base64 --decode > android/app/apphubpro.jks
           python3 - << 'EOF'
           import re
           path = "android/app/build.gradle"
@@ -560,7 +612,6 @@ jobs:
           text = re.sub(r'versionName\s+".*?"', 'versionName "1.0.${{ github.run_number }}"', text)
           with open(path, "w") as f:
               f.write(text)
-          print(f"Updated versionCode to {new_code}")
           EOF
 
       - name: Kompilasi APK Signed (Bisa Update Menimpa)
@@ -574,7 +625,7 @@ jobs:
           android {
               signingConfigs {
                   release {
-                      storeFile file("apphub.jks")
+                      storeFile file("apphubpro.jks")
                       storePassword System.getenv("KEYSTORE_PASSWORD")
                       keyAlias System.getenv("KEY_ALIAS")
                       keyPassword System.getenv("KEY_PASSWORD")
@@ -606,5 +657,5 @@ jobs:
       - name: Upload Hasil Android APK Siap Unduh
         uses: actions/upload-artifact@v4
         with:
-          name: AppHub-Native-FloatingDock-APK
+          name: AppHub-Pro-Workspace-APK
           path: android/app/build/outputs/apk/release/app-release.apk
