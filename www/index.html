@@ -3,10 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>AppHub Native — Preview APK</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <title>AppHub Native</title>
   <style>
     :root {
       --bg: #0b1120;
@@ -18,76 +15,27 @@
       --muted: #94a3b8;
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      -webkit-tap-highlight-color: transparent;
-    }
-
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
     body {
-      background: radial-gradient(circle at top, #172554 0%, #020617 60%);
-      color: var(--text);
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-    }
-
-    /* Bingkai Ponsel */
-    .phone-frame {
-      width: 100%;
-      max-width: 420px;
-      height: min(820px, 92vh);
       background: var(--bg);
-      border-radius: 36px;
-      border: 8px solid #1e293b;
-      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(148, 163, 184, 0.2);
+      color: var(--text);
+      height: 100vh;
       display: flex;
       flex-direction: column;
       overflow: hidden;
-      position: relative;
-    }
-
-    /* Status Bar Android */
-    .status-bar {
-      background: var(--surface);
-      padding: 10px 20px 4px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 12px;
-      font-weight: 600;
-      color: #e2e8f0;
-      user-select: none;
-    }
-    .status-icons {
-      display: flex;
-      align-items: center;
-      gap: 6px;
     }
 
     /* Header */
     .header {
       background: var(--surface);
-      padding: 12px 16px 14px;
+      padding: 14px 16px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       border-bottom: 1px solid #334155;
     }
-    .header h1 {
-      font-size: 18px;
-      font-weight: 700;
-      letter-spacing: -0.01em;
-    }
-    .header-actions {
-      display: flex;
-      gap: 8px;
-    }
+    .header h1 { font-size: 18px; font-weight: 700; }
+    .header-actions { display: flex; gap: 8px; }
 
     .btn {
       background: var(--primary);
@@ -98,9 +46,7 @@
       font-size: 12px;
       font-weight: 600;
       cursor: pointer;
-      transition: transform 0.1s, opacity 0.15s;
     }
-    .btn:active { transform: scale(0.95); }
     .btn.secondary { background: var(--surface-light); }
     .btn.danger { background: var(--danger); }
 
@@ -108,31 +54,28 @@
     .tabs {
       display: flex;
       background: var(--surface);
-      padding: 10px 12px;
+      padding: 0 12px 10px;
       gap: 8px;
     }
     .tab {
       flex: 1;
       text-align: center;
-      padding: 9px 8px;
+      padding: 8px;
       border-radius: 10px;
       background: var(--bg);
       color: var(--muted);
       font-size: 13px;
       font-weight: 600;
       cursor: pointer;
-      transition: all 0.2s;
-      user-select: none;
     }
     .tab.active {
       background: var(--primary);
       color: #fff;
-      box-shadow: 0 2px 8px rgba(59, 130, 246, 0.35);
     }
 
     /* Search */
     .search-box {
-      padding: 12px 14px 4px;
+      padding: 10px 14px 0;
     }
     .search-box input {
       width: 100%;
@@ -143,30 +86,18 @@
       color: var(--text);
       font-size: 14px;
       outline: none;
-      transition: border-color 0.2s;
-    }
-    .search-box input:focus {
-      border-color: var(--primary);
-    }
-    .search-box input::placeholder {
-      color: var(--muted);
     }
 
-    /* Area Grid */
+    /* Grid Aplikasi */
     .content {
       flex: 1;
       overflow-y: auto;
-      padding: 16px 14px 28px;
-      scrollbar-width: thin;
-      scrollbar-color: #334155 transparent;
+      padding: 16px 14px 32px;
     }
-    .content::-webkit-scrollbar { width: 4px; }
-    .content::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
-
     .app-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      gap: 16px 8px;
+      gap: 16px 10px;
     }
     .app-card {
       display: flex;
@@ -177,32 +108,26 @@
       position: relative;
       padding: 8px 4px;
       border-radius: 14px;
-      transition: transform 0.12s, background 0.12s;
-      user-select: none;
-    }
-    .app-card:hover {
-      background: rgba(255, 255, 255, 0.04);
+      transition: transform 0.1s, background 0.1s;
     }
     .app-card:active {
-      transform: scale(0.92);
-      background: rgba(255, 255, 255, 0.08);
+      transform: scale(0.93);
+      background: rgba(255, 255, 255, 0.06);
     }
-
-    .app-icon-box {
+    .app-icon {
       width: 56px;
       height: 56px;
-      border-radius: 16px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin-bottom: 7px;
-      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+      border-radius: 14px;
+      object-fit: cover;
+      background: var(--surface);
+      margin-bottom: 6px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
     }
     .app-name {
       font-size: 11px;
       color: var(--text);
-      line-height: 1.25;
-      max-width: 74px;
+      line-height: 1.2;
+      max-width: 72px;
       display: -webkit-box;
       -webkit-line-clamp: 2;
       -webkit-box-orient: vertical;
@@ -212,103 +137,63 @@
     /* Badge Hapus */
     .del-badge {
       position: absolute;
-      top: 0;
-      right: 4px;
-      width: 22px;
-      height: 22px;
+      top: 2px;
+      right: 6px;
+      width: 20px;
+      height: 20px;
       border-radius: 50%;
       background: var(--danger);
       color: #fff;
-      font-size: 14px;
-      font-weight: 700;
+      font-size: 12px;
+      font-weight: bold;
       display: none;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
-      border: 2px solid var(--bg);
-      z-index: 5;
     }
-    .phone-frame.edit-mode .del-badge {
-      display: flex;
-      animation: popIn 0.15s ease-out;
-    }
-    @keyframes popIn {
-      from { transform: scale(0.5); opacity: 0; }
-      to { transform: scale(1); opacity: 1; }
-    }
+    body.edit-mode .del-badge { display: flex; }
 
+    /* Empty & Loading */
     .center-msg {
       text-align: center;
       color: var(--muted);
-      padding: 48px 20px;
+      padding: 40px 20px;
       font-size: 14px;
       line-height: 1.5;
     }
 
-    /* Modal Pilih Aplikasi */
+    /* Modal Tambah Aplikasi */
     .modal {
-      position: absolute;
+      position: fixed;
       inset: 0;
       background: var(--bg);
-      z-index: 50;
+      z-index: 100;
       display: none;
       flex-direction: column;
-      animation: slideUp 0.2s ease-out;
     }
     .modal.open { display: flex; }
-    @keyframes slideUp {
-      from { transform: translateY(20px); opacity: 0; }
-      to { transform: translateY(0); opacity: 1; }
-    }
-
     .modal-list {
       flex: 1;
       overflow-y: auto;
-      padding: 10px 14px 24px;
-      scrollbar-width: thin;
-      scrollbar-color: #334155 transparent;
+      padding: 10px 14px;
     }
     .list-item {
       display: flex;
       align-items: center;
       gap: 12px;
-      padding: 10px 12px;
+      padding: 10px;
       background: var(--surface);
-      border-radius: 14px;
+      border-radius: 12px;
       margin-bottom: 8px;
       cursor: pointer;
-      border: 1px solid transparent;
-      transition: border-color 0.15s, background 0.15s;
     }
-    .list-item:hover {
-      border-color: #475569;
+    .list-item img {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
     }
-    .list-item .app-icon-box {
-      width: 44px;
-      height: 44px;
-      border-radius: 12px;
-      margin-bottom: 0;
-      flex-shrink: 0;
-    }
-    .list-item .info {
-      flex: 1;
-      overflow: hidden;
-    }
-    .list-item .info .name {
-      font-size: 14px;
-      font-weight: 600;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .list-item .info .pkg {
-      font-size: 11px;
-      color: var(--muted);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      margin-top: 1px;
-    }
+    .list-item .info { flex: 1; overflow: hidden; }
+    .list-item .info .name { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .list-item .info .pkg { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .list-item .check {
       padding: 6px 10px;
       border-radius: 8px;
@@ -316,195 +201,58 @@
       font-weight: 600;
       background: var(--surface-light);
       color: #fff;
-      white-space: nowrap;
-      transition: background 0.15s;
     }
     .list-item.added .check {
       background: #16a34a;
-    }
-
-    /* Overlay Simulasi Membuka Aplikasi Asli */
-    .launch-overlay {
-      position: absolute;
-      inset: 0;
-      background: rgba(11, 17, 32, 0.96);
-      backdrop-filter: blur(8px);
-      z-index: 80;
-      display: none;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 28px;
-      text-align: center;
-      animation: fadeIn 0.18s ease-out;
-    }
-    .launch-overlay.open { display: flex; }
-    @keyframes fadeIn {
-      from { opacity: 0; transform: scale(0.96); }
-      to { opacity: 1; transform: scale(1); }
-    }
-    .launch-overlay .app-icon-box {
-      width: 84px;
-      height: 84px;
-      border-radius: 22px;
-      margin-bottom: 18px;
-    }
-    .spinner {
-      width: 24px;
-      height: 24px;
-      border: 3px solid rgba(59, 130, 246, 0.25);
-      border-top-color: var(--primary);
-      border-radius: 50%;
-      animation: spin 0.7s linear infinite;
-      margin: 16px auto 24px;
-    }
-    @keyframes spin {
-      to { transform: rotate(360deg); }
-    }
-
-    /* Home Indicator Bar Android */
-    .nav-bar {
-      background: var(--bg);
-      padding: 10px 0 8px;
-      display: flex;
-      justify-content: center;
-    }
-    .nav-pill {
-      width: 110px;
-      height: 4px;
-      border-radius: 99px;
-      background: #475569;
     }
   </style>
 </head>
 <body>
 
-  <!-- Bingkai Ponsel Preview -->
-  <div class="phone-frame" id="phoneFrame">
-
-    <!-- Status Bar -->
-    <div class="status-bar">
-      <span id="statusTime">20:35</span>
-      <div class="status-icons">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
-          <path d="M12 18c1.1 0 2 .9 2 2s-.9 2-2 2-2-.9-2-2 .9-2 2-2zm-4.9-2.3l1.4 1.4C9.4 16.4 10.6 16 12 16s2.6.4 3.5 1.1l1.4-1.4C15.6 14.6 13.9 14 12 14s-3.6.6-4.9 1.7zm-2.8-2.8l1.4 1.4C7.3 13 9.5 12 12 12s4.7 1 6.3 2.3l1.4-1.4C17.7 11.1 15 10 12 10s-5.7 1.1-7.7 2.9zM1.5 10l1.4 1.4C5.3 9.2 8.5 8 12 8s6.7 1.2 9.1 3.4L22.5 10C19.8 7.5 16.1 6 12 6S4.2 7.5 1.5 10z"/>
-        </svg>
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
-          <path d="M2 22h20V2z"/>
-        </svg>
-        <svg width="18" height="12" viewBox="0 0 24 14" fill="none" stroke="currentColor" stroke-width="2">
-          <rect x="1" y="1" width="18" height="12" rx="2"/>
-          <rect x="3" y="3" width="12" height="8" rx="1" fill="currentColor"/>
-          <path d="M21 5v4" stroke-linecap="round"/>
-        </svg>
-      </div>
+  <!-- Header -->
+  <div class="header">
+    <h1>AppHub Native</h1>
+    <div class="header-actions">
+      <button class="btn secondary" id="editBtn">Hapus</button>
+      <button class="btn" id="openPickerBtn">+ Tambah</button>
     </div>
-
-    <!-- Header -->
-    <div class="header">
-      <h1>AppHub Native</h1>
-      <div class="header-actions">
-        <button class="btn secondary" id="editBtn">Hapus</button>
-        <button class="btn" id="openPickerBtn">+ Tambah</button>
-      </div>
-    </div>
-
-    <!-- Tab Switch -->
-    <div class="tabs">
-      <div class="tab active" id="tabFav">⭐ Favorit Saya</div>
-      <div class="tab" id="tabAll">⊞ Semua Aplikasi</div>
-    </div>
-
-    <!-- Search di Layar Utama -->
-    <div class="search-box">
-      <input type="text" id="mainSearch" placeholder="Cari aplikasi..." />
-    </div>
-
-    <!-- Area Grid -->
-    <div class="content">
-      <div id="gridContainer" class="app-grid"></div>
-      <div id="emptyMsg" class="center-msg" style="display:none;"></div>
-    </div>
-
-    <!-- Navigation Pill -->
-    <div class="nav-bar">
-      <div class="nav-pill"></div>
-    </div>
-
-    <!-- Modal Pilih Aplikasi dari HP -->
-    <div class="modal" id="pickerModal">
-      <div class="status-bar">
-        <span id="modalTime">20:35</span>
-        <span style="color:#94a3b8;font-size:11px;">Pemindai Aplikasi HP</span>
-      </div>
-      <div class="header">
-        <h1>Pilih Aplikasi dari HP</h1>
-        <button class="btn secondary" id="closePickerBtn">Selesai</button>
-      </div>
-      <div class="search-box" style="padding-bottom: 10px;">
-        <input type="text" id="pickerSearch" placeholder="Cari WhatsApp, TikTok, Facebook..." />
-      </div>
-      <div class="modal-list" id="pickerList"></div>
-    </div>
-
-    <!-- Overlay Simulasi Buka Aplikasi Asli -->
-    <div class="launch-overlay" id="launchOverlay">
-      <div id="launchIcon"></div>
-      <h2 id="launchTitle" style="font-size:18px;font-weight:700;margin-bottom:6px;">Membuka WhatsApp</h2>
-      <p id="launchPkg" style="font-size:12px;color:#94a3b8;font-family:monospace;">(com.whatsapp)</p>
-      <div class="spinner"></div>
-      <p style="font-size:12px;color:#64748b;margin-bottom:20px;max-width:260px;line-height:1.5;">
-        Di APK Android asli, sistem akan langsung membuka aplikasi ini melalui <b>Intent Native</b>.
-      </p>
-      <button class="btn" id="closeLaunchBtn">← Kembali ke AppHub</button>
-    </div>
-
   </div>
 
-  <p style="margin-top:12px;font-size:12px;color:#94a3b8;text-align:center;">
-    Mode Pratinjau Interaktif — Coba klik <b>+ Tambah</b>, <b>Hapus</b>, tab <b>Semua Aplikasi</b>, atau ikon aplikasi.
-  </p>
+  <!-- Tab Switch -->
+  <div class="tabs">
+    <div class="tab active" id="tabFav">⭐ Favorit Saya</div>
+    <div class="tab" id="tabAll">⊞ Semua Aplikasi</div>
+  </div>
+
+  <!-- Search di Layar Utama -->
+  <div class="search-box">
+    <input type="text" id="mainSearch" placeholder="Cari aplikasi..." />
+  </div>
+
+  <!-- Area Grid -->
+  <div class="content">
+    <div id="gridContainer" class="app-grid"></div>
+    <div id="emptyMsg" class="center-msg" style="display:none;"></div>
+  </div>
+
+  <!-- Modal Pilih Aplikasi dari HP -->
+  <div class="modal" id="pickerModal">
+    <div class="header">
+      <h1>Pilih Aplikasi dari HP</h1>
+      <button class="btn secondary" id="closePickerBtn">Selesai</button>
+    </div>
+    <div class="search-box" style="padding-bottom: 8px;">
+      <input type="text" id="pickerSearch" placeholder="Cari WhatsApp, TikTok, Facebook..." />
+    </div>
+    <div class="modal-list" id="pickerList"></div>
+  </div>
 
   <script>
-    // Daftar simulasi aplikasi asli Android di HP pengguna
-    const SIMULATED_APPS = [
-      { name: 'WhatsApp', packageName: 'com.whatsapp', bg: 'linear-gradient(135deg,#25D366,#128C7E)', glyph: '💬' },
-      { name: 'Facebook', packageName: 'com.facebook.katana', bg: 'linear-gradient(135deg,#1877F2,#0C53B7)', glyph: 'f' },
-      { name: 'Instagram', packageName: 'com.instagram.android', bg: 'linear-gradient(135deg,#F58529,#DD2A7B,#8134AF)', glyph: '📸' },
-      { name: 'TikTok', packageName: 'com.zhiliaoapp.musically', bg: 'linear-gradient(135deg,#111827,#000000)', glyph: '♪' },
-      { name: 'YouTube', packageName: 'com.google.android.youtube', bg: 'linear-gradient(135deg,#FF0000,#CC0000)', glyph: '▶' },
-      { name: 'Telegram', packageName: 'org.telegram.messenger', bg: 'linear-gradient(135deg,#38BDF8,#0284C7)', glyph: '✈' },
-      { name: 'Shopee', packageName: 'com.shopee.id', bg: 'linear-gradient(135deg,#EE4D2D,#D73211)', glyph: '🛍' },
-      { name: 'Chrome', packageName: 'com.android.chrome', bg: 'linear-gradient(135deg,#4285F4,#34A853)', glyph: '🌐' },
-      { name: 'Kamera', packageName: 'com.android.camera', bg: 'linear-gradient(135deg,#475569,#1E293B)', glyph: '📷' },
-      { name: 'Galeri', packageName: 'com.android.gallery3d', bg: 'linear-gradient(135deg,#A855F7,#6366F1)', glyph: '🖼' },
-      { name: 'Pengaturan', packageName: 'com.android.settings', bg: 'linear-gradient(135deg,#64748B,#334155)', glyph: '⚙' },
-      { name: 'Kalkulator', packageName: 'com.android.calculator2', bg: 'linear-gradient(135deg,#F59E0B,#D97706)', glyph: '🧮' },
-      { name: 'Spotify', packageName: 'com.spotify.music', bg: 'linear-gradient(135deg,#1DB954,#15803D)', glyph: '🎵' },
-      { name: 'Tokopedia', packageName: 'com.tokopedia.tkpd', bg: 'linear-gradient(135deg,#42B549,#1E8E3E)', glyph: '🛒' },
-      { name: 'X / Twitter', packageName: 'com.twitter.android', bg: 'linear-gradient(135deg,#1F2937,#030712)', glyph: '𝕏' },
-      { name: 'Maps', packageName: 'com.google.android.apps.maps', bg: 'linear-gradient(135deg,#10B981,#2563EB)', glyph: '📍' }
-    ];
+    const STORAGE_KEY = 'apphub_favorites_v1';
+    let favoritePkgs = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    let installedApps = [];
+    let currentTab = 'fav'; // 'fav' | 'all'
 
-    const STORAGE_KEY = 'apphub_preview_favorites_v1';
-    const DEFAULT_FAVS = [
-      'com.whatsapp',
-      'com.facebook.katana',
-      'com.instagram.android',
-      'com.zhiliaoapp.musically'
-    ];
-
-    let favoritePkgs;
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      favoritePkgs = saved ? JSON.parse(saved) : [...DEFAULT_FAVS];
-    } catch {
-      favoritePkgs = [...DEFAULT_FAVS];
-    }
-
-    let currentTab = 'fav';
-
-    const phoneFrame = document.getElementById('phoneFrame');
     const gridContainer = document.getElementById('gridContainer');
     const emptyMsg = document.getElementById('emptyMsg');
     const mainSearch = document.getElementById('mainSearch');
@@ -514,41 +262,42 @@
     const tabFav = document.getElementById('tabFav');
     const tabAll = document.getElementById('tabAll');
     const editBtn = document.getElementById('editBtn');
-    const launchOverlay = document.getElementById('launchOverlay');
 
-    function updateClock() {
-      const now = new Date();
-      const hh = String(now.getHours()).padStart(2, '0');
-      const mm = String(now.getMinutes()).padStart(2, '0');
-      const t = `${hh}:${mm}`;
-      document.getElementById('statusTime').textContent = t;
-      document.getElementById('modalTime').textContent = t;
+    function getNativePlugin() {
+      return window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.AppHub;
     }
 
     function saveFavorites() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(favoritePkgs));
+    }
+
+    async function loadInstalledApps() {
+      const plugin = getNativePlugin();
+      if (!plugin) {
+        emptyMsg.style.display = 'block';
+        emptyMsg.innerHTML = 'Plugin native belum terdeteksi.<br>Jalankan aplikasi ini sebagai <b>APK Android</b> yang di-build dari GitHub Actions.';
+        return;
+      }
+
+      emptyMsg.style.display = 'block';
+      emptyMsg.textContent = 'Memindai aplikasi di HP Anda...';
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(favoritePkgs));
-      } catch (e) {
-        console.warn('Tidak dapat menyimpan ke localStorage:', e);
+        const res = await plugin.getInstalledApps();
+        installedApps = (res.apps || []).sort((a, b) => a.name.localeCompare(b.name));
+        renderGrid();
+      } catch (err) {
+        emptyMsg.textContent = 'Gagal membaca daftar aplikasi: ' + err.message;
       }
     }
 
-    function renderIconHtml(app, large = false) {
-      const fontSize = large ? '38px' : (app.glyph.length === 1 && /^[a-zA-Z𝕏♪▶]$/.test(app.glyph) ? '26px' : '24px');
-      return `
-        <div class="app-icon-box" style="background:${app.bg}; font-size:${fontSize}; font-weight:800; color:#fff;">
-          ${app.glyph}
-        </div>
-      `;
-    }
-
-    function launchApp(pkg) {
-      const app = SIMULATED_APPS.find(a => a.packageName === pkg);
-      if (!app) return;
-      document.getElementById('launchIcon').innerHTML = renderIconHtml(app, true);
-      document.getElementById('launchTitle').textContent = `Membuka ${app.name}`;
-      document.getElementById('launchPkg').textContent = `(${app.packageName})`;
-      launchOverlay.classList.add('open');
+    async function launchApp(pkg) {
+      const plugin = getNativePlugin();
+      if (!plugin) return;
+      try {
+        await plugin.launchApp({ packageName: pkg });
+      } catch (err) {
+        alert('Tidak bisa membuka aplikasi: ' + pkg);
+      }
     }
 
     function toggleFavorite(pkg) {
@@ -572,13 +321,11 @@
     function renderGrid() {
       const q = mainSearch.value.trim().toLowerCase();
       let list = currentTab === 'fav'
-        ? SIMULATED_APPS.filter(a => favoritePkgs.includes(a.packageName))
-        : SIMULATED_APPS;
+        ? installedApps.filter(a => favoritePkgs.includes(a.packageName))
+        : installedApps;
 
       if (q) {
-        list = list.filter(a =>
-          a.name.toLowerCase().includes(q) || a.packageName.toLowerCase().includes(q)
-        );
+        list = list.filter(a => a.name.toLowerCase().includes(q) || a.packageName.toLowerCase().includes(q));
       }
 
       if (!list.length) {
@@ -595,8 +342,8 @@
       emptyMsg.style.display = 'none';
       gridContainer.innerHTML = list.map(app => `
         <div class="app-card" onclick="launchApp('${app.packageName}')">
-          ${currentTab === 'fav' ? `<div class="del-badge" onclick="removeFavorite('${app.packageName}', event)">×</div>` : ''}
-          ${renderIconHtml(app)}
+          <div class="del-badge" onclick="removeFavorite('${app.packageName}', event)">×</div>
+          <img class="app-icon" src="data:image/png;base64,${app.icon}" alt="${app.name}" />
           <div class="app-name">${app.name}</div>
         </div>
       `).join('');
@@ -604,7 +351,7 @@
 
     function renderPicker() {
       const q = pickerSearch.value.trim().toLowerCase();
-      const list = SIMULATED_APPS.filter(a =>
+      const list = installedApps.filter(a =>
         !q || a.name.toLowerCase().includes(q) || a.packageName.toLowerCase().includes(q)
       );
 
@@ -612,7 +359,7 @@
         const added = favoritePkgs.includes(app.packageName);
         return `
           <div class="list-item ${added ? 'added' : ''}" onclick="toggleFavorite('${app.packageName}')">
-            ${renderIconHtml(app)}
+            <img src="data:image/png;base64,${app.icon}" alt="${app.name}" />
             <div class="info">
               <div class="name">${app.name}</div>
               <div class="pkg">${app.packageName}</div>
@@ -630,16 +377,12 @@
       tabAll.classList.remove('active');
       renderGrid();
     };
-
     tabAll.onclick = () => {
       currentTab = 'all';
       tabAll.classList.add('active');
       tabFav.classList.remove('active');
-      phoneFrame.classList.remove('edit-mode');
-      editBtn.classList.remove('danger');
       renderGrid();
     };
-
     mainSearch.oninput = renderGrid;
     pickerSearch.oninput = renderPicker;
 
@@ -648,29 +391,17 @@
       renderPicker();
       pickerModal.classList.add('open');
     };
-
     document.getElementById('closePickerBtn').onclick = () => {
       pickerModal.classList.remove('open');
     };
 
-    document.getElementById('closeLaunchBtn').onclick = () => {
-      launchOverlay.classList.remove('open');
-    };
-
     editBtn.onclick = () => {
-      if (currentTab !== 'fav') {
-        currentTab = 'fav';
-        tabFav.classList.add('active');
-        tabAll.classList.remove('active');
-        renderGrid();
-      }
-      phoneFrame.classList.toggle('edit-mode');
+      document.body.classList.toggle('edit-mode');
       editBtn.classList.toggle('danger');
     };
 
-    updateClock();
-    setInterval(updateClock, 30000);
-    renderGrid();
+    // Start
+    document.addEventListener('DOMContentLoaded', loadInstalledApps);
   </script>
 </body>
 </html>
