@@ -1,4 +1,4 @@
-name: Build AppHub Native (Android APK)
+name: Build AppHub Native (Floating Dock APK)
 
 on:
   push:
@@ -35,7 +35,7 @@ jobs:
           npx cap init "AppHub Native" "com.zonanganggur.apphub" --web-dir=www
           npx cap add android
 
-      - name: Tambahkan Izin QUERY_ALL_PACKAGES pada AndroidManifest.xml
+      - name: Tambahkan Izin Overlay & Query Apps pada AndroidManifest.xml
         run: |
           python3 - << 'EOF'
           manifest_path = "android/app/src/main/AndroidManifest.xml"
@@ -44,17 +44,276 @@ jobs:
 
           perms = """
               <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES"/>
+              <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW"/>
+              <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
+              <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE"/>
           """
-          if "QUERY_ALL_PACKAGES" not in content:
+          if "SYSTEM_ALERT_WINDOW" not in content:
               content = content.replace("<application", perms + "\n    <application", 1)
+
+          service_tag = """
+              <service
+                  android:name=".FloatingDockService"
+                  android:enabled="true"
+                  android:exported="false"
+                  android:foregroundServiceType="specialUse">
+                  <property
+                      android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                      android:value="Floating app switcher dock overlay" />
+              </service>
+          """
+          if "FloatingDockService" not in content:
+              content = content.replace("</application>", service_tag + "\n    </application>", 1)
+
           with open(manifest_path, "w") as f:
               f.write(content)
           EOF
 
-      - name: Buat Plugin Native AppHubPlugin.java & Daftarkan di MainActivity
+      - name: Buat Plugin Native AppHubPlugin.java, FloatingDockService.java & MainActivity.java
         run: |
           PLUGIN_DIR="android/app/src/main/java/com/zonanganggur/apphub"
           mkdir -p "$PLUGIN_DIR"
+
+          cat << 'EOF' > "$PLUGIN_DIR/FloatingDockService.java"
+          package com.zonanganggur.apphub;
+
+          import android.app.Notification;
+          import android.app.NotificationChannel;
+          import android.app.NotificationManager;
+          import android.app.Service;
+          import android.content.Intent;
+          import android.content.pm.PackageManager;
+          import android.graphics.Color;
+          import android.graphics.PixelFormat;
+          import android.graphics.drawable.Drawable;
+          import android.graphics.drawable.GradientDrawable;
+          import android.os.Build;
+          import android.os.IBinder;
+          import android.view.Gravity;
+          import android.view.MotionEvent;
+          import android.view.View;
+          import android.view.WindowManager;
+          import android.widget.ImageView;
+          import android.widget.LinearLayout;
+          import android.widget.ScrollView;
+          import android.widget.TextView;
+
+          import java.util.ArrayList;
+
+          public class FloatingDockService extends Service {
+              private static final String CHANNEL_ID = "apphub_dock_channel";
+              private WindowManager windowManager;
+              private LinearLayout rootLayout;
+              private LinearLayout dockPanel;
+              private TextView bubbleBtn;
+              private WindowManager.LayoutParams params;
+              private boolean isExpanded = false;
+              private ArrayList<String> favoritePackages = new ArrayList<>();
+
+              @Override
+              public void onCreate() {
+                  super.onCreate();
+                  createNotificationChannel();
+                  Notification notification = buildNotification();
+                  startForeground(101, notification);
+
+                  windowManager = (WindowManager) getSystemService(WINDOW_SERVICE);
+                  setupOverlayView();
+              }
+
+              @Override
+              public int onStartCommand(Intent intent, int flags, int startId) {
+                  if (intent != null && intent.hasExtra("packages")) {
+                      ArrayList<String> pkgs = intent.getStringArrayListExtra("packages");
+                      if (pkgs != null) {
+                          favoritePackages = pkgs;
+                          populateDockIcons();
+                      }
+                  }
+                  return START_STICKY;
+              }
+
+              private void setupOverlayView() {
+                  rootLayout = new LinearLayout(this);
+                  rootLayout.setOrientation(LinearLayout.VERTICAL);
+                  rootLayout.setGravity(Gravity.CENTER_HORIZONTAL);
+
+                  // Panel Daftar Ikon (awal tersembunyi)
+                  dockPanel = new LinearLayout(this);
+                  dockPanel.setOrientation(LinearLayout.VERTICAL);
+                  dockPanel.setGravity(Gravity.CENTER_HORIZONTAL);
+                  dockPanel.setPadding(12, 16, 12, 16);
+                  GradientDrawable panelBg = new GradientDrawable();
+                  panelBg.setColor(Color.parseColor("#E60F172A"));
+                  panelBg.setCornerRadius(32f);
+                  panelBg.setStroke(2, Color.parseColor("#334155"));
+                  dockPanel.setBackground(panelBg);
+                  dockPanel.setVisibility(View.GONE);
+
+                  // ScrollView jika aplikasi favorit banyak
+                  ScrollView scrollView = new ScrollView(this);
+                  LinearLayout.LayoutParams scrollParams = new LinearLayout.LayoutParams(
+                          LinearLayout.LayoutParams.WRAP_CONTENT, 650);
+                  scrollView.addView(dockPanel);
+                  rootLayout.addView(scrollView, scrollParams);
+
+                  // Tombol Bubble Utama
+                  bubbleBtn = new TextView(this);
+                  bubbleBtn.setText("⊞");
+                  bubbleBtn.setTextColor(Color.WHITE);
+                  bubbleBtn.setTextSize(22f);
+                  bubbleBtn.setGravity(Gravity.CENTER);
+                  int bubbleSize = 128;
+                  GradientDrawable bubbleBg = new GradientDrawable();
+                  bubbleBg.setShape(GradientDrawable.OVAL);
+                  bubbleBg.setColor(Color.parseColor("#3B82F6"));
+                  bubbleBg.setStroke(4, Color.parseColor("#93C5FD"));
+                  bubbleBtn.setBackground(bubbleBg);
+
+                  LinearLayout.LayoutParams bubbleParams = new LinearLayout.LayoutParams(bubbleSize, bubbleSize);
+                  bubbleParams.topMargin = 10;
+                  rootLayout.addView(bubbleBtn, bubbleParams);
+
+                  int layoutFlag = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
+                          ? WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
+                          : WindowManager.LayoutParams.TYPE_PHONE;
+
+                  params = new WindowManager.LayoutParams(
+                          WindowManager.LayoutParams.WRAP_CONTENT,
+                          WindowManager.LayoutParams.WRAP_CONTENT,
+                          layoutFlag,
+                          WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
+                          PixelFormat.TRANSLUCENT
+                  );
+                  params.gravity = Gravity.TOP | Gravity.START;
+                  params.x = 20;
+                  params.y = 400;
+
+                  // Drag & Click Bubble
+                  bubbleBtn.setOnTouchListener(new View.OnTouchListener() {
+                      private int initialX, initialY;
+                      private float initialTouchX, initialTouchY;
+                      private boolean isMoved = false;
+
+                      @Override
+                      public boolean onTouch(View v, MotionEvent event) {
+                          switch (event.getAction()) {
+                              case MotionEvent.ACTION_DOWN:
+                                  initialX = params.x;
+                                  initialY = params.y;
+                                  initialTouchX = event.getRawX();
+                                  initialTouchY = event.getRawY();
+                                  isMoved = false;
+                                  return true;
+                              case MotionEvent.ACTION_MOVE:
+                                  int dx = (int) (event.getRawX() - initialTouchX);
+                                  int dy = (int) (event.getRawY() - initialTouchY);
+                                  if (Math.abs(dx) > 10 || Math.abs(dy) > 10) {
+                                      isMoved = true;
+                                  }
+                                  params.x = initialX + dx;
+                                  params.y = initialY + dy;
+                                  windowManager.updateViewLayout(rootLayout, params);
+                                  return true;
+                              case MotionEvent.ACTION_UP:
+                                  if (!isMoved) {
+                                      togglePanel();
+                                  }
+                                  return true;
+                          }
+                          return false;
+                      }
+                  });
+
+                  populateDockIcons();
+                  windowManager.addView(rootLayout, params);
+              }
+
+              private void togglePanel() {
+                  isExpanded = !isExpanded;
+                  dockPanel.setVisibility(isExpanded ? View.VISIBLE : View.GONE);
+                  bubbleBtn.setText(isExpanded ? "✕" : "⊞");
+              }
+
+              private void populateDockIcons() {
+                  dockPanel.removeAllViews();
+                  PackageManager pm = getPackageManager();
+
+                  // Tombol Kembali ke AppHub
+                  TextView homeBtn = new TextView(this);
+                  homeBtn.setText("⌂");
+                  homeBtn.setTextColor(Color.WHITE);
+                  homeBtn.setTextSize(20f);
+                  homeBtn.setGravity(Gravity.CENTER);
+                  LinearLayout.LayoutParams iconParams = new LinearLayout.LayoutParams(96, 96);
+                  iconParams.bottomMargin = 16;
+                  GradientDrawable homeBg = new GradientDrawable();
+                  homeBg.setShape(GradientDrawable.OVAL);
+                  homeBg.setColor(Color.parseColor("#1E293B"));
+                  homeBtn.setBackground(homeBg);
+                  homeBtn.setOnClickListener(v -> {
+                      togglePanel();
+                      Intent launch = pm.getLaunchIntentForPackage(getPackageName());
+                      if (launch != null) {
+                          launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                          startActivity(launch);
+                      }
+                  });
+                  dockPanel.addView(homeBtn, iconParams);
+
+                  // Ikon Aplikasi Favorit
+                  for (String pkg : favoritePackages) {
+                      try {
+                          Drawable icon = pm.getApplicationIcon(pkg);
+                          ImageView iv = new ImageView(this);
+                          iv.setImageDrawable(icon);
+                          LinearLayout.LayoutParams ivParams = new LinearLayout.LayoutParams(96, 96);
+                          ivParams.bottomMargin = 16;
+                          iv.setOnClickListener(v -> {
+                              togglePanel();
+                              Intent launch = pm.getLaunchIntentForPackage(pkg);
+                              if (launch != null) {
+                                  launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                                  startActivity(launch);
+                              }
+                          });
+                          dockPanel.addView(iv, ivParams);
+                      } catch (Exception ignored) {}
+                  }
+              }
+
+              private void createNotificationChannel() {
+                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                      NotificationChannel channel = new NotificationChannel(
+                              CHANNEL_ID, "AppHub Floating Dock", NotificationManager.IMPORTANCE_LOW);
+                      NotificationManager nm = getSystemService(NotificationManager.class);
+                      if (nm != null) nm.createNotificationChannel(channel);
+                  }
+              }
+
+              private Notification buildNotification() {
+                  Notification.Builder builder = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
+                          ? new Notification.Builder(this, CHANNEL_ID)
+                          : new Notification.Builder(this);
+                  return builder
+                          .setContentTitle("AppHub Dock Aktif")
+                          .setContentText("Tap bubble di layar untuk berpindah aplikasi cepat.")
+                          .setSmallIcon(android.R.drawable.ic_menu_compass)
+                          .build();
+              }
+
+              @Override
+              public void onDestroy() {
+                  super.onDestroy();
+                  if (rootLayout != null && windowManager != null) {
+                      windowManager.removeView(rootLayout);
+                  }
+              }
+
+              @Override
+              public IBinder onBind(Intent intent) { return null; }
+          }
+          EOF
 
           cat << 'EOF' > "$PLUGIN_DIR/AppHubPlugin.java"
           package com.zonanganggur.apphub;
@@ -66,6 +325,9 @@ jobs:
           import android.graphics.Canvas;
           import android.graphics.drawable.BitmapDrawable;
           import android.graphics.drawable.Drawable;
+          import android.net.Uri;
+          import android.os.Build;
+          import android.provider.Settings;
           import android.util.Base64;
 
           import com.getcapacitor.JSArray;
@@ -76,6 +338,7 @@ jobs:
           import com.getcapacitor.annotation.CapacitorPlugin;
 
           import java.io.ByteArrayOutputStream;
+          import java.util.ArrayList;
           import java.util.List;
 
           @CapacitorPlugin(name = "AppHub")
@@ -131,6 +394,56 @@ jobs:
                   } else {
                       call.reject("Aplikasi tidak ditemukan: " + pkg);
                   }
+              }
+
+              @PluginMethod
+              public void checkOverlayPermission(PluginCall call) {
+                  boolean granted = Build.VERSION.SDK_INT < Build.VERSION_CODES.M
+                          || Settings.canDrawOverlays(getContext());
+                  JSObject ret = new JSObject();
+                  ret.put("granted", granted);
+                  call.resolve(ret);
+              }
+
+              @PluginMethod
+              public void requestOverlayPermission(PluginCall call) {
+                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                      Intent intent = new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                              Uri.parse("package:" + getContext().getPackageName()));
+                      intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                      getContext().startActivity(intent);
+                  }
+                  call.resolve();
+              }
+
+              @PluginMethod
+              public void startFloatingDock(PluginCall call) {
+                  try {
+                      JSArray arr = call.getArray("packages");
+                      ArrayList<String> list = new ArrayList<>();
+                      if (arr != null) {
+                          for (int i = 0; i < arr.length(); i++) {
+                              list.add(arr.getString(i));
+                          }
+                      }
+                      Intent intent = new Intent(getContext(), FloatingDockService.class);
+                      intent.putStringArrayListExtra("packages", list);
+                      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                          getContext().startForegroundService(intent);
+                      } else {
+                          getContext().startService(intent);
+                      }
+                      call.resolve();
+                  } catch (Exception e) {
+                      call.reject("Gagal menjalankan dock: " + e.getMessage());
+                  }
+              }
+
+              @PluginMethod
+              public void stopFloatingDock(PluginCall call) {
+                  Intent intent = new Intent(getContext(), FloatingDockService.class);
+                  getContext().stopService(intent);
+                  call.resolve();
               }
 
               private String drawableToBase64(Drawable drawable) {
@@ -191,22 +504,19 @@ jobs:
               rad = max(2, int(box * 0.25))
 
               colors = [
-                  (59, 130, 246, 255),   # Biru
-                  (16, 185, 129, 255),   # Hijau
-                  (245, 158, 11, 255),   # Kuning/Oranye
-                  (139, 92, 246, 255),   # Ungu
+                  (59, 130, 246, 255),
+                  (16, 185, 129, 255),
+                  (245, 158, 11, 255),
+                  (139, 92, 246, 255),
               ]
-
               coords = [
                   (pad, pad),
                   (pad + box + gap, pad),
                   (pad, pad + box + gap),
                   (pad + box + gap, pad + box + gap),
               ]
-
               for (x, y), col in zip(coords, colors):
                   draw.rounded_rectangle([x, y, x + box, y + box], radius=rad, fill=col)
-
               return img
 
           res_dir = "android/app/src/main/res"
@@ -296,5 +606,5 @@ jobs:
       - name: Upload Hasil Android APK Siap Unduh
         uses: actions/upload-artifact@v4
         with:
-          name: AppHub-Native-APK
+          name: AppHub-Native-FloatingDock-APK
           path: android/app/build/outputs/apk/release/app-release.apk
