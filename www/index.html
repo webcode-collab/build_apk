@@ -3,13 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>AppHub Native</title>
+  <title>AppHub Native - Floating Dock</title>
   <style>
     :root {
       --bg: #0b1120;
       --surface: #1e293b;
       --surface-light: #334155;
       --primary: #3b82f6;
+      --success: #10b981;
       --danger: #ef4444;
       --text: #f8fafc;
       --muted: #94a3b8;
@@ -34,8 +35,8 @@
       justify-content: space-between;
       border-bottom: 1px solid #334155;
     }
-    .header h1 { font-size: 18px; font-weight: 700; }
-    .header-actions { display: flex; gap: 8px; }
+    .header h1 { font-size: 17px; font-weight: 700; }
+    .header-actions { display: flex; gap: 6px; }
 
     .btn {
       background: var(--primary);
@@ -49,12 +50,41 @@
     }
     .btn.secondary { background: var(--surface-light); }
     .btn.danger { background: var(--danger); }
+    .btn.success { background: var(--success); }
+
+    /* Bar Kontrol Floating Dock */
+    .dock-banner {
+      background: #131f35;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #1e293b;
+      gap: 10px;
+    }
+    .dock-info {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+    }
+    .status-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #64748b;
+      flex-shrink: 0;
+    }
+    .status-dot.active {
+      background: var(--success);
+      box-shadow: 0 0 8px var(--success);
+    }
 
     /* Tab Bar */
     .tabs {
       display: flex;
       background: var(--surface);
-      padding: 0 12px 10px;
+      padding: 8px 12px 10px;
       gap: 8px;
     }
     .tab {
@@ -74,9 +104,7 @@
     }
 
     /* Search */
-    .search-box {
-      padding: 10px 14px 0;
-    }
+    .search-box { padding: 10px 14px 0; }
     .search-box input {
       width: 100%;
       padding: 10px 14px;
@@ -152,7 +180,6 @@
     }
     body.edit-mode .del-badge { display: flex; }
 
-    /* Empty & Loading */
     .center-msg {
       text-align: center;
       color: var(--muted);
@@ -186,11 +213,7 @@
       margin-bottom: 8px;
       cursor: pointer;
     }
-    .list-item img {
-      width: 42px;
-      height: 42px;
-      border-radius: 10px;
-    }
+    .list-item img { width: 42px; height: 42px; border-radius: 10px; }
     .list-item .info { flex: 1; overflow: hidden; }
     .list-item .info .name { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .list-item .info .pkg { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -202,9 +225,7 @@
       background: var(--surface-light);
       color: #fff;
     }
-    .list-item.added .check {
-      background: #16a34a;
-    }
+    .list-item.added .check { background: #16a34a; }
   </style>
 </head>
 <body>
@@ -216,6 +237,18 @@
       <button class="btn secondary" id="editBtn">Hapus</button>
       <button class="btn" id="openPickerBtn">+ Tambah</button>
     </div>
+  </div>
+
+  <!-- Banner Floating Dock -->
+  <div class="dock-banner">
+    <div class="dock-info">
+      <div class="status-dot" id="dockDot"></div>
+      <div>
+        <div style="font-weight: 600;">Dock Melayang</div>
+        <div style="font-size: 10px; color: var(--muted);" id="dockSub">Pindah cepat di atas semua app</div>
+      </div>
+    </div>
+    <button class="btn success" id="toggleDockBtn">Aktifkan</button>
   </div>
 
   <!-- Tab Switch -->
@@ -251,7 +284,8 @@
     const STORAGE_KEY = 'apphub_favorites_v1';
     let favoritePkgs = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
     let installedApps = [];
-    let currentTab = 'fav'; // 'fav' | 'all'
+    let currentTab = 'fav';
+    let isDockActive = false;
 
     const gridContainer = document.getElementById('gridContainer');
     const emptyMsg = document.getElementById('emptyMsg');
@@ -262,6 +296,9 @@
     const tabFav = document.getElementById('tabFav');
     const tabAll = document.getElementById('tabAll');
     const editBtn = document.getElementById('editBtn');
+    const toggleDockBtn = document.getElementById('toggleDockBtn');
+    const dockDot = document.getElementById('dockDot');
+    const dockSub = document.getElementById('dockSub');
 
     function getNativePlugin() {
       return window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.AppHub;
@@ -269,6 +306,60 @@
 
     function saveFavorites() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(favoritePkgs));
+      // Sinkronkan daftar terbaru jika Floating Dock sedang aktif
+      if (isDockActive) {
+        syncFloatingDock();
+      }
+    }
+
+    function updateDockUI(active) {
+      isDockActive = active;
+      if (active) {
+        dockDot.classList.add('active');
+        dockSub.textContent = 'Aktif • Bubble di pinggir layar';
+        toggleDockBtn.textContent = 'Matikan';
+        toggleDockBtn.className = 'btn danger';
+      } else {
+        dockDot.classList.remove('active');
+        dockSub.textContent = 'Pindah cepat di atas semua app';
+        toggleDockBtn.textContent = 'Aktifkan';
+        toggleDockBtn.className = 'btn success';
+      }
+    }
+
+    async function syncFloatingDock() {
+      const plugin = getNativePlugin();
+      if (!plugin) return;
+      try {
+        await plugin.startFloatingDock({ packages: favoritePkgs });
+      } catch (e) {}
+    }
+
+    async function handleToggleDock() {
+      const plugin = getNativePlugin();
+      if (!plugin) {
+        alert('Fitur Floating Dock hanya berjalan di APK Android.');
+        return;
+      }
+
+      if (isDockActive) {
+        await plugin.stopFloatingDock();
+        updateDockUI(false);
+        return;
+      }
+
+      try {
+        const perm = await plugin.checkOverlayPermission();
+        if (!perm.granted) {
+          alert('Izinkan "Tampilkan di atas aplikasi lain" terlebih dahulu untuk memunculkan Dock Melayang.');
+          await plugin.requestOverlayPermission();
+          return;
+        }
+        await plugin.startFloatingDock({ packages: favoritePkgs });
+        updateDockUI(true);
+      } catch (err) {
+        alert('Gagal mengaktifkan Dock Melayang: ' + err.message);
+      }
     }
 
     async function loadInstalledApps() {
@@ -371,6 +462,7 @@
     }
 
     // Event Listeners
+    toggleDockBtn.onclick = handleToggleDock;
     tabFav.onclick = () => {
       currentTab = 'fav';
       tabFav.classList.add('active');
@@ -400,7 +492,6 @@
       editBtn.classList.toggle('danger');
     };
 
-    // Start
     document.addEventListener('DOMContentLoaded', loadInstalledApps);
   </script>
 </body>
